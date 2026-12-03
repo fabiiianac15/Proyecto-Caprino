@@ -7,14 +7,16 @@ import {
   ChevronDown, ShieldAlert
 } from 'lucide-react';
 import {
-  animalesAPI, produccionAPI, saludAPI, pesajeAPI, reproduccionAPI, genealogiaAPI, famachaAPI
+  animalesAPI, produccionAPI, saludAPI, pesajeAPI, reproduccionAPI, famachaAPI
 } from '../servicios/caprino-api';
-import { FormularioProduccion } from './ModuloProduccion';
+import { FormularioProduccion, aRegistroProduccion } from './ModuloProduccion';
 import GaleriaAnimal from './GaleriaAnimal';
-import { FormularioSalud } from './ModuloSalud';
-import { FormularioPeso } from './ModuloPeso';
-import { FormMonta } from './ModuloReproduccion';
-import { ESTADOS_PRODUCTIVOS } from '../utilidades/formateo';
+import { FormularioSalud, aEventoSalud, formularioDe } from './ModuloSalud';
+import ConfirmarEliminar from './ConfirmarEliminar';
+import ArbolFamiliar from './genealogia/ArbolFamiliar';
+import { FormularioPeso, aRegistroPeso } from './ModuloPeso';
+import { FormMonta, ConfirmarBorrarMonta } from './ModuloReproduccion';
+import { ESTADOS_PRODUCTIVOS, hoy, formatearFecha } from '../utilidades/formateo';
 import { nombreValido, chapetaPrincipal, etiquetaAnimal } from '../utilidades/formateo';
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
@@ -31,7 +33,7 @@ const calcEdad = (fecha) => {
   return m > 0 ? `${años}a ${m}m` : `${años} año${años !== 1 ? 's' : ''}`;
 };
 
-const fmt = (d) => d ? new Date(d).toLocaleDateString('es-ES') : '—';
+const fmt = (d) => (d ? formatearFecha(d) : '—');
 
 const turnoLabel = (t) => {
   const lower = (t || '').toLowerCase().trim();
@@ -102,6 +104,14 @@ const ModalForm = ({ titulo, onCerrar, children }) => (
   </div>
 );
 
+// Corregir y borrar, al final de cada fila
+const Acciones = ({ onEditar, onBorrar }) => (
+  <div className="flex shrink-0 -mr-2">
+    {onEditar && <button type="button" onClick={onEditar} title="Editar" aria-label="Editar" className="p-2 rounded-lg text-gray-500 hover:text-blue-600 hover:bg-white"><Edit2 className="w-4 h-4" /></button>}
+    <button type="button" onClick={onBorrar} title="Eliminar" aria-label="Eliminar" className="p-2 rounded-lg text-gray-500 hover:text-red-600 hover:bg-white"><Trash2 className="w-4 h-4" /></button>
+  </div>
+);
+
 // ── Tab: Producción ──────────────────────────────────────────────────────────
 
 const TabProduccion = ({ animal }) => {
@@ -109,6 +119,9 @@ const TabProduccion = ({ animal }) => {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
   const [mostrarForm, setMostrarForm] = useState(false);
+  const [borrar, setBorrar] = useState(null);
+  const [editar, setEditar] = useState(null);
+  const cerrar = () => { setMostrarForm(false); setEditar(null); };
 
   const cargar = useCallback(async () => {
     setCargando(true); setError(null);
@@ -161,17 +174,25 @@ const TabProduccion = ({ animal }) => {
                 <p className="text-lg font-bold text-cyan-700">{parseFloat(r.litros).toFixed(2)} L</p>
                 {r.grasaPorcentaje && <p className="text-xs text-gray-400">{r.grasaPorcentaje}% grasa</p>}
               </div>
+              <Acciones onEditar={() => { setEditar(aRegistroProduccion(r)); setMostrarForm(true); }} onBorrar={() => setBorrar(r)} />
             </div>
           ))}
         </div>
       </EstadoPanel>
 
+      {borrar && (
+        <ConfirmarEliminar titulo="Eliminar registro" eliminar={() => produccionAPI.delete(borrar.id)}
+          onListo={() => { setBorrar(null); cargar(); }} onCerrar={() => setBorrar(null)}>
+          <p>¿Eliminar el registro de <strong>{borrar.litros} L</strong> del {fmt(borrar.fechaProduccion)}?</p>
+        </ConfirmarEliminar>
+      )}
       {mostrarForm && (
-        <ModalForm titulo="Registrar Producción de Leche" onCerrar={() => setMostrarForm(false)}>
+        <ModalForm titulo={editar ? 'Corregir registro de leche' : 'Registrar Producción de Leche'} onCerrar={cerrar}>
           <FormularioProduccion
+            registroEditar={editar}
             animalPreseleccionado={animal}
-            onGuardar={() => { setMostrarForm(false); cargar(); }}
-            onCancelar={() => setMostrarForm(false)}
+            onGuardar={() => { cerrar(); cargar(); }}
+            onCancelar={cerrar}
           />
         </ModalForm>
       )}
@@ -192,6 +213,9 @@ const TabSalud = ({ animal }) => {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
   const [mostrarForm, setMostrarForm] = useState(false);
+  const [borrar, setBorrar] = useState(null);
+  const [editar, setEditar] = useState(null);
+  const cerrar = () => { setMostrarForm(false); setEditar(null); };
   const [tipoForm, setTipoForm] = useState('vacuna');
 
   const cargar = useCallback(async () => {
@@ -200,6 +224,7 @@ const TabSalud = ({ animal }) => {
       const res = await saludAPI.getByAnimal(animal.id);
       const raw = res.data || [];
       setDatos(raw.map(r => ({
+        original: r,
         id: r.id,
         tipo: r.tipoRegistro === 'diagnostico' ? 'enfermedad' : r.tipoRegistro,
         nombre: r.enfermedadDiagnostico || r.medicamentoProducto || '—',
@@ -265,19 +290,27 @@ const TabSalud = ({ animal }) => {
                 )}
               </div>
               {r.veterinario && <p className="text-xs text-gray-400 shrink-0">{r.veterinario}</p>}
+              <Acciones onEditar={() => { setEditar(aEventoSalud(r.original)); abrirForm(formularioDe(r.tipo)); }} onBorrar={() => setBorrar(r)} />
             </div>
           ))}
         </div>
       </EstadoPanel>
 
+      {borrar && (
+        <ConfirmarEliminar titulo="Eliminar registro" eliminar={() => saludAPI.delete(borrar.id)}
+          onListo={() => { setBorrar(null); cargar(); }} onCerrar={() => setBorrar(null)}>
+          <p>¿Eliminar <strong>{borrar.nombre}</strong> del {fmt(borrar.fecha)}?</p>
+        </ConfirmarEliminar>
+      )}
       {mostrarForm && (
-        <ModalForm titulo={`Registrar ${tipoForm === 'vacuna' ? 'Vacuna' : tipoForm === 'tratamiento' ? 'Tratamiento' : 'Enfermedad'}`}
-          onCerrar={() => setMostrarForm(false)}>
+        <ModalForm titulo={`${editar ? 'Corregir' : 'Registrar'} ${tipoForm === 'vacuna' ? 'Vacuna' : tipoForm === 'tratamiento' ? 'Tratamiento' : 'Enfermedad'}`}
+          onCerrar={cerrar}>
           <FormularioSalud
+            eventoEditar={editar}
             tipo={tipoForm}
             animalPreseleccionado={animal}
-            onGuardar={() => { setMostrarForm(false); cargar(); }}
-            onCancelar={() => setMostrarForm(false)}
+            onGuardar={() => { cerrar(); cargar(); }}
+            onCancelar={cerrar}
           />
         </ModalForm>
       )}
@@ -287,11 +320,14 @@ const TabSalud = ({ animal }) => {
 
 // ── Tab: Pesaje ──────────────────────────────────────────────────────────────
 
-const TabPesaje = ({ animal }) => {
+const TabPesaje = ({ animal, onActualizado }) => {
   const [datos, setDatos] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
   const [mostrarForm, setMostrarForm] = useState(false);
+  const [borrar, setBorrar] = useState(null);
+  const [editar, setEditar] = useState(null);
+  const cerrar = () => { setMostrarForm(false); setEditar(null); };
 
   const cargar = useCallback(async () => {
     setCargando(true); setError(null);
@@ -361,18 +397,26 @@ const TabPesaje = ({ animal }) => {
                     </p>
                   )}
                 </div>
+                <Acciones onEditar={() => { setEditar(aRegistroPeso(r)); setMostrarForm(true); }} onBorrar={() => setBorrar(r)} />
               </div>
             );
           })}
         </div>
       </EstadoPanel>
 
+      {borrar && (
+        <ConfirmarEliminar titulo="Eliminar pesaje" eliminar={() => pesajeAPI.delete(borrar.id)}
+          onListo={() => { setBorrar(null); cargar(); onActualizado(); }} onCerrar={() => setBorrar(null)}>
+          <p>¿Eliminar el pesaje de <strong>{borrar.pesoKg} kg</strong> del {fmt(borrar.fechaPesaje)}?</p>
+        </ConfirmarEliminar>
+      )}
       {mostrarForm && (
-        <ModalForm titulo="Registrar Pesaje" onCerrar={() => setMostrarForm(false)}>
+        <ModalForm titulo={editar ? 'Corregir pesaje' : 'Registrar Pesaje'} onCerrar={cerrar}>
           <FormularioPeso
+            registroEditar={editar}
             animalPreseleccionado={animal}
-            onGuardar={() => { setMostrarForm(false); cargar(); }}
-            onCancelar={() => setMostrarForm(false)}
+            onGuardar={() => { cerrar(); cargar(); onActualizado(); }}
+            onCancelar={cerrar}
           />
         </ModalForm>
       )}
@@ -388,6 +432,7 @@ const TabReproduccion = ({ animal }) => {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
   const [mostrarForm, setMostrarForm] = useState(false);
+  const [borrar, setBorrar] = useState(null);
 
   const cargar = useCallback(async () => {
     setCargando(true); setError(null);
@@ -449,11 +494,13 @@ const TabReproduccion = ({ animal }) => {
                 {r.fechaPartoEstimada && <p className="text-xs text-gray-400">Parto est.: {fmt(r.fechaPartoEstimada)}</p>}
                 {r.fechaPartoReal && <p className="text-xs text-emerald-600 font-medium">Parto: {fmt(r.fechaPartoReal)}</p>}
               </div>
+              <Acciones onBorrar={() => setBorrar(r)} />
             </div>
           ))}
         </div>
       </EstadoPanel>
 
+      {borrar && <ConfirmarBorrarMonta r={borrar} onListo={() => { setBorrar(null); cargar(); }} onCerrar={() => setBorrar(null)} />}
       {mostrarForm && (
         <ModalForm titulo="Registrar Monta / Servicio" onCerrar={() => setMostrarForm(false)}>
           <FormMonta
@@ -471,83 +518,44 @@ const TabReproduccion = ({ animal }) => {
 
 // ── Tab: Genealogía ──────────────────────────────────────────────────────────
 
-const NodoGen = ({ animal: nodo, rol, color }) => {
-  if (!nodo) return (
-    <div className={`border-2 border-dashed rounded-xl p-3 min-w-[140px] flex flex-col items-center justify-center opacity-40 ${color.border}`}>
-      <User className={`w-5 h-5 ${color.icon} mb-1`} />
-      <span className={`text-[10px] font-semibold uppercase ${color.text}`}>{rol} no registrado</span>
-    </div>
-  );
-  return (
-    <div className={`border-2 ${color.border} ${color.bg} rounded-xl p-3 min-w-[140px]`}>
-      <span className={`text-[10px] font-bold uppercase px-1.5 py-0.5 rounded text-white ${color.badge} mb-1.5 block w-fit`}>{rol}</span>
-      <p className={`text-xs font-bold ${color.text}`}>{nodo.codigo}</p>
-      {nombreValido(nodo.nombre) && <p className="text-xs text-gray-600 truncate">{nombreValido(nodo.nombre)}</p>}
-      {nodo.raza && <p className="text-[10px] text-gray-400 truncate">{nodo.raza || ''}</p>}
-    </div>
-  );
-};
-
-const TabGenealogia = ({ animal }) => {
-  const [gen, setGen] = useState(null);
+const TabGenealogia = ({ animal, onActualizado }) => {
+  const [rebano, setRebano] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
+  const [aviso, setAviso] = useState('');
   const navigate = useNavigate();
 
   const cargar = useCallback(async () => {
-    setCargando(true); setError(null);
-    try {
-      const res = await genealogiaAPI.getByAnimal(animal.id);
-      setGen(res?.data ?? null);
-    } catch { setError('No se pudo cargar la genealogía.'); }
+    setError(null);
+    try { setRebano(await animalesAPI.getRebano()); }
+    catch { setError('No se pudo cargar la genealogía.'); }
     finally { setCargando(false); }
-  }, [animal.id]);
+  }, []);
 
-  useEffect(() => { cargar(); }, [cargar]);
+  useEffect(() => { cargar(); }, [cargar, animal.id]);
 
-  const padre = gen?.padre;
-  const madre = gen?.madre;
+  const cambiar = async (rol, { id, codigo }) => {
+    setAviso('');
+    try {
+      await animalesAPI.update(animal.id, rol === 'padre' ? { idPadre: id, codigoPadre: codigo } : { idMadre: id, codigoMadre: codigo });
+      await Promise.all([cargar(), onActualizado()]);
+    } catch (e) { setAviso(e.message || 'No se pudo guardar.'); }
+  };
 
   return (
     <>
-      <div className="flex items-center justify-between mb-4">
-        <span className="text-gray-500 text-sm">Árbol genealógico (1 generación)</span>
-        <div className="flex gap-2">
-          <button onClick={cargar} className="p-2 border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-500">
-            <RefreshCw className="w-4 h-4" />
-          </button>
-          <button onClick={() => navigate('/genealogia')}
-            className="flex items-center gap-1.5 px-3 py-2 bg-teal-600 text-white text-sm font-semibold rounded-lg hover:bg-teal-700 shadow-sm">
-            <GitBranch className="w-4 h-4" /> Ver árbol completo
-          </button>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <span className="text-gray-500 text-sm">Toque un círculo para elegir o cambiar al padre o a la madre.</span>
+        <button onClick={() => navigate(`/genealogia?animal=${animal.id}`)}
+          className="flex items-center gap-1.5 px-3 py-2 bg-teal-600 text-white text-sm font-semibold rounded-lg hover:bg-teal-700 shadow-sm">
+          <GitBranch className="w-4 h-4" /> Árbol completo y cruces
+        </button>
       </div>
-
+      {aviso && <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3 mb-4" role="alert">{aviso}</p>}
       <EstadoPanel cargando={cargando} error={error} vacio={false} onReintentar={cargar}>
-        <div className="flex flex-col items-center gap-4">
-          {/* Generación 1: Padre y Madre */}
-          <div className="flex gap-8 justify-center">
-            <NodoGen animal={padre} rol="Padre"
-              color={{ border: 'border-blue-300', bg: 'bg-blue-50', badge: 'bg-blue-500', text: 'text-blue-800', icon: 'text-blue-300' }} />
-            <NodoGen animal={madre} rol="Madre"
-              color={{ border: 'border-pink-300', bg: 'bg-pink-50', badge: 'bg-pink-500', text: 'text-pink-800', icon: 'text-pink-300' }} />
-          </div>
-          {/* Conector */}
-          <div className="w-0.5 h-6 bg-gray-200" />
-          {/* Generación 0: Animal principal */}
-          <div className="border-2 border-teal-400 bg-teal-50 rounded-xl p-4 min-w-[160px] text-center">
-            <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded text-white bg-teal-500 mb-1.5 block w-fit mx-auto">Animal</span>
-            <p className="text-sm font-bold text-teal-800">{animal.codigo}</p>
-            {nombreValido(animal.nombre) && <p className="text-xs text-gray-600">{nombreValido(animal.nombre)}</p>}
-          </div>
-          {(!padre && !madre) && (
-            <p className="text-sm text-gray-400 text-center mt-2">
-              Sin progenitores registrados. Usa el módulo{' '}
-              <button onClick={() => navigate('/genealogia')} className="text-teal-600 underline font-medium">Genealogía</button>
-              {' '}para vincularlos.
-            </p>
-          )}
-        </div>
+        <ArbolFamiliar animal={animal} rebano={rebano}
+          padre={{ id: animal.idPadre, codigo: animal.codigoPadre }} madre={{ id: animal.idMadre, codigo: animal.codigoMadre }}
+          onCambiar={cambiar} onAbrir={(a) => navigate(`/animales/${a.id}`)} />
       </EstadoPanel>
     </>
   );
@@ -573,7 +581,7 @@ const nivelBadge = (nivel) => ({
 })[nivel] || 'bg-gray-100 text-gray-700';
 
 const FormFamacha = ({ animal, onGuardar, onCancelar }) => {
-  const hoy = new Date().toISOString().split('T')[0];
+  const hoy = hoy();
   const [form, setForm] = useState({
     fechaEvaluacion: hoy,
     puntuacion: '',
@@ -764,6 +772,7 @@ const TabFamacha = ({ animal }) => {
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState(null);
   const [mostrarForm, setMostrarForm] = useState(false);
+  const [borrar, setBorrar] = useState(null);
 
   const cargar = useCallback(async () => {
     setCargando(true); setError(null);
@@ -850,12 +859,19 @@ const TabFamacha = ({ animal }) => {
                   {r.tratamientoAplicado && <p className="text-xs text-emerald-600 font-medium mt-0.5">✓ Tratamiento aplicado{r.medicamento ? `: ${r.medicamento}` : ''}</p>}
                   {r.proximaEvaluacion && <p className="text-xs text-amber-600 mt-0.5">Próx. evaluación: {fmt(r.proximaEvaluacion)}</p>}
                 </div>
+                <Acciones onBorrar={() => setBorrar(r)} />
               </div>
             );
           })}
         </div>
       </EstadoPanel>
 
+      {borrar && (
+        <ConfirmarEliminar titulo="Eliminar registro" eliminar={() => famachaAPI.delete(borrar.id)}
+          onListo={() => { setBorrar(null); cargar(); }} onCerrar={() => setBorrar(null)}>
+          <p>¿Eliminar la evaluación del {fmt(borrar.fechaEvaluacion)}?</p>
+        </ConfirmarEliminar>
+      )}
       {mostrarForm && (
         <ModalForm titulo="Nueva Evaluación FAMACHA" onCerrar={() => setMostrarForm(false)}>
           <FormFamacha
@@ -900,6 +916,9 @@ const ExpedienteAnimal = () => {
     };
     cargar();
   }, [id]);
+
+  // Vuelve a leer la ficha sin cerrar la pestaña abierta
+  const refrescar = () => animalesAPI.getById(id).then(r => setAnimal(r.data || r)).catch(() => {});
 
   const volver = () => {
     if (window.history.length > 1) navigate(-1);
@@ -1055,10 +1074,10 @@ const ExpedienteAnimal = () => {
         <div className="p-4 sm:p-6">
           {tabActivo === 'produccion'   && <TabProduccion   animal={animal} />}
           {tabActivo === 'salud'        && <TabSalud        animal={animal} />}
-          {tabActivo === 'pesaje'       && <TabPesaje       animal={animal} />}
+          {tabActivo === 'pesaje'       && <TabPesaje       animal={animal} onActualizado={refrescar} />}
           {tabActivo === 'reproduccion' && <TabReproduccion animal={animal} />}
           {tabActivo === 'famacha'      && <TabFamacha      animal={animal} />}
-          {tabActivo === 'genealogia'   && <TabGenealogia   animal={animal} />}
+          {tabActivo === 'genealogia'   && <TabGenealogia   animal={animal} onActualizado={refrescar} />}
         </div>
       </div>
     </div>

@@ -4,18 +4,49 @@ import {
   TrendingUp, TrendingDown, Minus, User, X, Activity,
   BarChart3, Scale, Baby, Milk, DollarSign, Stethoscope,
   Clock, Smile, Frown, Meh, CheckCircle, XCircle, AlertTriangle,
-  Ruler, Zap, Calendar, RefreshCw
+  Ruler, Zap, Calendar, RefreshCw, Trash2
 } from 'lucide-react';
 import SelectPersonalizado from './SelectPersonalizado';
 import SelectAnimal from './SelectAnimal';
+import ConfirmarEliminar from './ConfirmarEliminar';
 import { pesajeAPI, animalesAPI } from '../servicios/caprino-api';
-import { nombreValido, chapetaPrincipal, etiquetaAnimal } from '../utilidades/formateo';
+import { nombreValido, chapetaPrincipal, etiquetaAnimal, hoy, formatearFecha, leerExtras, soloNumero } from '../utilidades/formateo';
 
 const inp = 'w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent bg-white';
 const lbl = 'block text-sm font-medium text-gray-600 mb-1.5';
 const colorTend = (v) => v > 0 ? 'text-emerald-600' : v < 0 ? 'text-red-600' : 'text-gray-600';
 
+const MOMENTOS = { manana: 'mañana', tarde: 'tarde', antes_alimentar: 'antes de alimentar', despues_alimentar: 'después de alimentar' };
+const MEDIDAS = [['circunferenciaPecho', 'Pecho'], ['alturaCruz', 'Altura a la cruz'], ['longitudCuerpo', 'Largo del cuerpo'], ['circunferenciaAbdomen', 'Abdomen']];
+const EXTRAS_PESO = [
+  ['tipoPesaje', 'Tipo: '], ['horaPesaje', 'Hora: '],
+  ['momentoPesaje', 'Momento del pesaje: ', { valor: (v) => Object.keys(MOMENTOS).find(k => MOMENTOS[k] === v) || '' }],
+  ['pesoAnterior', 'Peso anterior: ', { valor: soloNumero }],
+  ['responsablePesaje', 'Responsable: ', { libre: true }],
+  ['estadoNutricional', 'Estado nutricional: '], ['estadoSalud', 'Estado salud: '], ['ayunas', 'En ayunas'],
+  ...MEDIDAS.map(([campo, nombre]) => [campo, `${nombre}: `, { valor: soloNumero }]),
+];
+
+/** Pesaje de la API con los campos del formulario ya separados de las observaciones. */
+export const aRegistroPeso = (r) => {
+  const extras = leerExtras(r.observaciones, EXTRAS_PESO);
+  return {
+    id: r.id,
+    idAnimal: r.idAnimal,
+    animal: { codigo: r.codigoAnimal, nombre: r.nombreAnimal },
+    fechaPesaje: r.fechaPesaje,
+    pesoActual: r.pesoKg,
+    tipoPesaje: 'periodico',
+    condicionCorporal: r.condicionCorporal,
+    gananciaPromedioDiaria: r.gananciaDiariaKg,
+    metodoPesaje: r.metodoPesaje,
+    ...extras,
+    variacionPeso: extras.pesoAnterior ? parseFloat((r.pesoKg - extras.pesoAnterior).toFixed(2)) : null,
+  };
+};
+
 const ModuloPeso = () => {
+  const [borrar, setBorrar] = useState(null);
   const [vistaActual, setVistaActual] = useState('lista');
   const [registroEditar, setRegistroEditar] = useState(null);
   const [registroDetalle, setRegistroDetalle] = useState(null);
@@ -29,22 +60,7 @@ const ModuloPeso = () => {
     setCargando(true);
     try {
       const datos = await pesajeAPI.getAll();
-      const raw = datos.data || [];
-      const transformados = raw.map(r => ({
-        id: r.id,
-        idAnimal: r.idAnimal,
-        animal: { codigo: r.codigoAnimal, nombre: r.nombreAnimal },
-        fechaPesaje: r.fechaPesaje,
-        pesoActual: r.pesoKg,
-        pesoAnterior: null,
-        variacionPeso: null,
-        tipoPesaje: 'periodico',
-        condicionCorporal: r.condicionCorporal,
-        gananciaPromedioDiaria: r.gananciaDiariaKg,
-        metodoPesaje: r.metodoPesaje,
-        observaciones: r.observaciones,
-      }));
-      setRegistros(transformados);
+      setRegistros((datos.data || []).map(aRegistroPeso));
     } catch { setRegistros([]); } finally { setCargando(false); }
   };
 
@@ -156,7 +172,7 @@ const ModuloPeso = () => {
                 <Weight className="w-5 h-5 text-violet-500" />
                 <div>
                   <p className="text-sm font-semibold text-gray-800">{etiquetaAnimal(registro.animal?.codigo, registro.animal?.nombre)}</p>
-                  <p className="text-xs text-gray-500">{registro.fechaPesaje ? new Date(registro.fechaPesaje).toLocaleDateString('es-ES') : '-'}</p>
+                  <p className="text-xs text-gray-500">{formatearFecha(registro.fechaPesaje)}</p>
                 </div>
               </div>
               <span className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${colorTipo(registro.tipoPesaje)}`}>
@@ -208,6 +224,10 @@ const ModuloPeso = () => {
                 className="flex-1 py-2 bg-gray-50 text-gray-600 text-sm font-medium rounded-lg hover:bg-gray-100 transition-colors flex items-center justify-center gap-1.5">
                 <Eye className="w-3.5 h-3.5" /> Detalles
               </button>
+              <button type="button" onClick={() => setBorrar(registro)} title="Eliminar" aria-label="Eliminar"
+                className="py-2 px-3 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors flex items-center justify-center">
+                <Trash2 className="w-4 h-4" />
+              </button>
             </div>
           </div>
         ))}
@@ -221,6 +241,13 @@ const ModuloPeso = () => {
           <p className="text-gray-500 text-lg font-medium mb-1">Sin registros de peso</p>
           <p className="text-gray-400 text-sm">Ve al <strong>Expediente del animal</strong> para registrar pesajes.</p>
         </div>
+      )}
+
+      {borrar && (
+        <ConfirmarEliminar titulo="Eliminar pesaje" eliminar={() => pesajeAPI.delete(borrar.id)}
+          onListo={() => { setBorrar(null); cargarRegistros(); }} onCerrar={() => setBorrar(null)}>
+          <p>¿Eliminar el pesaje de <strong>{borrar.pesoActual} kg</strong> de <strong>{etiquetaAnimal(borrar.animal?.codigo, borrar.animal?.nombre)}</strong> del {formatearFecha(borrar.fechaPesaje)}?</p>
+        </ConfirmarEliminar>
       )}
     </div>
   );
@@ -277,7 +304,7 @@ export const FormularioPeso = ({ registroEditar, onGuardar, onCancelar, animalPr
 
   const [formData, setFormData] = useState({
     animalId: registroEditar?.idAnimal || animalPreseleccionado?.id || '',
-    fechaPesaje: registroEditar?.fechaPesaje || new Date().toISOString().split('T')[0],
+    fechaPesaje: registroEditar?.fechaPesaje || hoy(),
     horaPesaje: registroEditar?.horaPesaje || '',
     tipoPesaje: registroEditar?.tipoPesaje || 'periodico',
     pesoActual: registroEditar?.pesoActual || '',
@@ -290,8 +317,8 @@ export const FormularioPeso = ({ registroEditar, onGuardar, onCancelar, animalPr
     estadoNutricional: registroEditar?.estadoNutricional || 'normal',
     estadoSalud: registroEditar?.estadoSalud || 'sano',
     ayunas: registroEditar?.ayunas || false,
-    momentoPesaje: registroEditar?.momentoPesaje || 'manana',
-    metodoPesaje: registroEditar?.metodoPesaje || 'bascula',
+    momentoPesaje: registroEditar ? registroEditar.momentoPesaje || '' : 'manana',
+    metodoPesaje: registroEditar ? registroEditar.metodoPesaje || '' : 'bascula',
     responsablePesaje: registroEditar?.responsablePesaje || '',
     observaciones: registroEditar?.observaciones || '',
   });
@@ -329,10 +356,7 @@ export const FormularioPeso = ({ registroEditar, onGuardar, onCancelar, animalPr
     if (!formData.animalId) { setErrorGuardar('Debes seleccionar un animal.'); return; }
     setGuardando(true);
     try {
-      const momentoLabel = {
-        manana: 'mañana', tarde: 'tarde',
-        antes_alimentar: 'antes de alimentar', despues_alimentar: 'después de alimentar',
-      }[formData.momentoPesaje] || '';
+      const momentoLabel = MOMENTOS[formData.momentoPesaje] || '';
       const extraObs = [
         formData.tipoPesaje ? `Tipo: ${formData.tipoPesaje}` : '',
         formData.horaPesaje ? `Hora: ${formData.horaPesaje}` : '',
@@ -342,6 +366,7 @@ export const FormularioPeso = ({ registroEditar, onGuardar, onCancelar, animalPr
         formData.estadoNutricional && formData.estadoNutricional !== 'normal' ? `Estado nutricional: ${formData.estadoNutricional}` : '',
         formData.estadoSalud && formData.estadoSalud !== 'sano' ? `Estado salud: ${formData.estadoSalud}` : '',
         formData.ayunas ? 'En ayunas' : '',
+        ...MEDIDAS.map(([campo, nombre]) => (formData[campo] ? `${nombre}: ${formData[campo]} cm` : '')),
         formData.observaciones || '',
       ].filter(Boolean).join('. ');
       const payload = {
@@ -352,7 +377,8 @@ export const FormularioPeso = ({ registroEditar, onGuardar, onCancelar, animalPr
         metodoPesaje: formData.metodoPesaje || null,
         observaciones: extraObs || null,
       };
-      await pesajeAPI.create(payload);
+      if (registroEditar) await pesajeAPI.update(registroEditar.id, payload);
+      else await pesajeAPI.create(payload);
       onGuardar();
     } catch (err) {
       setErrorGuardar(err.message || 'Error al guardar. Verifica los datos e intenta de nuevo.');
@@ -398,7 +424,7 @@ export const FormularioPeso = ({ registroEditar, onGuardar, onCancelar, animalPr
               <div>
                 <label className={lbl}>Fecha de Pesaje <span className="text-red-500">*</span></label>
                 <input type="date" name="fechaPesaje" value={formData.fechaPesaje} onChange={manejarCambio}
-                  max={new Date().toISOString().split('T')[0]} className={inp} required />
+                  max={hoy()} className={inp} required />
               </div>
               <div>
                 <label className={lbl}>Hora de Pesaje</label>
@@ -524,7 +550,7 @@ export const FormularioPeso = ({ registroEditar, onGuardar, onCancelar, animalPr
             </button>
             <button type="submit" disabled={guardando}
               className="flex-1 px-5 py-3 bg-violet-600 text-white text-sm font-semibold rounded-xl hover:bg-violet-700 transition-colors flex items-center justify-center gap-2 disabled:opacity-50">
-              {guardando ? <><div className="w-4 h-4 border-2 border-white/50 border-t-white rounded-full animate-spin" />Guardando...</> : 'Guardar Registro'}
+              {guardando ? <><div className="w-4 h-4 border-2 border-white/50 border-t-white rounded-full animate-spin" />Guardando...</> : registroEditar ? 'Guardar cambios' : 'Guardar Registro'}
             </button>
           </div>
         </form>
@@ -562,7 +588,7 @@ const DetalleRegistro = ({ registro, onCerrar, onEditar }) => {
 
           <div className="bg-violet-50 rounded-xl border border-violet-100 p-4 text-center">
             <p className="text-5xl font-bold text-violet-700 mb-1">{registro.pesoActual} kg</p>
-            <p className="text-sm text-gray-500">{registro.fechaPesaje ? new Date(registro.fechaPesaje).toLocaleDateString('es-ES', { weekday:'long', day:'2-digit', month:'long', year:'numeric' }) : '-'}</p>
+            <p className="text-sm text-gray-500">{formatearFecha(registro.fechaPesaje, "EEEE d 'de' MMMM 'de' yyyy")}</p>
             {registro.pesoAnterior && (
               <div className="grid grid-cols-2 gap-4 mt-4">
                 <div className="text-center">
@@ -584,7 +610,7 @@ const DetalleRegistro = ({ registro, onCerrar, onEditar }) => {
             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Información Adicional</p>
             <div className="space-y-2">
               {Object.entries(registro).map(([k, v]) => {
-                const skip = ['id','animal','observaciones','fechaPesaje','pesoActual','pesoAnterior','variacionPeso'];
+                const skip = ['id','idAnimal','animal','observaciones','fechaPesaje','pesoActual','pesoAnterior','variacionPeso'];
                 if (skip.includes(k) || v === null || v === undefined || v === '') return null;
                 return (
                   <div key={k} className="flex text-sm border-b border-gray-100 pb-2">

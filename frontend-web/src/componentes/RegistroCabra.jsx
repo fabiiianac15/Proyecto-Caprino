@@ -3,13 +3,14 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   Save, X, Upload, Camera, AlertCircle, CheckCircle2,
   User, Calendar, Tag, Weight, Info, Sparkles, Heart, Palette,
-  Target, Moon, Mountain, Droplet, Beef, Baby, Users as UsersIcon,
+  Target, Moon, Mountain, Droplet, Beef, Baby,
   Activity, DollarSign, Skull, Gift, Milk, CloudOff,
   ChevronDown, Dna, FileText
 } from 'lucide-react';
 import SelectPersonalizado from './SelectPersonalizado';
+import ArbolFamiliar from './genealogia/ArbolFamiliar';
 import { animalesAPI, razasAPI, corralesAPI } from '../servicios/caprino-api';
-import { ESTADOS_PRODUCTIVOS } from '../utilidades/formateo';
+import { ESTADOS_PRODUCTIVOS, hoy } from '../utilidades/formateo';
 import { nombreValido } from '../utilidades/formateo';
 
 // ── Estilos base ─────────────────────────────────────────────────────────────
@@ -88,6 +89,8 @@ const RegistroCabra = ({ cabraEditar, onGuardar, onCancelar }) => {
     pesoActual: cabraEditar?.pesoActual || '',
     codigoPadre: cabraEditar?.codigoPadre || '',
     codigoMadre: cabraEditar?.codigoMadre || '',
+    idPadre: cabraEditar?.idPadre || null,
+    idMadre: cabraEditar?.idMadre || null,
     estado: cabraEditar?.estado || 'activo',
     motivoEstado: cabraEditar?.motivoEstado || '',
     idCorral: cabraEditar?.idCorral || '',
@@ -105,7 +108,7 @@ const RegistroCabra = ({ cabraEditar, onGuardar, onCancelar }) => {
   const [mensaje, setMensaje] = useState({ tipo: '', texto: '' });
   const [razasDisponibles, setRazasDisponibles] = useState([]);
   const [corralesDisponibles, setCorralesDisponibles] = useState([]);
-  const [rebano, setRebano] = useState([]); // para reconocer al padre y a la madre por la chapeta
+  const [rebano, setRebano] = useState([]); // para el árbol familiar
   const [seccionAbierta, setSeccionAbierta] = useState('identidad');
   const inputFotoRef = useRef(null);
   const galeriaRef = useRef(null);
@@ -117,18 +120,8 @@ const RegistroCabra = ({ cabraEditar, onGuardar, onCancelar }) => {
     corralesAPI.getAll()
       .then(r => setCorralesDisponibles(Array.isArray(r) ? r : (r.data || [])))
       .catch(() => {});
-    animalesAPI.search({}).then(r => setRebano(r.data || [])).catch(() => {});
+    animalesAPI.getRebano().then(setRebano).catch(() => {});
   }, []);
-
-  const posiblesPadres = (sexo) => rebano.filter(a => a.sexo === sexo && a.id !== cabraEditar?.id);
-  // El mismo criterio del servidor: si el código es de un animal registrado se vincula; si no, se guarda escrito
-  const textoPadre = (codigo, sexo) => {
-    const c = codigo.trim().toUpperCase();
-    if (!c || !rebano.length) return 'Opcional. Escriba la chapeta.';
-    const a = posiblesPadres(sexo).find(x => [x.chapetaNueva, x.chapetaVieja, x.codigo].some(k => k && k.toUpperCase() === c));
-    if (a) return `Registrad${sexo === 'macho' ? 'o' : 'a'}: ${[nombreValido(a.nombre), a.nombreRaza].filter(Boolean).join(', ')}. Queda en la genealogía.`;
-    return 'No está en la lista de Mis Cabras. Se guarda el código escrito.';
-  };
 
   const corralSeleccionado = corralesDisponibles.find(c => String(c.id) === String(formData.idCorral));
 
@@ -251,6 +244,8 @@ const RegistroCabra = ({ cabraEditar, onGuardar, onCancelar }) => {
         fechaIngreso: formData.fechaIngreso || null,
         codigoPadre: formData.codigoPadre.trim(),
         codigoMadre: formData.codigoMadre.trim(),
+        idPadre: formData.idPadre,
+        idMadre: formData.idMadre,
         // Las fotos van por la galería (se suben aparte); fotoUrl solo si quedó una vieja en base64
         fotoUrl: typeof fotoBase64 === 'string' && fotoBase64.startsWith('data:') ? fotoBase64 : null,
         estado: formData.estado,
@@ -416,7 +411,7 @@ const RegistroCabra = ({ cabraEditar, onGuardar, onCancelar }) => {
                 <div>
                   <label className={lbl}>Fecha de nacimiento</label>
                   <input type="date" name="fechaNacimiento" value={formData.fechaNacimiento} onChange={cambiar}
-                    max={new Date().toISOString().split('T')[0]}
+                    max={hoy()}
                     className={inp} />
                   <p className="text-xs text-amber-600 mt-1.5">Opcional: hay cabras viejas sin fecha de nacimiento conocida.</p>
                 </div>
@@ -588,22 +583,15 @@ const RegistroCabra = ({ cabraEditar, onGuardar, onCancelar }) => {
             <Seccion id="genealogia" titulo="Genealogía" icono={<Dna className="w-4 h-4" />}
               color="teal" abierta={seccionAbierta === 'genealogia'} onToggle={() => toggle('genealogia')}
               completada={!!(formData.codigoPadre || formData.codigoMadre)}>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className={lbl}><UsersIcon className="w-3.5 h-3.5 inline mr-1" />Código del padre</label>
-                  <input name="codigoPadre" value={formData.codigoPadre} onChange={cambiar} maxLength={50} list="lista-padres"
-                    autoComplete="off" placeholder="Ej: 0164" className={inp} />
-                  <datalist id="lista-padres">{posiblesPadres('macho').map(a => <option key={a.id} value={a.chapetaNueva || a.chapetaVieja || a.codigo}>{nombreValido(a.nombre) || a.nombreRaza}</option>)}</datalist>
-                  <p className="text-xs text-gray-500 mt-1.5">{textoPadre(formData.codigoPadre, 'macho')}</p>
-                </div>
-                <div>
-                  <label className={lbl}><UsersIcon className="w-3.5 h-3.5 inline mr-1" />Código de la madre</label>
-                  <input name="codigoMadre" value={formData.codigoMadre} onChange={cambiar} maxLength={50} list="lista-madres"
-                    autoComplete="off" placeholder="Ej: 224" className={inp} />
-                  <datalist id="lista-madres">{posiblesPadres('hembra').map(a => <option key={a.id} value={a.chapetaNueva || a.chapetaVieja || a.codigo}>{nombreValido(a.nombre) || a.nombreRaza}</option>)}</datalist>
-                  <p className="text-xs text-gray-500 mt-1.5">{textoPadre(formData.codigoMadre, 'hembra')}</p>
-                </div>
-              </div>
+              <p className="text-sm text-gray-600 mb-3">Toque un círculo para elegir al padre o a la madre. Queda también en el módulo Genealogía.</p>
+              <ArbolFamiliar rebano={rebano}
+                animal={{
+                  id: cabraEditar?.id, sexo: formData.sexo, nombre: formData.nombre, fechaNacimiento: formData.fechaNacimiento, fotoUrl: cabraEditar?.fotoUrl,
+                  chapetaNueva: formData.chapetaNueva, chapetaVieja: formData.chapetaVieja, codigo: 'Nueva',
+                }}
+                padre={{ id: formData.idPadre, codigo: formData.codigoPadre }}
+                madre={{ id: formData.idMadre, codigo: formData.codigoMadre }}
+                onCambiar={(rol, { id, codigo }) => setFormData(p => ({ ...p, ...(rol === 'padre' ? { idPadre: id, codigoPadre: codigo } : { idMadre: id, codigoMadre: codigo }) }))} />
             </Seccion>
 
             {/* 6 — Observaciones */}

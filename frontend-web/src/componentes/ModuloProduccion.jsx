@@ -8,8 +8,9 @@ import {
 } from 'lucide-react';
 import SelectPersonalizado from './SelectPersonalizado';
 import SelectAnimal from './SelectAnimal';
+import ConfirmarEliminar from './ConfirmarEliminar';
 import { produccionAPI, animalesAPI } from '../servicios/caprino-api';
-import { nombreValido, chapetaPrincipal, etiquetaAnimal } from '../utilidades/formateo';
+import { nombreValido, chapetaPrincipal, etiquetaAnimal, hoy, formatearFecha, leerExtras, soloNumero } from '../utilidades/formateo';
 
 const inp = 'w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-transparent bg-white';
 const lbl = 'block text-sm font-medium text-gray-600 mb-1.5';
@@ -22,6 +23,30 @@ const turnoLabel = (t) => {
   return { numero: 1, nombre: '1er ordeño · Mañana' };
 };
 
+const EXTRAS_LECHE = [
+  ['horaOrdenio', 'Hora: '], ['calidadLeche', 'Calidad: '], ['porcentajeProteina', 'Proteína: ', { valor: soloNumero }],
+  ['porcentajeLactosa', 'Lactosa: ', { valor: soloNumero }], ['temperatura', 'Temperatura: ', { valor: soloNumero }], ['ph', 'pH: '],
+  ['densidad', 'Densidad: ', { valor: soloNumero }], ['recuentoCelulas', 'Células somáticas: ', { valor: soloNumero }],
+  ['presenciaAntibioticos', 'ANTIBIÓTICOS DETECTADOS'], ['estadoAnimal', 'Estado animal: '], ['condicionesOrdenio', 'Condiciones ordeño: '],
+];
+
+/** Registro de leche de la API con los campos del formulario ya separados de las observaciones. */
+export const aRegistroProduccion = (r) => {
+  const turno = turnoLabel(r.turno);
+  return {
+    id: r.id,
+    idAnimal: r.idAnimal,
+    hembra: { codigo: r.codigoAnimal, nombre: r.nombreAnimal },
+    fecha: r.fechaProduccion,
+    cantidadLitros: r.litros,
+    turno: r.turno,
+    turnoNombre: turno.nombre,
+    numeroOrdenio: turno.numero,
+    porcentajeGrasa: r.grasaPorcentaje,
+    ...leerExtras(r.observaciones, EXTRAS_LECHE),
+  };
+};
+
 const ModuloProduccion = () => {
   const [vistaActual, setVistaActual] = useState('lista');
   const [registroEditar, setRegistroEditar] = useState(null);
@@ -29,8 +54,7 @@ const ModuloProduccion = () => {
   const [cargando, setCargando] = useState(false);
   const [registros, setRegistros] = useState([]);
   const [filtros, setFiltros] = useState({ busqueda: '', fechaInicio: '', fechaFin: '', calidadLeche: '' });
-  const [confirmEliminar, setConfirmEliminar] = useState(null);
-  const [eliminando, setEliminando] = useState(false);
+  const [borrar, setBorrar] = useState(null);
 
   useEffect(() => { cargarRegistros(); }, []);
 
@@ -38,42 +62,8 @@ const ModuloProduccion = () => {
     setCargando(true);
     try {
       const datos = await produccionAPI.getAll();
-      const raw = datos.data || [];
-      const transformados = raw.map(r => {
-        const turno = turnoLabel(r.turno);
-        return {
-          id: r.id,
-          idAnimal: r.idAnimal,
-          hembra: { codigo: r.codigoAnimal, nombre: r.nombreAnimal },
-          fecha: r.fechaProduccion,
-          cantidadLitros: r.litros,
-          turno: r.turno,
-          turnoNombre: turno.nombre,
-          numeroOrdenio: turno.numero,
-          calidadLeche: null,
-          porcentajeGrasa: r.grasaPorcentaje,
-          porcentajeProteina: null,
-          porcentajeLactosa: null,
-          temperatura: null,
-          ph: null,
-          observaciones: r.observaciones,
-        };
-      });
-      setRegistros(transformados);
+      setRegistros((datos.data || []).map(aRegistroProduccion));
     } catch { setRegistros([]); } finally { setCargando(false); }
-  };
-
-  const eliminarRegistro = async (id) => {
-    setEliminando(true);
-    try {
-      await produccionAPI.delete(id);
-      setConfirmEliminar(null);
-      await cargarRegistros();
-    } catch (err) {
-      console.error('Error al eliminar:', err);
-    } finally {
-      setEliminando(false);
-    }
   };
 
   const colorCalidad = (c) => ({
@@ -178,7 +168,7 @@ const ModuloProduccion = () => {
                 <Droplet className="w-5 h-5 text-cyan-500" />
                 <div>
                   <p className="text-sm font-semibold text-gray-800">{etiquetaAnimal(registro.hembra?.codigo, registro.hembra?.nombre)}</p>
-                  <p className="text-xs text-gray-500">{registro.turnoNombre} · {registro.fecha ? new Date(registro.fecha).toLocaleDateString('es-ES') : '-'}</p>
+                  <p className="text-xs text-gray-500">{registro.turnoNombre} · {formatearFecha(registro.fecha)}</p>
                 </div>
               </div>
               <span className={`text-xs font-semibold px-2.5 py-1 rounded-full border ${colorCalidad(registro.calidadLeche)}`}>
@@ -220,7 +210,7 @@ const ModuloProduccion = () => {
                 className="flex-1 py-2 bg-gray-50 text-gray-600 text-sm font-medium rounded-lg hover:bg-gray-100 transition-colors flex items-center justify-center gap-1.5">
                 <Eye className="w-3.5 h-3.5" /> Detalles
               </button>
-              <button onClick={() => setConfirmEliminar(registro)}
+              <button onClick={() => setBorrar(registro)} title="Eliminar" aria-label="Eliminar"
                 className="py-2 px-3 bg-red-50 text-red-600 text-sm font-medium rounded-lg hover:bg-red-100 transition-colors flex items-center justify-center gap-1.5">
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
@@ -239,35 +229,11 @@ const ModuloProduccion = () => {
         </div>
       )}
 
-      {/* Modal confirmación eliminar */}
-      {confirmEliminar && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-6">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 bg-red-100 rounded-xl flex items-center justify-center shrink-0">
-                <Trash2 className="w-5 h-5 text-red-600" />
-              </div>
-              <div>
-                <h3 className="font-bold text-gray-800">Eliminar registro</h3>
-                <p className="text-sm text-gray-500">Esta acción no se puede deshacer</p>
-              </div>
-            </div>
-            <p className="text-sm text-gray-600 mb-5">
-              ¿Eliminar el registro de <strong>{etiquetaAnimal(confirmEliminar.hembra?.codigo, confirmEliminar.hembra?.nombre)}</strong> del{' '}
-              {confirmEliminar.fecha ? new Date(confirmEliminar.fecha).toLocaleDateString('es-ES') : '-'}?
-            </p>
-            <div className="flex gap-3">
-              <button onClick={() => setConfirmEliminar(null)} disabled={eliminando}
-                className="flex-1 py-2.5 border border-gray-200 text-gray-600 text-sm font-semibold rounded-xl hover:bg-gray-50 transition-colors">
-                Cancelar
-              </button>
-              <button onClick={() => eliminarRegistro(confirmEliminar.id)} disabled={eliminando}
-                className="flex-1 py-2.5 bg-red-600 text-white text-sm font-semibold rounded-xl hover:bg-red-700 transition-colors flex items-center justify-center gap-2 disabled:opacity-50">
-                {eliminando ? <><div className="w-4 h-4 border-2 border-white/50 border-t-white rounded-full animate-spin" />Eliminando...</> : 'Sí, eliminar'}
-              </button>
-            </div>
-          </div>
-        </div>
+      {borrar && (
+        <ConfirmarEliminar eliminar={() => produccionAPI.delete(borrar.id)}
+          onListo={() => { setBorrar(null); cargarRegistros(); }} onCerrar={() => setBorrar(null)}>
+          <p>¿Eliminar el registro de <strong>{borrar.cantidadLitros} L</strong> de <strong>{etiquetaAnimal(borrar.hembra?.codigo, borrar.hembra?.nombre)}</strong> del {formatearFecha(borrar.fecha)}?</p>
+        </ConfirmarEliminar>
       )}
     </div>
   );
@@ -311,10 +277,10 @@ export const FormularioProduccion = ({ registroEditar, onGuardar, onCancelar, an
 
   const [formData, setFormData] = useState({
     hembraId: registroEditar?.idAnimal || animalPreseleccionado?.id || '',
-    fecha: registroEditar?.fecha || new Date().toISOString().split('T')[0],
+    fecha: registroEditar?.fecha || hoy(),
     horaOrdenio: registroEditar?.horaOrdenio || '',
     cantidadLitros: registroEditar?.cantidadLitros || '',
-    calidadLeche: registroEditar?.calidadLeche || 'buena',
+    calidadLeche: registroEditar ? registroEditar.calidadLeche || '' : 'buena',
     porcentajeGrasa: registroEditar?.porcentajeGrasa || '',
     porcentajeProteina: registroEditar?.porcentajeProteina || '',
     porcentajeLactosa: registroEditar?.porcentajeLactosa || '',
@@ -377,7 +343,8 @@ export const FormularioProduccion = ({ registroEditar, onGuardar, onCancelar, an
         grasaPorcentaje: formData.porcentajeGrasa ? parseFloat(formData.porcentajeGrasa) : null,
         observaciones: extraObs || null,
       };
-      await produccionAPI.create(payload);
+      if (registroEditar) await produccionAPI.update(registroEditar.id, payload);
+      else await produccionAPI.create(payload);
       onGuardar();
     } catch (err) {
       setErrorGuardar(err.message || 'Error al guardar. Verifica los datos e intenta de nuevo.');
@@ -420,7 +387,7 @@ export const FormularioProduccion = ({ registroEditar, onGuardar, onCancelar, an
               <div>
                 <label className={lbl}>Fecha de Ordeño <span className="text-red-500">*</span></label>
                 <input type="date" name="fecha" value={formData.fecha} onChange={manejarCambio}
-                  max={new Date().toISOString().split('T')[0]} className={inp} required />
+                  max={hoy()} className={inp} required />
               </div>
               <div>
                 <label className={lbl}>Hora de Ordeño</label>
@@ -582,7 +549,7 @@ const DetalleRegistro = ({ registro, onCerrar, onEditar }) => {
 
           <div className="bg-cyan-50 rounded-xl border border-cyan-100 p-4 text-center">
             <p className="text-5xl font-bold text-cyan-700 mb-1">{registro.cantidadLitros} L</p>
-            <p className="text-sm text-gray-500">{registro.fecha ? new Date(registro.fecha).toLocaleDateString('es-ES', { weekday:'long', day:'2-digit', month:'long', year:'numeric' }) : '-'}</p>
+            <p className="text-sm text-gray-500">{formatearFecha(registro.fecha, "EEEE d 'de' MMMM 'de' yyyy")}</p>
             <span className={`inline-block mt-3 text-xs font-semibold px-3 py-1 rounded-full ${colorCalidad}`}>
               Calidad: {registro.calidadLeche?.charAt(0).toUpperCase()}{registro.calidadLeche?.slice(1)}
             </span>
@@ -603,7 +570,7 @@ const DetalleRegistro = ({ registro, onCerrar, onEditar }) => {
             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Información Adicional</p>
             <div className="space-y-2">
               {Object.entries(registro).map(([k, v]) => {
-                const skip = ['id','hembra','observaciones','fecha','cantidadLitros','calidadLeche','porcentajeGrasa','porcentajeProteina','porcentajeLactosa','horaOrdenio','duracionOrdenio','numeroOrdenio'];
+                const skip = ['id','idAnimal','turno','hembra','observaciones','fecha','cantidadLitros','calidadLeche','porcentajeGrasa','porcentajeProteina','porcentajeLactosa','horaOrdenio','duracionOrdenio','numeroOrdenio'];
                 if (skip.includes(k) || v === null || v === undefined || v === '') return null;
                 return (
                   <div key={k} className="flex text-sm border-b border-gray-100 pb-2">

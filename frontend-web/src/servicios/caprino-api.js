@@ -124,6 +124,12 @@ export const animalesAPI = {
     }
   },
 
+  // Todo el rebaño, también los que ya murieron: pueden ser padres o abuelos
+  getRebano: async () => {
+    const [vivos, muertos] = await Promise.all([animalesAPI.search({}), animalesAPI.search({ estado: 'muerto' }).catch(() => ({ data: [] }))]);
+    return [...new Map([...(vivos.data || []), ...(muertos.data || [])].map((a) => [a.id, a])).values()];
+  },
+
   // Get one animal by ID
   getById: async (id) => {
     if (USE_MOCK_DATA) {
@@ -176,6 +182,8 @@ export const animalesAPI = {
         fechaIngreso: animalData.fechaIngreso,
         codigoPadre: animalData.codigoPadre,
         codigoMadre: animalData.codigoMadre,
+        idPadre: animalData.idPadre,
+        idMadre: animalData.idMadre,
       };
 
       const response = await apiFetch(`${API_BASE_URL}/animales`, {
@@ -223,6 +231,8 @@ export const animalesAPI = {
       fechaIngreso: animalData.fechaIngreso,
       codigoPadre: animalData.codigoPadre,
       codigoMadre: animalData.codigoMadre,
+      idPadre: animalData.idPadre,
+      idMadre: animalData.idMadre,
     };
 
     // Chapetas: solo enviarlas si vienen definidas (el backend las actualiza condicionalmente)
@@ -354,20 +364,6 @@ export const razasAPI = {
   },
 };
 
-// ==================== GENEALOGY API ====================
-
-export const genealogiaAPI = {
-  getByAnimal: async (animalId) => {
-    try {
-      const response = await apiFetch(`${API_BASE_URL}/genealogia/${animalId}`);
-      return await handleResponse(response);
-    } catch (error) {
-      console.error(`Error fetching genealogy for animal ${animalId}:`, error);
-      throw error;
-    }
-  },
-};
-
 // ==================== PRODUCTION API ====================
 
 export const produccionAPI = {
@@ -437,6 +433,8 @@ export const produccionAPI = {
       throw error;
     }
   },
+
+  update: async (id, datos) => handleResponse(await apiFetch(`${API_BASE_URL}/produccion/${id}`, { method: 'PUT', body: JSON.stringify(datos) })),
 };
 
 // ==================== REPRODUCTION API ====================
@@ -506,6 +504,8 @@ export const reproduccionAPI = {
     });
     return await handleResponse(response);
   },
+
+  delete: async (id) => handleResponse(await apiFetch(`${API_BASE_URL}/reproduccion/${id}`, { method: 'DELETE' })),
 };
 
 // ==================== HEALTH API ====================
@@ -558,6 +558,10 @@ export const saludAPI = {
       throw error;
     }
   },
+
+  update: async (id, datos) => handleResponse(await apiFetch(`${API_BASE_URL}/salud/${id}`, { method: 'PUT', body: JSON.stringify(datos) })),
+
+  delete: async (id) => handleResponse(await apiFetch(`${API_BASE_URL}/salud/${id}`, { method: 'DELETE' })),
 };
 
 // ==================== WEIGHT API ====================
@@ -610,6 +614,10 @@ export const pesajeAPI = {
       throw error;
     }
   },
+
+  update: async (id, datos) => handleResponse(await apiFetch(`${API_BASE_URL}/pesaje/${id}`, { method: 'PUT', body: JSON.stringify(datos) })),
+
+  delete: async (id) => handleResponse(await apiFetch(`${API_BASE_URL}/pesaje/${id}`, { method: 'DELETE' })),
 };
 
 // ==================== FAMACHA API ====================

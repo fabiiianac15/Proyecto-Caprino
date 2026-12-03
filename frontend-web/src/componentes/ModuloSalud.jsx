@@ -1,19 +1,54 @@
 import React, { useState, useEffect } from 'react';
 import {
-  Activity, Plus, Calendar, Search, Eye, Edit,
+  Activity, Plus, Calendar, Search, Eye, Edit, Trash2,
   AlertCircle, CheckCircle, Clock, Syringe, Pill,
   User, X, FileText, AlertTriangle, Zap, Wind, Smile,
   ArrowLeft, RefreshCw, ShieldAlert
 } from 'lucide-react';
 import SelectPersonalizado from './SelectPersonalizado';
 import SelectAnimal from './SelectAnimal';
+import ConfirmarEliminar from './ConfirmarEliminar';
 import { saludAPI, animalesAPI, famachaAPI } from '../servicios/caprino-api';
-import { nombreValido, chapetaPrincipal, etiquetaAnimal } from '../utilidades/formateo';
+import { nombreValido, chapetaPrincipal, etiquetaAnimal, hoy, formatearFecha, leerExtras } from '../utilidades/formateo';
 
 const inp = 'w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white';
 const lbl = 'block text-sm font-medium text-gray-600 mb-1.5';
 
+const EXTRAS_SALUD = {
+  vacuna: [['laboratorio', 'Laboratorio: ']],
+  enfermedad: [
+    ['sintomas', 'Síntomas: ', { libre: true }], ['diagnostico', 'Diagnóstico: ', { libre: true }], ['gravedad', 'Gravedad: '],
+    ['contagiosa', 'Contagiosa: Sí'], ['aislamiento', 'Requiere aislamiento'],
+  ],
+  tratamiento: [['frecuencia', 'Frecuencia: ', { libre: true }], ['resultadoTratamiento', 'Resultado: ', { libre: true }]],
+};
+const NOMBRE_TIPO = { vacuna: 'vacuna', enfermedad: 'enfermedad', tratamiento: 'tratamiento', desparasitacion: 'desparasitación', cirugia: 'cirugía' };
+// Las desparasitaciones y cirugías usan el mismo formulario de los tratamientos
+export const formularioDe = (tipo) => (EXTRAS_SALUD[tipo] ? tipo : 'tratamiento');
+
+/** Evento de la API con los campos del formulario ya separados de las observaciones. */
+export const aEventoSalud = (r) => {
+  const tipo = r.tipoRegistro === 'diagnostico' ? 'enfermedad' : r.tipoRegistro;
+  const propios = {
+    vacuna: { nombreVacuna: r.enfermedadDiagnostico || r.medicamentoProducto, fechaAplicacion: r.fechaAplicacion, lote: r.lote, proximaDosis: r.fechaProximaAplicacion },
+    enfermedad: { nombreEnfermedad: r.enfermedadDiagnostico, fechaDeteccion: r.fechaAplicacion },
+    tratamiento: { medicamento: r.medicamentoProducto, motivoTratamiento: r.enfermedadDiagnostico, fechaInicio: r.fechaAplicacion, fechaFin: r.fechaProximaAplicacion },
+  }[formularioDe(tipo)];
+  return {
+    id: r.id,
+    idAnimal: r.idAnimal,
+    tipo,
+    animal: { codigo: r.codigoAnimal, nombre: r.nombreAnimal },
+    ...propios,
+    dosis: r.dosis,
+    viaAdministracion: r.viaAdministracion,
+    veterinarioResponsable: r.veterinario,
+    ...leerExtras(r.observaciones, EXTRAS_SALUD[formularioDe(tipo)]),
+  };
+};
+
 const ModuloSalud = () => {
+  const [borrar, setBorrar] = useState(null);
   const [vistaActual, setVistaActual] = useState('lista');
   const [tipoRegistro, setTipoRegistro] = useState('vacuna');
   const [eventoEditar, setEventoEditar] = useState(null);
@@ -32,28 +67,7 @@ const ModuloSalud = () => {
     setCargando(true);
     try {
       const datos = await saludAPI.getAll();
-      const raw = datos.data || [];
-      const transformados = raw.map(r => ({
-        id: r.id,
-        idAnimal: r.idAnimal,
-        tipo: r.tipoRegistro === 'diagnostico' ? 'enfermedad' : r.tipoRegistro,
-        animal: { codigo: r.codigoAnimal, nombre: r.nombreAnimal },
-        nombreVacuna: r.tipoRegistro === 'vacuna' ? (r.enfermedadDiagnostico || r.medicamentoProducto) : null,
-        fechaAplicacion: r.fechaAplicacion,
-        lote: r.lote || null,
-        laboratorio: null,
-        proximaDosis: r.fechaProximaAplicacion,
-        nombreEnfermedad: r.tipoRegistro === 'diagnostico' ? r.enfermedadDiagnostico : null,
-        fechaDeteccion: r.tipoRegistro === 'diagnostico' ? r.fechaAplicacion : null,
-        medicamento: r.medicamentoProducto,
-        dosis: r.dosis,
-        frecuencia: null,
-        viaAdministracion: r.viaAdministracion,
-        veterinarioResponsable: r.veterinario,
-        observaciones: r.observaciones,
-        estado: null,
-      }));
-      setEventos(transformados);
+      setEventos((datos.data || []).map(aEventoSalud));
     } catch { setEventos([]); } finally { setCargando(false); }
   };
 
@@ -95,7 +109,7 @@ const ModuloSalud = () => {
       <DetalleEvento
         evento={eventoDetalle}
         onCerrar={() => { setVistaActual('lista'); setEventoDetalle(null); }}
-        onEditar={() => { setEventoEditar(eventoDetalle); setTipoRegistro(eventoDetalle.tipo); setVistaActual('registro'); }}
+        onEditar={() => { setEventoEditar(eventoDetalle); setTipoRegistro(formularioDe(eventoDetalle.tipo)); setVistaActual('registro'); }}
       />
     );
   }
@@ -220,8 +234,9 @@ const ModuloSalud = () => {
         {eventosFiltrados.map(evento => (
           <TarjetaEvento key={evento.id} evento={evento} colorTipo={colorTipo} colorEstado={colorEstado}
             fmtEstado={fmtEstado} diasHasta={diasHasta}
-            onEditar={() => { setEventoEditar(evento); setTipoRegistro(evento.tipo); setVistaActual('registro'); }}
+            onEditar={() => { setEventoEditar(evento); setTipoRegistro(formularioDe(evento.tipo)); setVistaActual('registro'); }}
             onDetalle={() => { setEventoDetalle(evento); setVistaActual('detalle'); }}
+            onBorrar={() => setBorrar(evento)}
           />
         ))}
       </div>
@@ -235,11 +250,18 @@ const ModuloSalud = () => {
           <p className="text-gray-400 text-sm">Ve al <strong>Expediente del animal</strong> para registrar eventos de salud.</p>
         </div>
       )}
+
+      {borrar && (
+        <ConfirmarEliminar eliminar={() => saludAPI.delete(borrar.id)}
+          onListo={() => { setBorrar(null); cargarEventos(); }} onCerrar={() => setBorrar(null)}>
+          <p>¿Eliminar {borrar.tipo === 'tratamiento' ? 'el' : 'la'} <strong>{NOMBRE_TIPO[borrar.tipo] || borrar.tipo}</strong> de <strong>{etiquetaAnimal(borrar.animal?.codigo, borrar.animal?.nombre)}</strong>?</p>
+        </ConfirmarEliminar>
+      )}
     </div>
   );
 };
 
-const TarjetaEvento = ({ evento, colorTipo, colorEstado, fmtEstado, diasHasta, onEditar, onDetalle }) => {
+const TarjetaEvento = ({ evento, colorTipo, colorEstado, fmtEstado, diasHasta, onEditar, onDetalle, onBorrar }) => {
   const bandColor = evento.tipo === 'vacuna' ? 'bg-blue-50 border-blue-100' : evento.tipo === 'enfermedad' ? 'bg-red-50 border-red-100' : 'bg-emerald-50 border-emerald-100';
   const iconColor = evento.tipo === 'vacuna' ? 'text-blue-500' : evento.tipo === 'enfermedad' ? 'text-red-500' : 'text-emerald-500';
   return (
@@ -263,11 +285,11 @@ const TarjetaEvento = ({ evento, colorTipo, colorEstado, fmtEstado, diasHasta, o
         {evento.tipo === 'vacuna' && (
           <>
             <InfoRow label="Vacuna" value={evento.nombreVacuna} />
-            <InfoRow label="Aplicación" value={evento.fechaAplicacion ? new Date(evento.fechaAplicacion).toLocaleDateString('es-ES') : '-'} />
+            <InfoRow label="Aplicación" value={formatearFecha(evento.fechaAplicacion)} />
             <InfoRow label="Lote" value={evento.lote} />
             {evento.proximaDosis && (
               <div className="mt-2 px-3 py-2 bg-amber-50 rounded-lg border border-amber-100 text-xs text-amber-700 flex items-center gap-2">
-                <Clock className="w-3.5 h-3.5" /> Próx. dosis: {new Date(evento.proximaDosis).toLocaleDateString('es-ES')} · faltan {diasHasta(evento.proximaDosis)} días
+                <Clock className="w-3.5 h-3.5" /> Próx. dosis: {formatearFecha(evento.proximaDosis)} · faltan {diasHasta(evento.proximaDosis)} días
               </div>
             )}
           </>
@@ -275,7 +297,7 @@ const TarjetaEvento = ({ evento, colorTipo, colorEstado, fmtEstado, diasHasta, o
         {evento.tipo === 'enfermedad' && (
           <>
             <InfoRow label="Enfermedad" value={evento.nombreEnfermedad} />
-            <InfoRow label="Detección" value={evento.fechaDeteccion ? new Date(evento.fechaDeteccion).toLocaleDateString('es-ES') : '-'} />
+            <InfoRow label="Detección" value={formatearFecha(evento.fechaDeteccion)} />
             {evento.gravedad && (
               <span className={`inline-block text-xs font-semibold px-2.5 py-1 rounded-full ${evento.gravedad === 'leve' ? 'bg-amber-100 text-amber-700' : evento.gravedad === 'moderada' ? 'bg-orange-100 text-orange-700' : 'bg-red-100 text-red-700'}`}>
                 {evento.gravedad.charAt(0).toUpperCase() + evento.gravedad.slice(1)}
@@ -304,6 +326,10 @@ const TarjetaEvento = ({ evento, colorTipo, colorEstado, fmtEstado, diasHasta, o
         </button>
         <button onClick={onDetalle} className="flex-1 py-2 bg-gray-50 text-gray-600 text-sm font-medium rounded-lg hover:bg-gray-100 transition-colors flex items-center justify-center gap-1.5">
           <Eye className="w-3.5 h-3.5" /> Detalles
+        </button>
+        <button type="button" onClick={onBorrar} title="Eliminar" aria-label="Eliminar"
+          className="py-2 px-3 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors flex items-center justify-center">
+          <Trash2 className="w-4 h-4" />
         </button>
       </div>
     </div>
@@ -342,26 +368,26 @@ export const FormularioSalud = ({ tipo, eventoEditar, onGuardar, onCancelar, ani
     animalId: eventoEditar?.idAnimal || animalPreseleccionado?.id || '',
     observaciones: eventoEditar?.observaciones || '',
     nombreVacuna: eventoEditar?.nombreVacuna || '',
-    fechaAplicacion: eventoEditar?.fechaAplicacion || new Date().toISOString().split('T')[0],
+    fechaAplicacion: eventoEditar?.fechaAplicacion || hoy(),
     lote: eventoEditar?.lote || '',
     laboratorio: eventoEditar?.laboratorio || '',
-    viaAdministracion: eventoEditar?.viaAdministracion || 'subcutanea',
+    viaAdministracion: eventoEditar ? eventoEditar.viaAdministracion || '' : 'subcutanea',
     dosis: eventoEditar?.dosis || '',
     veterinarioResponsable: eventoEditar?.veterinarioResponsable || '',
     proximaDosis: eventoEditar?.proximaDosis || '',
     nombreEnfermedad: eventoEditar?.nombreEnfermedad || '',
-    fechaDeteccion: eventoEditar?.fechaDeteccion || new Date().toISOString().split('T')[0],
+    fechaDeteccion: eventoEditar?.fechaDeteccion || hoy(),
     sintomas: eventoEditar?.sintomas || '',
     diagnostico: eventoEditar?.diagnostico || '',
-    gravedad: eventoEditar?.gravedad || 'leve',
+    gravedad: eventoEditar ? eventoEditar.gravedad || '' : 'leve',
     contagiosa: eventoEditar?.contagiosa || false,
     aislamiento: eventoEditar?.aislamiento || false,
     medicamento: eventoEditar?.medicamento || '',
-    fechaInicio: eventoEditar?.fechaInicio || new Date().toISOString().split('T')[0],
+    fechaInicio: eventoEditar?.fechaInicio || hoy(),
     fechaFin: eventoEditar?.fechaFin || '',
     dosisTratamiento: eventoEditar?.dosis || '',
     frecuencia: eventoEditar?.frecuencia || '',
-    viaAdministracionTratamiento: eventoEditar?.viaAdministracion || 'oral',
+    viaAdministracionTratamiento: eventoEditar ? eventoEditar.viaAdministracion || '' : 'oral',
     motivoTratamiento: eventoEditar?.motivoTratamiento || '',
     resultadoTratamiento: eventoEditar?.resultadoTratamiento || '',
   });
@@ -431,7 +457,8 @@ export const FormularioSalud = ({ tipo, eventoEditar, onGuardar, onCancelar, ani
           observaciones: extraObs || null,
         };
       }
-      await saludAPI.create(payload);
+      if (eventoEditar) await saludAPI.update(eventoEditar.id, payload);
+      else await saludAPI.create(payload);
       onGuardar();
     } catch (err) {
       setErrorGuardar(err.message || 'Error al guardar. Verifica los datos e intenta de nuevo.');
@@ -500,7 +527,7 @@ export const FormularioSalud = ({ tipo, eventoEditar, onGuardar, onCancelar, ani
                   <div>
                     <label className={lbl}>Fecha de Aplicación <span className="text-red-500">*</span></label>
                     <input type="date" name="fechaAplicacion" value={formData.fechaAplicacion} onChange={manejarCambio}
-                      max={new Date().toISOString().split('T')[0]} className={`${inp} focus:ring-blue-500`} required />
+                      max={hoy()} className={`${inp} focus:ring-blue-500`} required />
                   </div>
                   <div>
                     <label className={lbl}>Número de Lote <span className="text-red-500">*</span></label>
@@ -531,7 +558,7 @@ export const FormularioSalud = ({ tipo, eventoEditar, onGuardar, onCancelar, ani
                   <div>
                     <label className={lbl}>Próxima Dosis / Refuerzo</label>
                     <input type="date" name="proximaDosis" value={formData.proximaDosis} onChange={manejarCambio}
-                      min={new Date().toISOString().split('T')[0]} className={`${inp} focus:ring-blue-500`} />
+                      min={hoy()} className={`${inp} focus:ring-blue-500`} />
                   </div>
                 </div>
               </div>
@@ -554,7 +581,7 @@ export const FormularioSalud = ({ tipo, eventoEditar, onGuardar, onCancelar, ani
                   <div>
                     <label className={lbl}>Fecha de Detección <span className="text-red-500">*</span></label>
                     <input type="date" name="fechaDeteccion" value={formData.fechaDeteccion} onChange={manejarCambio}
-                      max={new Date().toISOString().split('T')[0]} className={`${inp} focus:ring-red-500`} required />
+                      max={hoy()} className={`${inp} focus:ring-red-500`} required />
                   </div>
                 </div>
                 <div>
@@ -714,12 +741,12 @@ const DetalleEvento = ({ evento, onCerrar, onEditar }) => {
             <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-3">Detalles</p>
             <div className="space-y-2">
               {Object.entries(evento).map(([k, v]) => {
-                if (['id','tipo','animal','observaciones'].includes(k) || v === null || v === undefined || v === '') return null;
+                if (['id','idAnimal','tipo','animal','observaciones'].includes(k) || v === null || v === undefined || v === '') return null;
                 return (
                   <div key={k} className="flex items-start text-sm border-b border-gray-100 pb-2">
                     <span className="text-gray-500 w-40 shrink-0 capitalize">{k.replace(/([A-Z])/g, ' $1').trim()}:</span>
                     <span className="text-gray-800 font-medium">
-                      {typeof v === 'boolean' ? (v ? 'Sí' : 'No') : k.toLowerCase().includes('fecha') ? new Date(v).toLocaleDateString('es-ES', { day:'2-digit', month:'long', year:'numeric' }) : v}
+                      {typeof v === 'boolean' ? (v ? 'Sí' : 'No') : k.toLowerCase().includes('fecha') ? formatearFecha(v) : v}
                     </span>
                   </div>
                 );

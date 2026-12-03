@@ -2,10 +2,12 @@ import React, { useState, useEffect, useCallback } from 'react';
 import {
   Heart, Plus, Search, Baby, Stethoscope,
   X, ChevronDown, AlertCircle, CheckCircle, Clock,
-  RefreshCw, Users
+  RefreshCw, Users, Trash2
 } from 'lucide-react';
 import { reproduccionAPI, animalesAPI } from '../servicios/caprino-api';
 import BuscadorAnimal from './SelectAnimal';
+import ConfirmarEliminar from './ConfirmarEliminar';
+import { hoy, formatearFecha } from '../utilidades/formateo';
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000/api';
 const hdrs = () => ({ 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.getItem('token')}` });
@@ -51,10 +53,7 @@ const SERVICIO_STYLE = {
 
 const fmtDate = (v) => {
   if (!v) return '—';
-  const s = typeof v === 'string' ? v : String(v);
-  const d = new Date(s);
-  if (!isNaN(d)) return d.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: 'numeric' });
-  return s.split(' ')[0];
+  return formatearFecha(String(v).slice(0, 10), 'd MMM yyyy');
 };
 
 const diasHasta = (v) => {
@@ -68,6 +67,7 @@ const labelOpt = (opts, val) => opts.find(o => o.value === val)?.label ?? val ??
 
 // ── Componente principal ──────────────────────────────────────────────────────
 export default function ModuloReproduccion() {
+  const [borrar, setBorrar]       = useState(null);
   const [vista, setVista]         = useState('lista'); // 'lista'|'monta'|'diagnostico'|'parto'
   const [registros, setRegistros] = useState([]);
   const [hembras, setHembras]     = useState([]);
@@ -209,15 +209,25 @@ export default function ModuloReproduccion() {
           {registrosFiltrados.map(r => <TarjetaReproduccion key={r.id} r={r}
             onEditarDiagnostico={() => { setEditando(r); setVista('diagnostico'); }}
             onEditarParto={() => { setEditando(r); setVista('parto'); }}
+            onBorrar={() => setBorrar(r)}
           />)}
         </div>
       )}
+      {borrar && <ConfirmarBorrarMonta r={borrar} onListo={() => { setBorrar(null); cargar(); }} onCerrar={() => setBorrar(null)} />}
     </div>
   );
 }
 
 // ── Tarjeta de un registro ────────────────────────────────────────────────────
-function TarjetaReproduccion({ r, onEditarDiagnostico, onEditarParto }) {
+export const ConfirmarBorrarMonta = ({ r, onListo, onCerrar }) => (
+  <ConfirmarEliminar titulo="Eliminar monta" eliminar={() => reproduccionAPI.delete(r.id)} onListo={onListo} onCerrar={onCerrar}>
+    <p>¿Eliminar la monta de <strong>{r.codigoHembra}</strong>{r.codigoMacho && <> con <strong>{r.codigoMacho}</strong></>} del {fmtDate(r.fechaServicio)}?</p>
+    {r.fechaPartoReal && <p>También se borra el parto. Las crías registradas siguen en Mis Cabras.</p>}
+    {r.resultado === 'exitoso' && <p>Después revise el tipo de estado de la cabra en su ficha (preñada o en producción).</p>}
+  </ConfirmarEliminar>
+);
+
+function TarjetaReproduccion({ r, onEditarDiagnostico, onEditarParto, onBorrar }) {
   const [expandido, setExpandido] = useState(false);
   const dias = r.fechaPartoEstimada ? diasHasta(r.fechaPartoEstimada) : null;
 
@@ -322,6 +332,10 @@ function TarjetaReproduccion({ r, onEditarDiagnostico, onEditarParto }) {
               <X className="w-3.5 h-3.5" /> {labelOpt(RESULTADO_OPTS, r.resultado)}
             </span>
           )}
+          <button type="button" onClick={onBorrar} title="Eliminar" aria-label="Eliminar"
+            className="py-1.5 px-3 bg-red-50 text-red-600 rounded-lg hover:bg-red-100 transition-colors">
+            <Trash2 className="w-4 h-4" />
+          </button>
         </div>
       </div>
     </div>
@@ -333,7 +347,7 @@ export function FormMonta({ hembras, machos, onGuardar, onCancelar, animalPresel
   const [form, setForm] = useState({
     idHembra: animalPreseleccionado?.id ? String(animalPreseleccionado.id) : '',
     idMacho: '', tipoServicio: 'monta_natural',
-    fechaServicio: new Date().toISOString().split('T')[0], observaciones: '',
+    fechaServicio: hoy(), observaciones: '',
   });
   const [busquedaMacho, setBusquedaMacho] = useState('');
   const [guardando, setGuardando] = useState(false);
@@ -396,7 +410,7 @@ export function FormMonta({ hembras, machos, onGuardar, onCancelar, animalPresel
 
           <Campo label="Fecha de servicio" requerido>
             <input type="date" value={form.fechaServicio} onChange={e => set('fechaServicio', e.target.value)}
-              max={new Date().toISOString().split('T')[0]}
+              max={hoy()}
               className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400" />
           </Campo>
         </div>
@@ -538,7 +552,7 @@ const criaVacia = () => ({ sexo: 'hembra', vivo: true, nombre: '' });
 function FormParto({ gestantes, onGuardar, onCancelar, editando }) {
   const inicial = editando?.id ?? '';
   const [idReg, setIdReg]           = useState(String(inicial));
-  const [fechaReal, setFechaReal]   = useState(new Date().toISOString().split('T')[0]);
+  const [fechaReal, setFechaReal]   = useState(hoy());
   const [dificultad, setDificultad] = useState('normal');
   const [crias, setCrias]           = useState([criaVacia()]);
   const [obs, setObs]               = useState('');
@@ -618,7 +632,7 @@ function FormParto({ gestantes, onGuardar, onCancelar, editando }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             <Campo label="Fecha real del parto" requerido>
               <input type="date" value={fechaReal} onChange={e => setFechaReal(e.target.value)}
-                max={new Date().toISOString().split('T')[0]}
+                max={hoy()}
                 className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-400" />
             </Campo>
 

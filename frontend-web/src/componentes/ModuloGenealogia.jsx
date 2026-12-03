@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { GitBranch, Search, User, Heart, Users, Dna, Scale, TrendingUp, Loader2, Brain } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
 import { apiHelpers } from '../servicios/api';
+import { animalesAPI } from '../servicios/caprino-api';
 import VistaArbol from './genealogia/VistaArbol';
 import VistaCruce from './genealogia/VistaCruce';
 import VistaRanking from './genealogia/VistaRanking';
@@ -143,32 +145,26 @@ const SelectorAnimal = ({ animales, cargando, onSeleccionar }) => {
 
 // ── Componente principal ─────────────────────────────────────────────────────
 const ModuloGenealogia = () => {
-  const [vista, setVista] = useState('selector'); // selector | arbol | cruce | ranking
+  const [vista, setVista] = useState('arbol'); // arbol | cruce | ranking
   const [animales, setAnimales] = useState([]);
   const [cargandoAnimales, setCargandoAnimales] = useState(true);
-  const [animal, setAnimal] = useState(null);
   const [arbol, setArbol] = useState(null);
   const [cargandoArbol, setCargandoArbol] = useState(false);
   const [parejaInicial, setParejaInicial] = useState(null);
 
-  // Todos los animales, incluidos los muertos: pueden ser ancestros en el pedigrí
-  useEffect(() => {
-    (async () => {
-      try {
-        const [vigentes, muertos] = await Promise.all([
-          apiHelpers.get('/animales'),
-          apiHelpers.get('/animales', { estado: 'muerto' }).catch(() => ({ data: [] })),
-        ]);
-        const porId = new Map();
-        [...(vigentes?.data || []), ...(muertos?.data || [])].forEach((a) => porId.set(a.id, a));
-        setAnimales([...porId.values()]);
-      } catch (e) {
-        console.error('Error cargando animales:', e);
-      } finally {
-        setCargandoAnimales(false);
-      }
-    })();
+  const [parametros, setParametros] = useSearchParams();
+  const idAnimal = Number(parametros.get('animal')) || null; // /genealogia?animal=ID abre su árbol
+
+  const cargarRebano = useCallback(async () => {
+    try {
+      setAnimales(await animalesAPI.getRebano());
+    } catch (e) {
+      console.error('Error cargando animales:', e);
+    } finally {
+      setCargandoAnimales(false);
+    }
   }, []);
+  useEffect(() => { cargarRebano(); }, [cargarRebano]);
 
   const cargarArbol = useCallback(async (a) => {
     setCargandoArbol(true);
@@ -182,11 +178,12 @@ const ModuloGenealogia = () => {
     }
   }, []);
 
-  const seleccionar = (a) => {
-    setAnimal(a);
+  const animal = animales.find((a) => a.id === idAnimal) || null;
+  useEffect(() => {
     setVista('arbol');
-    cargarArbol(a);
-  };
+    setArbol(null);
+    if (idAnimal) cargarArbol({ id: idAnimal });
+  }, [idAnimal, cargarArbol]);
 
   if (vista === 'cruce' && animal) {
     return <VistaCruce key={parejaInicial?.id || 'nuevo'} animal1={animal} parejaInicial={parejaInicial}
@@ -196,21 +193,21 @@ const ModuloGenealogia = () => {
     return <VistaRanking animal1={animal} onVolver={() => setVista('arbol')}
       onVerCruce={(c) => { setParejaInicial(animales.find((x) => x.id === c.id) || c); setVista('cruce'); }} />;
   }
-  if (vista === 'arbol' && animal) {
+  if (animal) {
     return (
       <VistaArbol
         arbol={arbol}
         allAnimals={animales}
         cargando={cargandoArbol}
         animalBase={animal}
-        onVolver={() => { setVista('selector'); setAnimal(null); setArbol(null); }}
+        onVolver={() => setParametros({})}
         onComparar={() => { setParejaInicial(null); setVista('cruce'); }}
         onRankear={() => setVista('ranking')}
-        onActualizar={() => cargarArbol(animal)}
+        onActualizar={() => Promise.all([cargarArbol(animal), cargarRebano()])}
       />
     );
   }
-  return <SelectorAnimal animales={animales} cargando={cargandoAnimales} onSeleccionar={seleccionar} />;
+  return <SelectorAnimal animales={animales} cargando={cargandoAnimales || (idAnimal && !animales.length)} onSeleccionar={(a) => setParametros({ animal: a.id })} />;
 };
 
 export default ModuloGenealogia;

@@ -243,3 +243,32 @@ export const etiquetaAnimal = (codigo, nombre) => {
   const n = nombreValido(nombre);
   return n ? `${codigo || ''} — ${n}` : (codigo || '');
 };
+
+// Fecha de hoy en el equipo (toISOString da la de UTC: después de las 7 p. m. ya es mañana)
+export const hoy = () => format(new Date(), 'yyyy-MM-dd');
+
+/**
+ * Varios formularios guardan sus campos extra dentro de las observaciones, como
+ * "Tipo: destete. Hora: 07:30. Lo que escribió la persona". Esto los separa de nuevo
+ * para mostrarlos y corregirlos.
+ *
+ * campos: [clave, prefijo, { valor, libre }] en el orden en que se guardan.
+ *   prefijo sin dos puntos = casilla de sí/no; libre = el texto puede llevar puntos.
+ */
+export const leerExtras = (texto, campos) => {
+  let resto = (texto || '').trim();
+  const datos = {};
+  campos.forEach(([clave, prefijo, { valor, libre } = {}], i) => {
+    if (!resto.startsWith(prefijo)) return;
+    const siguientes = libre ? campos.slice(i + 1).map(([, p]) => resto.indexOf(`. ${p}`)).filter((p) => p >= 0) : [];
+    const corte = siguientes.length ? Math.min(...siguientes) : resto.indexOf('. ');
+    const trozo = (corte < 0 ? resto.replace(/\.$/, '') : resto.slice(0, corte));
+    const casilla = !prefijo.endsWith(': ');
+    if (casilla && trozo !== prefijo) return;
+    const v = trozo.slice(prefijo.length);
+    datos[clave] = casilla ? true : valor ? valor(v) : v;
+    resto = corte < 0 ? '' : resto.slice(corte + 2);
+  });
+  return { ...datos, observaciones: resto };
+};
+export const soloNumero = (v) => v.match(/^[\d.]+/)?.[0] ?? '';
