@@ -219,7 +219,7 @@ Arriba aparece el título **Inventario de Animales**, cuántos animales hay en l
 - Unos **botones de estado**: Activos, Vendidos, Muertos, Donados, Descartados y Todos. Al entrar está seleccionado **Activos**, es decir, los animales que siguen en la granja.
 - Los botones **Recargar**, **Filtros**, **CSV** y **Nuevo animal**.
 
-Cada animal aparece en una tarjeta con su foto, si es macho o hembra, su estado, su tipo de estado (si es hembra), el nombre, las chapetas, la raza, la edad, el peso al nacer y el corral.
+Cada animal aparece en una tarjeta con sus fotos, si es macho o hembra, su estado, su tipo de estado (si es hembra), el nombre, las chapetas, la raza, la edad, el peso y el corral. Si tiene varias fotos, páselas con las flechas o deslizando el dedo. Cada foto se ve completa.
 
 En las chapetas, la letra **N** indica la chapeta nueva y la **V** la vieja.
 
@@ -267,9 +267,9 @@ La foto no es obligatoria, pero ayuda mucho a reconocer al animal.
 **Sección 3: Características físicas**
 
 - **Color de pelaje**: Blanco, Negro, Marrón, Beige, Gris, Manchado o Multicolor.
-- **Propósito**: solo de referencia, no se guarda.
+- **Propósito**: para qué se tiene el animal (por ejemplo, Doble propósito).
 - **Peso al nacimiento (kg)**: por ejemplo 3.5.
-- **Peso actual (kg)**: tampoco se guarda aquí. Los pesos se registran en el expediente (capítulo 11).
+- **Peso actual (kg)**: si lo escribe o lo cambia, queda guardado como el pesaje de hoy y aparece en Control de Peso (capítulo 11).
 
 **Sección: Ubicación (corral / lote)**
 
@@ -318,9 +318,9 @@ En la tarjeta del animal hay estos botones:
 
 - **Ver Expediente** (botón verde grande): abre la hoja completa del animal con todos sus registros. Se explica en el capítulo 6.
 - **Editar**: abre el formulario para cambiar datos.
-- **Ver**: muestra una ventana con la foto y los datos principales. Desde ahí también hay un botón **Editar**.
+- **Ver**: muestra una ventana con todas las fotos y los datos principales. Desde ahí también hay un botón **Editar**.
 - **Pesa** (icono morado): abre el expediente para registrar un pesaje.
-- **Caneca** (rojo): da de baja al animal.
+- **Caneca** (rojo): elimina al animal para siempre.
 
 ### Corregir los datos de un animal
 
@@ -333,11 +333,11 @@ En la tarjeta del animal hay estos botones:
 
 Use **Editar** y cambie el **Estado general** en la sección 4. Escriba el motivo o detalle y guarde. El animal sale de la lista de Activos, pero su historia completa se conserva y se puede consultar con los botones de estado (Vendidos, Muertos, Donados o Todos).
 
-### Dar de baja con la caneca
+### Eliminar un animal con la caneca
 
-El botón rojo de la caneca pregunta "¿Dar de baja?" y, si confirma, deja al animal en estado **Muerto**. El registro no se borra: se conserva para la auditoría.
+El botón rojo de la caneca pregunta "¿Eliminar esta cabra?" y, si confirma, la borra del sistema con sus fotos, pesajes, ordeños, partos y registros de salud. No se puede deshacer. La chapeta queda libre y se puede volver a usar.
 
-**Cuidado:** use la caneca solo cuando el animal haya muerto. Si se vendió o se regaló, use **Editar** y escoja el estado correcto, porque la caneca siempre lo marca como muerto. Después de usar la caneca, entre a Editar y escriba el motivo de muerte.
+**Cuidado:** use la caneca solo para registros equivocados o repetidos. Si el animal murió, se vendió o se regaló, use **Editar** y cambie el **Estado general**; así se conserva su historia.
 
 ---
 
@@ -886,6 +886,7 @@ Para calificarlo:
 1. Haga clic en **Ver qué significa cada puntaje** y lea la descripción de cada nivel.
 2. Escoja **100, 55, 20 o 0**. 100 significa que está muy bien y 0 que está mal. Algunos indicadores no tienen los cuatro niveles.
 3. En los indicadores marcados **Contar**, escriba cuántos animales (o comederos, bebederos, etc.) revisó y cuántos están bien o cuántos tienen el problema, según lo que pregunte. El sistema calcula el porcentaje y elige el puntaje solo. El segundo número nunca puede ser mayor que el primero.
+   En **sombra** y **encharcamiento** se cuenta por separado en **Corrales** (donde están encerradas) y en **Potreros** (donde pastan). Si la granja no tiene una de las dos zonas, déjela vacía. El puntaje sale de la suma de ambas.
 4. Si el indicador no corresponde a esta granja, haga clic en **No aplica**.
 5. Escriba una **Observación** corta: qué vio, dónde, qué animales.
 6. En los indicadores de papeles, escriba en **Soporte / documento revisado** qué documento le mostraron.
@@ -1261,6 +1262,9 @@ Revise el botón de estado: puede estar en Vendidos, Muertos o Donados. Toque **
 
 **No me deja guardar el animal.**
 Revise las secciones con la palabra **Revisar**. Lo más común es que falte la chapeta (nueva o vieja), el nombre, el sexo o la raza. Si escogió Muerto, falta el motivo.
+
+**Dice que la chapeta ya la tiene otra cabra.**
+El mensaje dice cuál cabra la tiene. Búsquela con el botón **Todos**, porque puede estar como vendida o muerta. Si es un registro equivocado, elimínelo con la caneca y la chapeta queda libre.
 
 **No encuentro dónde registrar un ordeño, un pesaje, una vacuna o una monta.**
 Se registran desde el **expediente** del animal (Mis Cabras → Ver Expediente → la pestaña correspondiente) o desde la app del celular.

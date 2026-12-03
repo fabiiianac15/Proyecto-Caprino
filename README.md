@@ -108,6 +108,7 @@ La base `DBCaprino` vive en Oracle Autonomous Database. El orden completo de los
 | `18-lineal-machos-razas-reglas.sql` | Lineal de machos, referencias por raza y reglas morfométricas |
 | `19-fotos-animal.sql` | Galería de fotos de cada cabra |
 | `20-morfometria-publicada.sql` | Base morfométrica publicada: estudios, estándares, ficha técnica y bibliografía |
+| `21-correcciones-estudiantes.sql` | Propósito del animal, conteos de corrales y potreros en bienestar, y fotos antiguas en la galería |
 
 El parche 20 lo genera `base-de-datos/herramientas/gen20_morfometria.py` a partir del Excel de parámetros morfométricos. Si el Excel cambia, se vuelve a generar en lugar de editar el `.sql` a mano.
 
