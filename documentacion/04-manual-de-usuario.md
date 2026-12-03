@@ -300,7 +300,15 @@ Si todavía no hay corrales creados, primero créelos en el módulo Corrales (ca
 
 **Sección 5: Genealogía**
 
-Escriba la chapeta del padre y la de la madre, si las conoce. Si el animal está registrado, queda vinculado en **Genealogía** (capítulo 13). Si no está registrado, se guarda el código tal como lo escribió.
+Es un pequeño árbol con fotos. Es opcional.
+
+1. Toque el círculo **Padre** o **Madre**.
+2. Busque por la chapeta, el nombre o la foto, y toque el animal. Solo salen los que pueden ser: del sexo correcto y nacidos antes.
+3. Si no está registrado, escriba la chapeta y toque **Anotar**. Se guarda solo ese número.
+
+Al escoger a los padres aparecen los abuelos y los hermanos que ya estén en el sistema. Si el padre y la madre son parientes, sale un aviso de consanguinidad. Con la **X** se quita al padre o a la madre.
+
+Es el mismo árbol del módulo **Genealogía** (capítulo 13): lo que cambie en un lado se ve en el otro.
 
 **Sección 6: Observaciones**
 
@@ -353,7 +361,7 @@ Muestra la foto, el nombre, las chapetas, si es macho o hembra, el estado y el t
 
 El botón **Volver** regresa a la pantalla anterior.
 
-Para corregir los datos del animal, vuelva a Mis Cabras y use **Editar** en su tarjeta. El botón Editar del expediente lo lleva a la lista de Mis Cabras, no directamente al formulario.
+El botón **Editar** abre el formulario con los datos del animal. Al guardar o cancelar vuelve al expediente.
 
 ### Las pestañas
 
@@ -366,7 +374,9 @@ Debajo hay seis pestañas. Cada una muestra un tipo de registro y tiene sus prop
 | Pesaje | Pesos, cambio frente al pesaje anterior. | Registrar pesaje. |
 | Reproducción | Montas, resultados, partos. | Registrar monta (solo hembras). |
 | FAMACHA | Evaluaciones del color del ojo. | Nueva evaluación. |
-| Genealogía | Padre y madre. | Se vinculan en el módulo Genealogía. |
+| Genealogía | Abuelos, padres, hermanos y crías. | Padre y madre. |
+
+En cada registro, el **lápiz** lo corrige y la **caneca** lo elimina (pregunta antes). Las montas y los FAMACHA solo tienen caneca.
 
 Cada pestaña tiene un botón de flechas para actualizar. Si no hay registros, aparece un mensaje y un botón para registrar el primero.
 
@@ -378,7 +388,7 @@ Los formularios que se abren desde el expediente ya traen el animal escogido, as
 - FAMACHA: capítulo 10.
 - Registrar pesaje: capítulo 11.
 
-En la pestaña **Genealogía** se ven el padre y la madre. Si no están registrados, use el botón **Ver árbol completo**, que lleva al módulo Genealogía.
+En la pestaña **Genealogía**, toque el círculo del padre o de la madre para escogerlo; se guarda en el momento. Toque a un abuelo, un hermano o una cría para abrir su expediente. El botón **Árbol completo y cruces** abre el árbol de esa cabra en el módulo Genealogía.
 
 ---
 
@@ -542,6 +552,8 @@ Los botones de la tarjeta cambian según el momento del ciclo:
 | Parto registrado | Ciclo completado |
 | Monta que no prendió, aborto o cría muerta | Etiqueta en rojo |
 
+La **caneca** elimina la monta con su diagnóstico y su parto. Las crías ya registradas siguen en Mis Cabras. Si la cabra había quedado como Preñada o en Producción, corrija su tipo de estado en la ficha.
+
 ---
 
 ## 9. Salud y vacunas
@@ -598,7 +610,7 @@ En el módulo **Salud y Vacunas** hay cuatro números: total de eventos, vacunas
 
 Si hay evaluaciones FAMACHA, aparece el **Resumen FAMACHA del rebaño**: cuántos animales hay en cada color y, en rojo, cuántos requieren tratamiento.
 
-Cada tarjeta muestra el animal, el tipo de evento y sus datos. En las vacunas con refuerzo dice la fecha de la próxima dosis y cuántos días faltan. Los botones **Editar** y **Detalles** funcionan igual que en los demás módulos.
+Cada tarjeta muestra el animal, el tipo de evento y sus datos. En las vacunas con refuerzo dice la fecha de la próxima dosis y cuántos días faltan. Los botones **Editar**, **Detalles** y la **caneca** funcionan igual que en los demás módulos.
 
 ---
 
@@ -679,6 +691,12 @@ En la pestaña Pesaje del expediente aparece el último peso y cuánto subió o 
 
 En el módulo **Control de Peso** hay cuatro números: pesajes totales, peso promedio, pesajes periódicos y pesajes al nacimiento. Puede buscar por animal y filtrar por tipo de pesaje. Cada tarjeta muestra el peso actual, el anterior, la variación, la ganancia diaria y la condición corporal.
 
+- **Editar** corrige ese mismo pesaje.
+- **Detalles** muestra toda la información.
+- La **caneca** lo elimina. Pregunta antes y no se puede deshacer.
+
+Al corregir o eliminar un pesaje, el sistema vuelve a calcular la ganancia diaria de los demás.
+
 ---
 
 ## 12. Corrales y lotes
@@ -742,18 +760,19 @@ El árbol muestra cuatro generaciones de izquierda a derecha: el animal, sus pad
 
 1. En el árbol, busque el recuadro vacío que dice, por ejemplo, **Vincular padre** o **Vincular abuela**.
 2. Haga clic en él.
-3. Se abre una ventana con buscador. Escriba el código o el nombre del animal. Solo aparecen los del sexo correcto (machos para padre o abuelo, hembras para madre o abuela), incluidos los que ya no están en la granja.
+3. Se abre una ventana con fotos y buscador. Escriba la chapeta o el nombre. Solo aparecen los que pueden ser: del sexo correcto, nacidos antes y que no desciendan de ese animal. Incluye los que ya no están en la granja.
 4. Haga clic en el animal. El vínculo se guarda en el momento.
 
-Si el abuelo o el bisabuelo nunca se registró en el sistema, primero regístrelo en Mis Cabras (con estado Muerto o Vendido si ya no está) y después vincúlelo.
+Si el animal nunca se registró, escriba su chapeta y toque **Anotar**. Para seguir el árbol hacia atrás desde él, primero hay que registrarlo en Mis Cabras.
 
 **Quitar un vínculo equivocado**
 
-Pase el cursor del ratón sobre el ancestro. Aparece una X pequeña. Haga clic en ella para quitarlo.
+Toque la **X** en la esquina del ancestro. Quita el vínculo; no borra al animal.
 
 **Botones del árbol**
 
 - **Actualizar**: vuelve a cargar el árbol.
+- **Editar cabra**: abre su formulario y después vuelve al árbol.
 - **Buscar la mejor pareja**: abre el ranking de parejas.
 - **Evaluar un cruce**: compara este animal con una pareja específica.
 
