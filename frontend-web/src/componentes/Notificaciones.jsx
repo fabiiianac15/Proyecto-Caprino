@@ -6,14 +6,10 @@ import {
   Baby, Pill, FileText, ChevronRight, RefreshCw
 } from 'lucide-react';
 import { notificacionesAPI } from '../servicios/caprino-api';
+import { leerLeidas, guardarLeidas, idNotif, sinLeer } from '../utilidades/alertas';
 
 const tipoUIMap = { vacuna: 'vacuna_proxima', parto: 'parto_proximo', vencido: 'vacuna_vencida' };
 const categoriaMap = { vacuna: 'salud', parto: 'reproduccion', vencido: 'salud' };
-
-const LS_KEY = 'notif_leidas_v1';
-const leerLeidas = () => { try { return new Set(JSON.parse(localStorage.getItem(LS_KEY)) || []); } catch { return new Set(); } };
-const guardarLeidas = (set) => { try { localStorage.setItem(LS_KEY, JSON.stringify([...set])); } catch {} };
-const idNotif = (n) => `${n.tipo}|${n.codigoAnimal || ''}|${n.fechaAlerta || ''}|${n.titulo || ''}`;
 
 const Notificaciones = () => {
   const [notificaciones, setNotificaciones] = useState([]);
@@ -26,10 +22,8 @@ const Notificaciones = () => {
     setCargando(true);
     try {
       const datos = await notificacionesAPI.getAll();
-      const leidas = leerLeidas();
       const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
-      const transformadas = (datos.data || [])
-        .filter(n => !leidas.has(idNotif(n)))
+      const transformadas = sinLeer(datos.data)
         .map((n) => {
           const fechaAlerta = n.fechaAlerta ? new Date(n.fechaAlerta) : null;
           const diasRestantes = fechaAlerta ? Math.ceil((fechaAlerta - hoy) / 86400000) : undefined;

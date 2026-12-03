@@ -36,6 +36,7 @@ import Notificaciones from './componentes/Notificaciones';
 import PerfilUsuario from './componentes/PerfilUsuario';
 import ControlLetra from './componentes/ControlLetra';
 import { animalesAPI } from './servicios/caprino-api';
+import { sinLeer } from './utilidades/alertas';
 import ExpedienteAnimal from './componentes/ExpedienteAnimal';
 
 function App() {
@@ -85,10 +86,6 @@ function App() {
     gestantes: 0
   });
 
-  // Helpers compartidos con Notificaciones.jsx para filtrar alertas leídas
-  const leerLeidas = () => { try { return new Set(JSON.parse(localStorage.getItem('notif_leidas_v1')) || []); } catch { return new Set(); } };
-  const idNotif = (n) => `${n.tipo}|${n.codigoAnimal || ''}|${n.fechaAlerta || ''}|${n.titulo || ''}`;
-
   // Cargar indicadores del rebaño desde /api/reportes/resumen
   useEffect(() => {
     if (!estaAutenticado()) return;
@@ -116,8 +113,7 @@ function App() {
         // Recalcular badge descontando alertas ya marcadas como leídas
         if (resNotif.status === 'fulfilled' && resNotif.value.ok) {
           const notifData = await resNotif.value.json();
-          const leidas = leerLeidas();
-          alertasPendientes = (notifData.data || []).filter(n => !leidas.has(idNotif(n))).length;
+          alertasPendientes = sinLeer(notifData.data).length;
         }
 
         setIndicadores({ totalAnimales, alertasPendientes, produccionHoy, gestantes });

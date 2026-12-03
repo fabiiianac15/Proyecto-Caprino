@@ -139,23 +139,24 @@ Esta barra se queda fija mientras usted se mueve por el sistema. De izquierda a 
 
 ### La pantalla de inicio
 
-Al entrar, Capriva lo saluda por su nombre ("Buenos días", "Buenas tardes" o "Buenas noches" según la hora) y muestra una tarjeta grande por cada módulo, con un dibujo y una explicación corta. Haga clic en cualquier parte de la tarjeta o en el botón **Abrir** para entrar.
+Al entrar, Capriva lo saluda por su nombre ("Buenos días", "Buenas tardes" o "Buenas noches" según la hora).
 
-Los módulos son:
+Debajo está la franja **Alertas del rebaño**. Dice cuántas vacunas están pendientes (incluye las vencidas), cuántos partos se acercan y cuántos eventos hay en los próximos 7 días. Un mismo aviso puede contar en dos partes: un parto para pasado mañana es un parto próximo y también un evento de esta semana. Solo cuenta las alertas sin leer; si no hay, dice "Todo al día". Haga clic en la franja para abrir las Alertas.
 
-| Módulo | Para qué sirve |
-|--------|----------------|
-| Mis Cabras | Registrar cada animal y ver su expediente. |
-| Reproducción | Montas, diagnósticos de preñez y partos. |
-| Salud y Vacunas | Vacunas, tratamientos y enfermedades, más el resumen FAMACHA. |
-| Producción de Leche | Litros de cada ordeño. |
-| Control de Peso | Pesajes y condición corporal. |
-| Genealogía | Árbol familiar, consanguinidad y selección de cruces. |
-| Corrales y Lotes | Corrales, su capacidad y qué animales hay en cada uno. |
-| Bienestar Animal | Evaluación de la granja con la guía MEBA del ICA. |
-| Clasificación Lineal | Calificación del cuerpo y la ubre de cada cabra. |
-| Reportes | Indicadores e informes en Excel o PDF. |
-| Alertas | Vacunas por aplicar, partos próximos y aplicaciones vencidas. |
+Luego vienen los módulos, en grupos de tres. Haga clic en cualquier parte de la tarjeta para entrar. En el teléfono las tarjetas muestran solo el dibujo y el nombre, para que quepan casi todas en la pantalla.
+
+| Grupo | Módulo | Para qué sirve |
+|-------|--------|----------------|
+| Mi rebaño | Mis Cabras | Registrar cada animal y ver su expediente. |
+| Mi rebaño | Corrales y Lotes | Corrales, su capacidad y qué animales hay en cada uno. |
+| Mi rebaño | Genealogía | Árbol familiar, consanguinidad y selección de cruces. |
+| Salud y reproducción | Salud y Vacunas | Vacunas, tratamientos y enfermedades, más el resumen FAMACHA. |
+| Salud y reproducción | Reproducción | Montas, diagnósticos de preñez y partos. |
+| Salud y reproducción | Bienestar Animal | Evaluación de la granja con la guía MEBA del ICA. |
+| Producción y evaluación | Producción de Leche | Litros de cada ordeño. |
+| Producción y evaluación | Control de Peso | Pesajes y condición corporal. |
+| Producción y evaluación | Clasificación Lineal | Calificación del cuerpo y la ubre de cada cabra. |
+| Al final | Reportes | Indicadores e informes en Excel o PDF. |
 
 ### Botones que se repiten en todo el sistema
 
@@ -1086,7 +1087,7 @@ Por eso es importante llenar la **Próxima Dosis** al registrar vacunas y confir
 
 ### Revisar las alertas
 
-1. Haga clic en **Alertas** en la barra de arriba o en la tarjeta del inicio.
+1. Haga clic en **Alertas** en la barra de arriba o en la franja **Alertas del rebaño** del inicio.
 2. Arriba verá cuántas alertas hay de cada prioridad.
 3. Filtre por categoría (Todas, Reproducción, Salud, Producción o Críticas) o por prioridad.
 4. Cada alerta muestra el animal, la fecha y cuántos días faltan o cuántos lleva atrasada.
