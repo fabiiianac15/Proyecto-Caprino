@@ -25,6 +25,8 @@ class AnimalController extends AbstractController
 
     /** Fecha de ingreso y padres: la chapeta del padre registrado o, si no lo está, el código anotado. */
     private const SQL_ORIGEN = "TO_CHAR(a.fecha_ingreso, 'YYYY-MM-DD') AS ingreso,
+                          (SELECT MAX(g.id_padre) FROM GENEALOGIA g WHERE g.id_animal = a.id_animal) AS id_padre,
+                          (SELECT MAX(g.id_madre) FROM GENEALOGIA g WHERE g.id_animal = a.id_animal) AS id_madre,
                           NVL((SELECT NVL(NVL(MAX(p.chapeta_nueva), MAX(p.chapeta_vieja)), MAX(p.codigo_identificacion))
                                  FROM GENEALOGIA g JOIN ANIMAL p ON p.id_animal = g.id_padre WHERE g.id_animal = a.id_animal), a.padre_ref) AS codigo_padre,
                           NVL((SELECT NVL(NVL(MAX(m.chapeta_nueva), MAX(m.chapeta_vieja)), MAX(m.codigo_identificacion))
@@ -104,6 +106,8 @@ class AnimalController extends AbstractController
             'fechaIngreso'   => $row['INGRESO'],
             'codigoPadre'    => $row['CODIGO_PADRE'],
             'codigoMadre'    => $row['CODIGO_MADRE'],
+            'idPadre'        => $row['ID_PADRE'] !== null ? (int) $row['ID_PADRE'] : null,
+            'idMadre'        => $row['ID_MADRE'] !== null ? (int) $row['ID_MADRE'] : null,
             'fotos'          => $fotos[(int) $row['ID_ANIMAL']] ?? [],
         ], $rows);
 
@@ -153,6 +157,8 @@ class AnimalController extends AbstractController
             'fechaIngreso'   => $row['INGRESO'],
             'codigoPadre'    => $row['CODIGO_PADRE'],
             'codigoMadre'    => $row['CODIGO_MADRE'],
+            'idPadre'        => $row['ID_PADRE'] !== null ? (int) $row['ID_PADRE'] : null,
+            'idMadre'        => $row['ID_MADRE'] !== null ? (int) $row['ID_MADRE'] : null,
         ]]);
     }
 
@@ -669,36 +675,51 @@ class AnimalController extends AbstractController
     }
 
     /**
-     * Padre y madre escritos en la ficha. Si el código es de un animal registrado se
-     * vincula en la genealogía; si no, se guarda el código tal como se escribió.
+     * Padre y madre de la ficha. Si se eligió un animal (idPadre / idMadre) o el código es
+     * de uno registrado, se vincula en la genealogía; si no, se guarda el código escrito.
      * Devuelve solo los que cambiaron: ['padre' => ['id' => ?int, 'ref' => ?string]], o un mensaje de error.
      */
     private function leerPadres(array $data, ?int $id = null): array|string
     {
         $actual = $id ? $this->fichaAuditoria($id) : [];
+        $vinculo = $id ? $this->connection->fetchAssociative('SELECT id_padre, id_madre FROM GENEALOGIA WHERE id_animal = :id', ['id' => $id]) : [];
+        $nacimiento = ($data['fechaNacimiento'] ?? null) ?: ($actual['Fecha de nacimiento'] ?? null);
         $cambios = [];
-        foreach (['padre' => ['codigoPadre', 'Padre', 'macho'], 'madre' => ['codigoMadre', 'Madre', 'hembra']] as $cual => [$campo, $titulo, $sexo]) {
-            if (!array_key_exists($campo, $data)) {
+        foreach (['padre' => ['codigoPadre', 'Padre', 'macho', 'idPadre'], 'madre' => ['codigoMadre', 'Madre', 'hembra', 'idMadre']] as $cual => [$campo, $titulo, $sexo, $campoId]) {
+            $elegido = (int) ($data[$campoId] ?? 0);
+            if (!$elegido && !array_key_exists($campo, $data)) {
                 continue;
             }
-            $codigo = trim((string) $data[$campo]);
-            if ($codigo === (string) ($actual[$titulo] ?? '')) {
+            $codigo = trim((string) ($data[$campo] ?? ''));
+            if ($elegido ? $elegido === (int) ($vinculo['ID_' . strtoupper($cual)] ?? 0) : $codigo === (string) ($actual[$titulo] ?? '')) {
                 continue;
             }
             if (mb_strlen($codigo) > 50) {
                 return "El código " . ($cual === 'padre' ? 'del padre' : 'de la madre') . ' es demasiado largo.';
             }
-            $encontrados = $codigo === '' ? [] : $this->connection->fetchAllAssociative(
-                'SELECT id_animal, sexo FROM ANIMAL
+            $columnas = "id_animal, sexo, TO_CHAR(fecha_nacimiento, 'YYYY-MM-DD') AS nacimiento, NVL(NVL(chapeta_nueva, chapeta_vieja), codigo_identificacion) AS chapeta";
+            if ($elegido) {
+                $encontrados = $this->connection->fetchAllAssociative("SELECT {$columnas} FROM ANIMAL WHERE id_animal = :p AND id_animal <> :id", ['p' => $elegido, 'id' => $id ?? 0]);
+                if (!$encontrados) {
+                    return ($cual === 'padre' ? 'El padre elegido' : 'La madre elegida') . ' ya no está en el sistema.';
+                }
+                $codigo = $encontrados[0]['CHAPETA'];
+            } else {
+                $encontrados = $codigo === '' ? [] : $this->connection->fetchAllAssociative(
+                    "SELECT {$columnas} FROM ANIMAL
                   WHERE UPPER(:c) IN (UPPER(codigo_identificacion), UPPER(chapeta_nueva), UPPER(chapeta_vieja)) AND id_animal <> :id
-                  ORDER BY CASE WHEN UPPER(chapeta_nueva) = UPPER(:c) THEN 0 ELSE 1 END, id_animal',
-                ['c' => $codigo, 'id' => $id ?? 0]
-            );
+                  ORDER BY CASE WHEN UPPER(chapeta_nueva) = UPPER(:c) THEN 0 ELSE 1 END, id_animal",
+                    ['c' => $codigo, 'id' => $id ?? 0]
+                );
+            }
             $validos = array_values(array_filter($encontrados, fn($a) => $a['SEXO'] === $sexo));
             if ($encontrados && !$validos) {
                 return $cual === 'padre' ? "La chapeta {$codigo} es de una hembra: no puede ser el padre." : "La chapeta {$codigo} es de un macho: no puede ser la madre.";
             }
             $idPadre = $validos ? (int) $validos[0]['ID_ANIMAL'] : null;
+            if ($idPadre && $nacimiento && $validos[0]['NACIMIENTO'] && $validos[0]['NACIMIENTO'] >= $nacimiento) {
+                return "La chapeta {$codigo} nació el mismo día o después que este animal: no puede ser " . ($cual === 'padre' ? 'el padre.' : 'la madre.');
+            }
             if ($idPadre && $id && $this->connection->fetchOne(
                 'SELECT COUNT(*) FROM GENEALOGIA WHERE id_animal = :p
                   START WITH id_padre = :id OR id_madre = :id

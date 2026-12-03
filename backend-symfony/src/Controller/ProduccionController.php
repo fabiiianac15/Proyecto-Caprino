@@ -134,6 +134,44 @@ class ProduccionController extends AbstractController
         return $this->json(['success' => true, 'message' => 'Producción registrada'], Response::HTTP_CREATED);
     }
 
+    #[Route('/{id}', name: 'api_produccion_update', methods: ['PUT'], requirements: ['id' => '\d+'])]
+    public function update(int $id, Request $request): JsonResponse
+    {
+        $d    = json_decode($request->getContent(), true) ?? [];
+        $fila = fn() => $this->connection->fetchAssociative('SELECT * FROM PRODUCCION_LECHE WHERE id_produccion = :id', ['id' => $id]);
+        $antes = $fila();
+        if (!$antes) {
+            return $this->json(['error' => 'Ese registro ya no existe. Actualice la lista.'], Response::HTTP_NOT_FOUND);
+        }
+        $idAnimal = (int) ($d['idAnimal'] ?? $antes['ID_ANIMAL']);
+        $litros   = (float) ($d['litros'] ?? $antes['LITROS']);
+
+        try {
+            // Los días de lactancia se corren lo mismo que la fecha; el turno se conserva
+            $this->connection->executeStatement(
+                "UPDATE PRODUCCION_LECHE SET id_animal = :a, litros = :l, grasa_porcentaje = :gr, observaciones = :obs,
+                        dias_lactancia = dias_lactancia + TRUNC(TO_DATE(:f, 'YYYY-MM-DD') - fecha_produccion),
+                        fecha_produccion = TO_DATE(:f, 'YYYY-MM-DD')
+                  WHERE id_produccion = :id",
+                [
+                    'a' => $idAnimal, 'l' => $litros, 'gr' => $d['grasaPorcentaje'] ?? null, 'obs' => $d['observaciones'] ?? null,
+                    'f' => ($d['fechaProduccion'] ?? null) ?: substr((string) $antes['FECHA_PRODUCCION'], 0, 10), 'id' => $id,
+                ]
+            );
+        } catch (\Doctrine\DBAL\Exception $e) {
+            $msg = $e->getPrevious()?->getMessage() ?? $e->getMessage();
+            preg_match('/ORA-\d+:\s*(.*?)(?:\nORA-|\z)/s', $msg, $m);
+            return $this->json(['error' => trim($m[1] ?? $msg)], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        try {
+            $this->auditoria->registrar(tabla: 'PRODUCCION_LECHE', operacion: 'ACTUALIZAR', idRegistro: $id,
+                descripcion: "Corrección de un registro de leche de la {$this->auditoria->cabra($idAnimal)} - {$litros} litros", datosAnt: $antes, datosNuevos: $fila());
+        } catch (\Throwable) {}
+
+        return $this->json(['success' => true, 'message' => 'Producción actualizada']);
+    }
+
     #[Route('/{id}', name: 'api_produccion_delete', methods: ['DELETE'], requirements: ['id' => '\d+'])]
     public function delete(int $id): JsonResponse
     {

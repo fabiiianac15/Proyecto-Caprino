@@ -159,6 +159,48 @@ class SaludController extends AbstractController
         return $this->json(['success' => true, 'message' => 'Evento de salud registrado'], Response::HTTP_CREATED);
     }
 
+    #[Route('/{id}', name: 'api_salud_update', methods: ['PUT'], requirements: ['id' => '\d+'])]
+    public function update(int $id, Request $request): JsonResponse
+    {
+        $d    = json_decode($request->getContent(), true) ?? [];
+        $fila = fn() => $this->connection->fetchAssociative('SELECT * FROM SALUD WHERE id_registro = :id', ['id' => $id]);
+        $antes = $fila();
+        if (!$antes) {
+            return $this->json(['error' => 'Ese registro ya no existe. Actualice la lista.'], Response::HTTP_NOT_FOUND);
+        }
+        // Solo cambia lo que viene en la petición; el tipo (vacuna, tratamiento...) se conserva
+        $sets = ["fecha_aplicacion = TO_DATE(:f, 'YYYY-MM-DD')"];
+        $params = ['id' => $id, 'f' => ($d['fechaAplicacion'] ?? null) ?: substr((string) $antes['FECHA_APLICACION'], 0, 10)];
+        foreach (['idAnimal' => 'id_animal', 'enfermedadDiagnostico' => 'enfermedad_diagnostico', 'medicamentoProducto' => 'medicamento_producto',
+            'dosis' => 'dosis', 'viaAdministracion' => 'via_administracion', 'loteProducto' => 'lote_producto',
+            'veterinario' => 'veterinario', 'observaciones' => 'observaciones'] as $campo => $columna) {
+            if (array_key_exists($campo, $d)) {
+                $sets[] = "{$columna} = :{$columna}";
+                $params[$columna] = $d[$campo] ?: null;
+            }
+        }
+        if (array_key_exists('fechaProximaAplicacion', $d)) {
+            $sets[] = "fecha_proxima_aplicacion = TO_DATE(:fp, 'YYYY-MM-DD')";
+            $params['fp'] = $d['fechaProximaAplicacion'] ?: null;
+        }
+        $idAnimal = (int) ($d['idAnimal'] ?? $antes['ID_ANIMAL']);
+
+        try {
+            $this->connection->executeStatement('UPDATE SALUD SET ' . implode(', ', $sets) . ' WHERE id_registro = :id', $params);
+        } catch (\Doctrine\DBAL\Exception $e) {
+            $msg = $e->getPrevious()?->getMessage() ?? $e->getMessage();
+            preg_match('/ORA-\d+:\s*(.*?)(?:\nORA-|\z)/s', $msg, $m);
+            return $this->json(['error' => trim($m[1] ?? $msg)], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        try {
+            $this->auditoria->registrar(tabla: 'SALUD', operacion: 'ACTUALIZAR', idRegistro: $id,
+                descripcion: "Corrección de un registro de salud ({$antes['TIPO_REGISTRO']}) de la {$this->auditoria->cabra($idAnimal)}", datosAnt: $antes, datosNuevos: $fila());
+        } catch (\Throwable) {}
+
+        return $this->json(['success' => true, 'message' => 'Evento de salud actualizado']);
+    }
+
     #[Route('/{id}', name: 'api_salud_delete', methods: ['DELETE'], requirements: ['id' => '\d+'])]
     public function delete(int $id): JsonResponse
     {

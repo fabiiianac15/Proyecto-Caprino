@@ -48,7 +48,7 @@ class PesajeController extends AbstractController
             'pesoKg'           => (float) $row['PESO_KG'],
             'edadDias'         => $row['EDAD_DIAS'] !== null ? (int) $row['EDAD_DIAS'] : null,
             'gananciaDiariaKg' => $row['GANANCIA_DIARIA_KG'] !== null ? (float) $row['GANANCIA_DIARIA_KG'] : null,
-            'condicionCorporal'=> $row['CONDICION_CORPORAL'] !== null ? (int) $row['CONDICION_CORPORAL'] : null,
+            'condicionCorporal'=> $row['CONDICION_CORPORAL'] !== null ? (float) $row['CONDICION_CORPORAL'] : null,
             'metodoPesaje'     => $row['METODO_PESAJE'],
             'observaciones'    => $row['OBSERVACIONES'],
         ], $rows);
@@ -94,6 +94,8 @@ class PesajeController extends AbstractController
             return $this->json(['error' => trim($m[1] ?? $msg)], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
+        $this->recalcular((int) $idAnimal);
+
         $newId = (int) $this->connection->fetchOne(
             'SELECT MAX(id_pesaje) FROM PESAJE WHERE id_animal = :id AND fecha_pesaje = TO_DATE(:f, \'YYYY-MM-DD\')',
             ['id' => $idAnimal, 'f' => $fecha]
@@ -119,6 +121,68 @@ class PesajeController extends AbstractController
         return $this->json(['success' => true, 'message' => 'Pesaje registrado'], Response::HTTP_CREATED);
     }
 
+    #[Route('/{id}', name: 'api_pesaje_update', methods: ['PUT'], requirements: ['id' => '\d+'])]
+    public function update(int $id, Request $request): JsonResponse
+    {
+        $d    = json_decode($request->getContent(), true) ?? [];
+        $fila = fn() => $this->connection->fetchAssociative('SELECT * FROM PESAJE WHERE id_pesaje = :id', ['id' => $id]);
+        $antes = $fila();
+        if (!$antes) {
+            return $this->json(['error' => 'Ese registro ya no existe. Actualice la lista.'], Response::HTTP_NOT_FOUND);
+        }
+        $idAnimal = (int) ($d['idAnimal'] ?? $antes['ID_ANIMAL']);
+        $fecha    = ($d['fechaPesaje'] ?? null) ?: substr((string) $antes['FECHA_PESAJE'], 0, 10);
+        $peso     = (float) ($d['pesoKg'] ?? $antes['PESO_KG']);
+        if ($peso <= 0) {
+            return $this->json(['error' => 'El peso debe ser mayor que 0.'], Response::HTTP_BAD_REQUEST);
+        }
+        $nacimiento = $this->connection->fetchOne("SELECT TO_CHAR(fecha_nacimiento, 'YYYY-MM-DD') FROM ANIMAL WHERE id_animal = :id", ['id' => $idAnimal]);
+        if ($nacimiento && $fecha < $nacimiento) {
+            return $this->json(['error' => 'La fecha de pesaje no puede ser anterior a la fecha de nacimiento del animal'], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        try {
+            $this->connection->executeStatement(
+                "UPDATE PESAJE SET id_animal = :a, fecha_pesaje = TO_DATE(:f, 'YYYY-MM-DD'), peso_kg = :p,
+                        condicion_corporal = :cc, metodo_pesaje = :met, observaciones = :obs
+                  WHERE id_pesaje = :id",
+                [
+                    'a' => $idAnimal, 'f' => $fecha, 'p' => $peso, 'cc' => $d['condicionCorporal'] ?? null,
+                    'met' => $d['metodoPesaje'] ?? null, 'obs' => $d['observaciones'] ?? null, 'id' => $id,
+                ]
+            );
+        } catch (\Doctrine\DBAL\Exception $e) {
+            $msg = $e->getPrevious()?->getMessage() ?? $e->getMessage();
+            preg_match('/ORA-\d+:\s*(.*?)(?:\nORA-|\z)/s', $msg, $m);
+            return $this->json(['error' => trim($m[1] ?? $msg)], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+        $this->recalcular($idAnimal);
+        if ($idAnimal !== (int) $antes['ID_ANIMAL']) {
+            $this->recalcular((int) $antes['ID_ANIMAL']);
+        }
+
+        try {
+            $this->auditoria->registrar(tabla: 'PESAJE', operacion: 'ACTUALIZAR', idRegistro: $id,
+                descripcion: "Corrección de un pesaje de la {$this->auditoria->cabra($idAnimal)} - {$peso} kg", datosAnt: $antes, datosNuevos: $fila());
+        } catch (\Throwable) {}
+
+        return $this->json(['success' => true, 'message' => 'Pesaje actualizado']);
+    }
+
+    /** La ganancia diaria depende del pesaje anterior: se rehace al agregar, corregir o borrar uno. */
+    private function recalcular(int $idAnimal): void
+    {
+        $this->connection->executeStatement(
+            'UPDATE /*+ NO_PARALLEL */ PESAJE y SET
+                y.ganancia_diaria_kg = (SELECT ROUND((y.peso_kg - x.peso_kg) / GREATEST(TRUNC(y.fecha_pesaje - x.fecha_pesaje), 1), 3)
+                    FROM PESAJE x WHERE x.id_animal = y.id_animal AND x.fecha_pesaje < y.fecha_pesaje
+                    ORDER BY x.fecha_pesaje DESC, x.id_pesaje DESC FETCH FIRST 1 ROWS ONLY),
+                y.edad_dias = (SELECT TRUNC(y.fecha_pesaje - a.fecha_nacimiento) FROM ANIMAL a WHERE a.id_animal = y.id_animal)
+              WHERE y.id_animal = :id',
+            ['id' => $idAnimal]
+        );
+    }
+
     #[Route('/{id}', name: 'api_pesaje_delete', methods: ['DELETE'], requirements: ['id' => '\d+'])]
     public function delete(int $id): JsonResponse
     {
@@ -127,10 +191,15 @@ class PesajeController extends AbstractController
             ['id' => $id]
         );
 
+        if (!$oldRow) {
+            return $this->json(['error' => 'Ese registro ya no existe. Actualice la lista.'], Response::HTTP_NOT_FOUND);
+        }
+
         $this->connection->executeStatement(
             'DELETE FROM PESAJE WHERE id_pesaje = :id',
             ['id' => $id]
         );
+        $this->recalcular((int) $oldRow['ID_ANIMAL']);
 
         try {
             $this->auditoria->registrar(

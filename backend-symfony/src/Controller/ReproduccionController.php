@@ -371,4 +371,26 @@ class ReproduccionController extends AbstractController
 
         return $this->json(['success' => true, 'message' => 'Reproducción actualizada']);
     }
+
+    /** Borra la monta. Las crías que ya se registraron en el parto se quedan, con su padre y su madre. */
+    #[Route('/{id}', name: 'api_reproduccion_delete', methods: ['DELETE'], requirements: ['id' => '\d+'])]
+    public function delete(int $id): JsonResponse
+    {
+        $antes = $this->connection->fetchAssociative('SELECT * FROM REPRODUCCION WHERE id_reproduccion = :id', ['id' => $id]);
+        if (!$antes) {
+            return $this->json(['error' => 'Ese registro ya no existe. Actualice la lista.'], Response::HTTP_NOT_FOUND);
+        }
+
+        $this->connection->transactional(function () use ($id) {
+            $this->connection->executeStatement('UPDATE ANIMAL SET id_reproduccion_origen = NULL WHERE id_reproduccion_origen = :id', ['id' => $id]);
+            $this->connection->executeStatement('DELETE FROM REPRODUCCION WHERE id_reproduccion = :id', ['id' => $id]);
+        });
+
+        try {
+            $this->auditoria->registrar(tabla: 'REPRODUCCION', operacion: 'ELIMINAR', idRegistro: $id,
+                descripcion: "Eliminación de una monta de la {$this->auditoria->cabra($antes['ID_HEMBRA'])}", datosAnt: $antes);
+        } catch (\Throwable) {}
+
+        return $this->json(['success' => true, 'message' => 'Monta eliminada']);
+    }
 }
