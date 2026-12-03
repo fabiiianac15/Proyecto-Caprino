@@ -356,6 +356,7 @@ export const FormularioProduccion = ({ registroEditar, onGuardar, onCancelar, an
     setGuardando(true);
     try {
       const extraObs = [
+        formData.horaOrdenio ? `Hora: ${formData.horaOrdenio}` : '',
         formData.calidadLeche ? `Calidad: ${formData.calidadLeche}` : '',
         formData.porcentajeProteina ? `Proteína: ${formData.porcentajeProteina}%` : '',
         formData.porcentajeLactosa ? `Lactosa: ${formData.porcentajeLactosa}%` : '',

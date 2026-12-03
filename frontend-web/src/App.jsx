@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Routes, Route, useNavigate, useLocation, Link } from 'react-router-dom';
+import { Routes, Route, useNavigate, useLocation, useSearchParams, Link } from 'react-router-dom';
 import {
   LogOut,
   User,
@@ -35,6 +35,7 @@ import ModuloAuditoria from './componentes/ModuloAuditoria';
 import Notificaciones from './componentes/Notificaciones';
 import PerfilUsuario from './componentes/PerfilUsuario';
 import ControlLetra from './componentes/ControlLetra';
+import { animalesAPI } from './servicios/caprino-api';
 import ExpedienteAnimal from './componentes/ExpedienteAnimal';
 
 function App() {
@@ -47,7 +48,23 @@ function App() {
   const [mostrarPerfil, setMostrarPerfil] = useState(false);
 
   // Menú de módulos de la barra superior
-  const { pathname } = useLocation();
+  const { pathname, state: estadoRuta } = useLocation();
+  // /animales?editar=ID abre el formulario de esa cabra (botón Editar de la ficha)
+  const [parametros] = useSearchParams();
+  const idEditar = pathname === '/animales' ? parametros.get('editar') : null;
+  useEffect(() => {
+    if (!idEditar) return undefined;
+    let vivo = true;
+    animalesAPI.getById(idEditar)
+      .then((r) => { if (vivo) { setAnimalEditar(r.data || r); setVistaActual('registro'); } })
+      .catch(() => { if (vivo) navigate('/animales', { replace: true }); });
+    return () => { vivo = false; setAnimalEditar(null); setVistaActual('lista'); };
+  }, [idEditar]); // eslint-disable-line react-hooks/exhaustive-deps
+  const cerrarFormulario = () => {
+    if (!idEditar) { setVistaActual('lista'); setAnimalEditar(null); return; }
+    if (estadoRuta?.desdeFicha) navigate(-1);
+    else navigate(`/animales/${idEditar}`, { replace: true });
+  };
   const [menuModulos, setMenuModulos] = useState(false);
   const refMenu = useRef(null);
   const moduloActual = MODULOS.find((m) => pathname === m.ruta || pathname.startsWith(m.ruta + '/'));
@@ -139,16 +156,12 @@ function App() {
   };
 
   const manejarGuardarAnimal = () => {
-    setVistaActual('lista');
-    setAnimalEditar(null);
+    cerrarFormulario();
     // Forzar recarga actualizando el key del componente
     setReloadKey(prev => prev + 1);
   };
 
-  const manejarCancelar = () => {
-    setVistaActual('lista');
-    setAnimalEditar(null);
-  };
+  const manejarCancelar = cerrarFormulario;
 
   // Mostrar loading mientras verifica autenticación
   if (cargando) {
@@ -313,7 +326,9 @@ function App() {
           <Route
             path="/animales"
             element={
-              vistaActual === 'lista' ? (
+              idEditar && !animalEditar ? (
+                <p className="text-center text-gray-500 py-20">Abriendo la ficha…</p>
+              ) : vistaActual === 'lista' ? (
                 <ListaAnimales
                   key={reloadKey}
                   onEditar={manejarEditarAnimal}

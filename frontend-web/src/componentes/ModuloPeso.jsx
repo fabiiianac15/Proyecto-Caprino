@@ -335,7 +335,9 @@ export const FormularioPeso = ({ registroEditar, onGuardar, onCancelar, animalPr
       }[formData.momentoPesaje] || '';
       const extraObs = [
         formData.tipoPesaje ? `Tipo: ${formData.tipoPesaje}` : '',
+        formData.horaPesaje ? `Hora: ${formData.horaPesaje}` : '',
         momentoLabel ? `Momento del pesaje: ${momentoLabel}` : '',
+        formData.pesoAnterior ? `Peso anterior: ${formData.pesoAnterior} kg` : '',
         formData.responsablePesaje ? `Responsable: ${formData.responsablePesaje}` : '',
         formData.estadoNutricional && formData.estadoNutricional !== 'normal' ? `Estado nutricional: ${formData.estadoNutricional}` : '',
         formData.estadoSalud && formData.estadoSalud !== 'sano' ? `Estado salud: ${formData.estadoSalud}` : '',

@@ -985,8 +985,12 @@ const ExpedienteAnimal = () => {
                 { icon: <Weight className="w-3.5 h-3.5" />, label: 'Peso nac.', value: animal.pesoNacimiento ? `${animal.pesoNacimiento} kg` : '—' },
                 { icon: <Weight className="w-3.5 h-3.5" />, label: 'Peso actual', value: animal.pesoActual ? `${animal.pesoActual} kg` : '—' },
                 { icon: <Tag className="w-3.5 h-3.5" />, label: 'Propósito', value: animal.proposito || '—' },
+                animal.colorPelaje && { icon: <Tag className="w-3.5 h-3.5" />, label: 'Color', value: animal.colorPelaje },
+                animal.fechaIngreso && { icon: <Calendar className="w-3.5 h-3.5" />, label: 'Ingreso', value: animal.fechaIngreso.split('-').reverse().join('/') },
+                animal.codigoPadre && { icon: <GitBranch className="w-3.5 h-3.5" />, label: 'Padre', value: animal.codigoPadre },
+                animal.codigoMadre && { icon: <GitBranch className="w-3.5 h-3.5" />, label: 'Madre', value: animal.codigoMadre },
                 { icon: <Tag className="w-3.5 h-3.5" />, label: 'Corral', value: animal.nombreCorral ? `${animal.nombreCorral}${animal.loteCorral ? ` · ${animal.loteCorral}` : ''}` : '—' },
-              ].map(({ icon, label, value }) => (
+              ].filter(Boolean).map(({ icon, label, value }) => (
                 <div key={label} className="bg-gray-50 rounded-xl p-3 border border-gray-100">
                   <div className="flex items-center gap-1.5 text-gray-400 mb-1">{icon}<span className="text-xs">{label}</span></div>
                   <p className="text-sm font-semibold text-gray-800">{value}</p>
@@ -1001,7 +1005,7 @@ const ExpedienteAnimal = () => {
               className="flex items-center gap-1.5 px-4 py-2 border border-gray-200 text-gray-600 text-sm font-medium rounded-xl hover:bg-gray-50 transition-colors">
               <ChevronLeft className="w-4 h-4" /> Volver
             </button>
-            <button onClick={() => navigate(`/animales?editar=${id}`)}
+            <button onClick={() => navigate(`/animales?editar=${id}`, { state: { desdeFicha: true } })}
               className="flex items-center gap-1.5 px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-xl hover:bg-green-700 transition-colors">
               <Edit2 className="w-4 h-4" /> Editar
             </button>

@@ -12,8 +12,17 @@ const OPERACION_COLOR = {
 const TABLA_LABEL = {
   ANIMAL: 'Animales', PRODUCCION_LECHE: 'Producción', SALUD: 'Salud',
   REPRODUCCION: 'Reproducción', PESAJE: 'Pesaje', GENEALOGIA: 'Genealogía',
-  USUARIO: 'Usuarios',
+  USUARIO: 'Usuarios', ANIMAL_FOTO: 'Fotos de animales', FAMACHA: 'FAMACHA', CORRAL: 'Corrales',
+  EVALUACION_BIENESTAR: 'Bienestar', EVALUACION_LINEAL: 'Clasificación lineal',
+  GENEALOGIA_COMPATIBILIDAD: 'Consultas de cruces', RAZA_MEDIDA_REF: 'Medidas de referencia', MODELO_ML: 'Modelo de predicción',
 };
+// Los nombres de columna (PESO_KG, idAnimal) se muestran como texto normal
+const titulo = (k) => {
+  const t = k.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/_/g, ' ');
+  return /^[A-ZÁ-Ú ]+$/.test(t) || /[a-z] [A-Z]/.test(t) ? t.charAt(0).toUpperCase() + t.slice(1).toLowerCase() : t.charAt(0).toUpperCase() + t.slice(1);
+};
+const valor = (v) => (v === null || v === undefined || v === '' ? '—' : typeof v === 'object' ? JSON.stringify(v) : String(v));
+const conDatos = (o) => Object.entries(o).filter(([, v]) => v !== null && v !== '');
 
 const headers = () => ({
   'Content-Type': 'application/json',
@@ -64,13 +73,13 @@ export default function ModuloAuditoria() {
   const renderDiff = (ant, nue) => {
     if (!ant && !nue) return null;
     const keys = [...new Set([...Object.keys(ant || {}), ...Object.keys(nue || {})])];
-    const cambios = keys.filter(k => JSON.stringify((ant || {})[k]) !== JSON.stringify((nue || {})[k]));
-    if (cambios.length === 0 && ant) {
+    const cambios = ant && nue ? keys.filter(k => String((ant)[k] ?? '') !== String((nue)[k] ?? '')) : [];
+    if (ant && !nue) {
       return (
         <div className="text-xs text-gray-500 mt-2">
           <p className="font-medium text-gray-700 mb-1">Datos eliminados:</p>
-          {Object.entries(ant).map(([k, v]) => (
-            <div key={k} className="flex gap-2"><span className="text-gray-500 w-32 shrink-0">{k}:</span><span className="text-red-700">{String(v ?? '—')}</span></div>
+          {conDatos(ant).map(([k, v]) => (
+            <div key={k} className="flex gap-2"><span className="text-gray-500 w-32 shrink-0">{titulo(k)}:</span><span className="text-red-700">{valor(v)}</span></div>
           ))}
         </div>
       );
@@ -80,17 +89,18 @@ export default function ModuloAuditoria() {
         {cambios.length > 0 && <p className="font-medium text-gray-700 mb-1">Cambios detectados:</p>}
         {cambios.map(k => (
           <div key={k} className="flex gap-2 items-start">
-            <span className="text-gray-500 w-32 shrink-0">{k}:</span>
-            {ant && <span className="line-through text-red-600">{String((ant)[k] ?? '—')}</span>}
+            <span className="text-gray-500 w-32 shrink-0">{titulo(k)}:</span>
+            {ant && <span className="line-through text-red-600">{valor(ant[k])}</span>}
             {ant && nue && <span className="text-gray-400">→</span>}
-            {nue && <span className="text-green-700">{String((nue)[k] ?? '—')}</span>}
+            {nue && <span className="text-green-700">{valor(nue[k])}</span>}
           </div>
         ))}
-        {cambios.length === 0 && nue && (
+        {ant && nue && cambios.length === 0 && <p className="text-gray-500">Se guardó sin cambiar ningún dato.</p>}
+        {!ant && nue && (
           <>
             <p className="font-medium text-gray-700 mb-1">Datos registrados:</p>
-            {Object.entries(nue).map(([k, v]) => (
-              <div key={k} className="flex gap-2"><span className="text-gray-500 w-32 shrink-0">{k}:</span><span className="text-green-700">{String(v ?? '—')}</span></div>
+            {conDatos(nue).map(([k, v]) => (
+              <div key={k} className="flex gap-2"><span className="text-gray-500 w-32 shrink-0">{titulo(k)}:</span><span className="text-green-700">{valor(v)}</span></div>
             ))}
           </>
         )}
@@ -186,7 +196,7 @@ export default function ModuloAuditoria() {
               >
                 {/* Operación badge */}
                 <span className={`text-xs font-semibold px-2.5 py-1 rounded-full border shrink-0 ${OPERACION_COLOR[reg.operacion] || 'bg-gray-100 text-gray-700 border-gray-200'}`}>
-                  {OPERACION_LABEL[reg.operacion] || reg.operacion}
+                  {reg.tabla === 'GENEALOGIA_COMPATIBILIDAD' ? 'Consulta' : OPERACION_LABEL[reg.operacion] || reg.operacion}
                 </span>
 
                 {/* Módulo */}

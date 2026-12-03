@@ -82,7 +82,7 @@ const RegistroCabra = ({ cabraEditar, onGuardar, onCancelar }) => {
     sexo: cabraEditar?.sexo || '',
     raza: cabraEditar?.idRaza || cabraEditar?.raza || '',
     fechaNacimiento: cabraEditar?.fechaNacimiento || '',
-    fechaIngreso: cabraEditar?.fechaIngreso || new Date().toISOString().split('T')[0],
+    fechaIngreso: cabraEditar?.fechaIngreso || '',
     color: cabraEditar?.colorPelaje || cabraEditar?.color || '',
     pesoNacimiento: cabraEditar?.pesoNacimiento || '',
     pesoActual: cabraEditar?.pesoActual || '',
@@ -105,6 +105,7 @@ const RegistroCabra = ({ cabraEditar, onGuardar, onCancelar }) => {
   const [mensaje, setMensaje] = useState({ tipo: '', texto: '' });
   const [razasDisponibles, setRazasDisponibles] = useState([]);
   const [corralesDisponibles, setCorralesDisponibles] = useState([]);
+  const [rebano, setRebano] = useState([]); // para reconocer al padre y a la madre por la chapeta
   const [seccionAbierta, setSeccionAbierta] = useState('identidad');
   const inputFotoRef = useRef(null);
   const galeriaRef = useRef(null);
@@ -116,7 +117,18 @@ const RegistroCabra = ({ cabraEditar, onGuardar, onCancelar }) => {
     corralesAPI.getAll()
       .then(r => setCorralesDisponibles(Array.isArray(r) ? r : (r.data || [])))
       .catch(() => {});
+    animalesAPI.search({}).then(r => setRebano(r.data || [])).catch(() => {});
   }, []);
+
+  const posiblesPadres = (sexo) => rebano.filter(a => a.sexo === sexo && a.id !== cabraEditar?.id);
+  // El mismo criterio del servidor: si el código es de un animal registrado se vincula; si no, se guarda escrito
+  const textoPadre = (codigo, sexo) => {
+    const c = codigo.trim().toUpperCase();
+    if (!c || !rebano.length) return 'Opcional. Escriba la chapeta.';
+    const a = posiblesPadres(sexo).find(x => [x.chapetaNueva, x.chapetaVieja, x.codigo].some(k => k && k.toUpperCase() === c));
+    if (a) return `Registrad${sexo === 'macho' ? 'o' : 'a'}: ${[nombreValido(a.nombre), a.nombreRaza].filter(Boolean).join(', ')}. Queda en la genealogía.`;
+    return 'No está en la lista de Mis Cabras. Se guarda el código escrito.';
+  };
 
   const corralSeleccionado = corralesDisponibles.find(c => String(c.id) === String(formData.idCorral));
 
@@ -236,6 +248,9 @@ const RegistroCabra = ({ cabraEditar, onGuardar, onCancelar }) => {
         // Solo si cambió: el servidor lo guarda como pesaje de hoy
         pesoActual: formData.pesoActual && Number(formData.pesoActual) !== Number(cabraEditar?.pesoActual) ? parseFloat(formData.pesoActual) : null,
         observaciones: formData.observaciones,
+        fechaIngreso: formData.fechaIngreso || null,
+        codigoPadre: formData.codigoPadre.trim(),
+        codigoMadre: formData.codigoMadre.trim(),
         // Las fotos van por la galería (se suben aparte); fotoUrl solo si quedó una vieja en base64
         fotoUrl: typeof fotoBase64 === 'string' && fotoBase64.startsWith('data:') ? fotoBase64 : null,
         estado: formData.estado,
@@ -396,7 +411,7 @@ const RegistroCabra = ({ cabraEditar, onGuardar, onCancelar }) => {
             {/* 2 — Fechas */}
             <Seccion id="fechas" titulo="Fechas importantes" icono={<Calendar className="w-4 h-4" />}
               color="blue" abierta={seccionAbierta === 'fechas'} onToggle={() => toggle('fechas')}
-              completada={!!formData.fechaNacimiento}>
+              completada={!!(formData.fechaNacimiento || formData.fechaIngreso)}>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className={lbl}>Fecha de nacimiento</label>
@@ -407,8 +422,9 @@ const RegistroCabra = ({ cabraEditar, onGuardar, onCancelar }) => {
                 </div>
                 <div>
                   <label className={lbl}>Fecha de ingreso al rebaño</label>
-                  <input type="date" name="fechaIngreso" value={formData.fechaIngreso} onChange={cambiar} className={inp} />
-                  <p className="text-xs text-amber-600 mt-1.5">Solo referencia, no se almacena en BD.</p>
+                  <input type="date" name="fechaIngreso" value={formData.fechaIngreso} onChange={cambiar}
+                    min={formData.fechaNacimiento || undefined} className={inp} />
+                  <p className="text-xs text-gray-500 mt-1.5">Opcional.</p>
                 </div>
               </div>
             </Seccion>
@@ -572,19 +588,20 @@ const RegistroCabra = ({ cabraEditar, onGuardar, onCancelar }) => {
             <Seccion id="genealogia" titulo="Genealogía" icono={<Dna className="w-4 h-4" />}
               color="teal" abierta={seccionAbierta === 'genealogia'} onToggle={() => toggle('genealogia')}
               completada={!!(formData.codigoPadre || formData.codigoMadre)}>
-              <p className="text-xs text-amber-600 mb-4 bg-amber-50 border border-amber-100 rounded-lg px-3 py-2">
-                Los vínculos padre/madre se gestionan en el módulo de <strong>Genealogía</strong> una vez guardado el animal. Aquí puedes anotar los códigos como referencia.
-              </p>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className={lbl}><UsersIcon className="w-3.5 h-3.5 inline mr-1" />Código del padre</label>
-                  <input name="codigoPadre" value={formData.codigoPadre} onChange={cambiar}
-                    placeholder="Ej: CAB-M-001" className={inp} />
+                  <input name="codigoPadre" value={formData.codigoPadre} onChange={cambiar} maxLength={50} list="lista-padres"
+                    autoComplete="off" placeholder="Ej: 0164" className={inp} />
+                  <datalist id="lista-padres">{posiblesPadres('macho').map(a => <option key={a.id} value={a.chapetaNueva || a.chapetaVieja || a.codigo}>{nombreValido(a.nombre) || a.nombreRaza}</option>)}</datalist>
+                  <p className="text-xs text-gray-500 mt-1.5">{textoPadre(formData.codigoPadre, 'macho')}</p>
                 </div>
                 <div>
                   <label className={lbl}><UsersIcon className="w-3.5 h-3.5 inline mr-1" />Código de la madre</label>
-                  <input name="codigoMadre" value={formData.codigoMadre} onChange={cambiar}
-                    placeholder="Ej: CAB-H-002" className={inp} />
+                  <input name="codigoMadre" value={formData.codigoMadre} onChange={cambiar} maxLength={50} list="lista-madres"
+                    autoComplete="off" placeholder="Ej: 224" className={inp} />
+                  <datalist id="lista-madres">{posiblesPadres('hembra').map(a => <option key={a.id} value={a.chapetaNueva || a.chapetaVieja || a.codigo}>{nombreValido(a.nombre) || a.nombreRaza}</option>)}</datalist>
+                  <p className="text-xs text-gray-500 mt-1.5">{textoPadre(formData.codigoMadre, 'hembra')}</p>
                 </div>
               </div>
             </Seccion>
