@@ -1,10 +1,163 @@
-# Capriva
+<p align="center">
+  <img src="documentacion/imagenes/portada.png" alt="Capriva: los datos de tu hato caprino, convertidos en decisiones productivas" width="100%">
+</p>
 
-Plataforma inteligente que transforma los datos de tu hato en decisiones productivas.
+<p align="center">
+  <img alt="React 18" src="https://img.shields.io/badge/React-18-149ECA?style=flat-square&logo=react&logoColor=white">
+  <img alt="Symfony 6.4 LTS" src="https://img.shields.io/badge/Symfony-6.4%20LTS-1f2937?style=flat-square&logo=symfony&logoColor=white">
+  <img alt="PHP 8.2" src="https://img.shields.io/badge/PHP-8.2-777BB4?style=flat-square&logo=php&logoColor=white">
+  <img alt="Oracle Autonomous DB" src="https://img.shields.io/badge/Oracle-Autonomous%20DB-C74634?style=flat-square">
+  <img alt="FastAPI Python 3.11" src="https://img.shields.io/badge/FastAPI-Python%203.11-009688?style=flat-square&logo=fastapi&logoColor=white">
+  <img alt="Ollama IA local" src="https://img.shields.io/badge/Ollama-IA%20local-111827?style=flat-square&logo=ollama&logoColor=white">
+  <img alt="Capacitor Android" src="https://img.shields.io/badge/Capacitor-Android-119EFF?style=flat-square&logo=capacitor&logoColor=white">
+  <img alt="AWS EC2" src="https://img.shields.io/badge/AWS-EC2-FF9900?style=flat-square">
+</p>
 
-Sistema web para la gestión zootécnica del hato caprino de la Granja Experimental de la UFPSO. Registra cada animal desde su nacimiento (genealogía, reproducción, salud, producción de leche, pesajes, corrales) y suma dos capas de análisis: la evaluación de bienestar animal con la metodología MEBA del ICA y la selección de cruces con genética cuantitativa e inteligencia artificial.
+<p align="center">
+  <a href="#módulos">Módulos</a> ·
+  <a href="#capturas">Capturas</a> ·
+  <a href="#arquitectura">Arquitectura</a> ·
+  <a href="#instalación">Instalación</a> ·
+  <a href="#app-móvil">App móvil</a> ·
+  <a href="#api">API</a> ·
+  <a href="documentacion/04-manual-de-usuario.md">Manual de usuario</a>
+</p>
 
-## Stack
+**Capriva** es el sistema de gestión del hato caprino de la Granja Experimental de la Universidad Francisco de Paula Santander Ocaña (UFPSO). Lleva la historia de cada cabra desde que nace: familia, partos, salud, leche, peso y corral. Con esos datos evalúa el bienestar animal con la metodología MEBA del ICA y ayuda a elegir los cruces con genética cuantitativa e inteligencia artificial.
+
+- **Se usa en el corral.** Funciona en el teléfono, con tres tamaños de letra, y la app Android guarda los registros sin señal.
+- **Se apoya en métodos publicados.** MEBA del ICA, clasificación lineal ADGA, FAMACHA y medidas de referencia de 13 razas con su fuente.
+- **La IA corre en el propio servidor.** Redacta lo que el motor genético ya calculó, y un validador marca cualquier cifra que no esté en el informe.
+
+## Módulos
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <img src="documentacion/imagenes/modulo-animales.png" alt="" width="100%"><br>
+      <b>Mis Cabras</b><br>
+      Ficha de cada animal con galería de fotos, doble chapeta, propósito, estado y expediente completo. Búsqueda y filtros al instante.
+    </td>
+    <td width="33%" valign="top">
+      <img src="documentacion/imagenes/modulo-corrales.png" alt="" width="100%"><br>
+      <b>Corrales y Lotes</b><br>
+      Dónde está cada cabra, la capacidad de cada corral y cuántas hay de cada etapa.
+    </td>
+    <td width="33%" valign="top">
+      <img src="documentacion/imagenes/modulo-genealogia.png" alt="" width="100%"><br>
+      <b>Genealogía</b><br>
+      Árbol de 4 generaciones, consanguinidad exacta, mejor pareja para cada cabra y análisis con IA.
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top">
+      <img src="documentacion/imagenes/modulo-salud.png" alt="" width="100%"><br>
+      <b>Salud y Vacunas</b><br>
+      Vacunas, tratamientos, diagnósticos y control de parásitos con FAMACHA.
+    </td>
+    <td width="33%" valign="top">
+      <img src="documentacion/imagenes/modulo-reproduccion.png" alt="" width="100%"><br>
+      <b>Reproducción</b><br>
+      Montas, diagnóstico de gestación y partos. Cada cría queda registrada con su genealogía.
+    </td>
+    <td width="33%" valign="top">
+      <img src="documentacion/imagenes/modulo-bienestar.png" alt="" width="100%"><br>
+      <b>Bienestar Animal</b><br>
+      Evaluación MEBA del ICA por pasos, con el tamaño de muestra y los puntajes calculados.
+    </td>
+  </tr>
+  <tr>
+    <td width="33%" valign="top">
+      <img src="documentacion/imagenes/modulo-produccion.png" alt="" width="100%"><br>
+      <b>Producción de Leche</b><br>
+      Litros por ordeño, con grasa, proteína y células somáticas.
+    </td>
+    <td width="33%" valign="top">
+      <img src="documentacion/imagenes/modulo-peso.png" alt="" width="100%"><br>
+      <b>Control de Peso</b><br>
+      Pesajes y condición corporal con sus tendencias.
+    </td>
+    <td width="33%" valign="top">
+      <img src="documentacion/imagenes/modulo-clasificacion-lineal.png" alt="" width="100%"><br>
+      <b>Clasificación Lineal</b><br>
+      Rasgos del método ADGA y medidas comparadas con el promedio de la raza.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="documentacion/imagenes/modulo-reportes.png" alt="" width="100%"></td>
+    <td colspan="2"><b>Reportes</b><br>Panel con los indicadores del periodo y 17 informes del hato, la leche, la reproducción, la salud, el peso, el bienestar y la clasificación lineal, en Excel o PDF.</td>
+  </tr>
+</table>
+
+<br>
+
+<details>
+<summary><b>Ver el detalle de cada módulo</b></summary>
+
+- **Mis cabras**: registro con galería de fotos (una principal y carrusel), doble chapeta (nueva y vieja), estado general (activo, vendido, muerto, donado, descartado) y, en hembras, tipo de estado (producción, seca, preñada, cabretona, cabrita). Los filtros combinan tipo de estado, propósito, sexo, raza, corral, edad, peso y color. Expediente individual con todo su historial. Las cabras sin nombre se identifican por la chapeta.
+- **Genealogía y mejoramiento genético**: árbol horizontal de 4 generaciones editable. Consanguinidad exacta con todo el pedigrí, leche esperada de las hijas por BLUP, probabilidad de parto con un modelo que aprende de la granja, árbol de la futura cría, ranking de la mejor pareja y análisis narrativo con IA.
+- **Reproducción**: monta o servicio, diagnóstico de gestación y parto (sencillo, gemelar o trillizo). Cada cría queda registrada como animal con su genealogía y el tipo de estado de la madre se actualiza solo.
+- **Salud y FAMACHA**: vacunas, tratamientos, diagnósticos y control de parásitos por color de mucosa.
+- **Producción de leche**: registros por ordeño con grasa, proteína y células somáticas.
+- **Pesajes**: peso y condición corporal con tendencias.
+- **Corrales**: capacidad, lote, rango de peso y asignación de animales. El corral es el lugar; la etapa (producción, seca, preñada…) es de cada cabra, y el corral muestra cuántas hay de cada una.
+- **Bienestar animal**: evaluación MEBA del ICA (v3.0, 2026) por pasos, con los criterios de cada puntaje en pantalla. El tamaño de muestra sale de la tabla del ICA según el grupo de edad, y en los indicadores de muestreo basta escribir cuántos animales se revisaron y cuántos cumplen para que el puntaje salga solo. Incluye RSPP/ASI, documentos del ICA, fotos de evidencia por indicador y borradores.
+- **Clasificación lineal**: hembras (17 rasgos del método ADGA, Cedeño et al., 2024) y machos (escala de reproductores, con testículos y sin sistema mamario). Se toman medidas zoométricas con bastón, cinta y compás, o se estiman sobre una foto en la app, y cada medida se compara con el promedio de la raza y el sexo para calificar sola los rasgos medibles. Los demás se califican a la vista con los dibujos del artículo. Guarda fotos de evidencia por vista.
+- **Medidas de referencia por raza**: el promedio y la desviación de cada medida para 13 razas, con la fuente de cada valor (publicado, aproximado o ajustado por el docente). Muestra los estudios publicados por edad, los estándares ADGA, ANGBA y CAPRIGRAN, la ficha técnica de cada medida y la bibliografía. Los datos salen de `documentacion/24-11-26 Parametros morfometricos caprinos APP.xlsx`.
+- **Reportes**: panel con indicadores del periodo y 17 informes (hato, leche, reproducción, salud, peso, bienestar y clasificación lineal) que se descargan en Excel o PDF.
+- **Alertas**: vacunas por aplicar, aplicaciones vencidas y partos próximos, resumidas en la pantalla de inicio.
+- **Auditoría y perfil de usuario**: quién hizo cada cambio y cuándo.
+
+La web tiene tres tamaños de letra (A, A+ y A++) para leer en el corral o en pantallas pequeñas.
+
+</details>
+
+## Capturas
+
+<table>
+  <tr>
+    <td width="50%"><img src="documentacion/imagenes/inicio.png" alt="Pantalla de inicio con los módulos agrupados"><br><sub>Inicio, con los módulos por grupos y las alertas del rebaño</sub></td>
+    <td width="50%"><img src="documentacion/imagenes/mis-cabras.jpg" alt="Inventario de animales con filtros"><br><sub>Mis Cabras, con filtros y conteos</sub></td>
+  </tr>
+  <tr>
+    <td><img src="documentacion/imagenes/genealogia.png" alt="Genealogía y mejoramiento genético"><br><sub>Genealogía y mejoramiento genético</sub></td>
+    <td><img src="documentacion/imagenes/clasificacion.png" alt="Clasificación lineal de hembras y machos"><br><sub>Clasificación lineal de hembras y machos</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="documentacion/imagenes/tel-inicio.png" alt="Inicio en el teléfono" width="250">
+  &nbsp;&nbsp;&nbsp;
+  <img src="documentacion/imagenes/tel-cabras.jpg" alt="Mis Cabras en el teléfono" width="250">
+  <br><sub>La misma web en el teléfono</sub>
+</p>
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+    web["<b>Web</b><br>React + Vite"]
+    app["<b>App Android</b><br>Capacitor, sin conexión"]
+    api["<b>API REST</b><br>Symfony 6.4"]
+    bd[("<b>Oracle</b><br>Autonomous Database")]
+    ml["<b>ml-service</b><br>FastAPI: genética y modelo"]
+    ia["<b>Ollama</b><br>qwen2.5 local"]
+
+    web -- "JSON + JWT" --> api
+    app -- "JSON + JWT" --> api
+    api -- "wallet TNS" --> bd
+    api -- "instantánea del rebaño" --> ml
+    ml -- "streaming" --> ia
+
+    classDef verde fill:#15803d,stroke:#14532d,color:#ffffff
+    classDef rojo fill:#b23a26,stroke:#7f2416,color:#ffffff
+    classDef azul fill:#1d4ed8,stroke:#1e3a8a,color:#ffffff
+    class web,app verde
+    class bd rojo
+    class api,ml,ia azul
+```
+
+El backend arma una instantánea de todo el rebaño (pedigrí, producción por lactancia, servicios, salud, condición corporal, FAMACHA y clasificación lineal) y se la envía al microservicio. Ahí se calculan la consanguinidad exacta, los valores genéticos por BLUP y la probabilidad de parto. La IA local solo redacta lo que el motor ya calculó y un validador marca cualquier cifra que no esté en el informe. El detalle está en [`ml-service/IA-GENERATIVA.md`](ml-service/IA-GENERATIVA.md).
 
 | Capa | Tecnología |
 |------|-----------|
@@ -17,41 +170,9 @@ Sistema web para la gestión zootécnica del hato caprino de la Granja Experimen
 | App móvil | Capacitor 5 + React, Android, con trabajo sin conexión |
 | Producción | AWS EC2 (Ubuntu 24.04, nginx, PHP 8.2-FPM) |
 
-## Arquitectura
+## Instalación
 
-```
-┌──────────────┐  HTTPS/JWT  ┌────────────────────┐  wallet TNS  ┌─────────────────────┐
-│  Frontend    │ ──────────► │  Backend Symfony   │ ───────────► │  Oracle Autonomous  │
-│  React (SPA) │ ◄────────── │  API REST (8000)   │ ◄─────────── │  DBCaprino          │
-└──────────────┘  JSON/texto └─────────┬──────────┘              └─────────────────────┘
-                                       │ instantánea del rebaño (7 consultas)
-                                       ▼
-                            ┌────────────────────┐   HTTP   ┌────────────────────┐
-                            │  ml-service (8001) │ ───────► │  Ollama (11434)    │
-                            │  genética + modelo │ ◄─────── │  qwen2.5:3b        │
-                            └────────────────────┘  stream  └────────────────────┘
-```
-
-El backend arma una instantánea de todo el rebaño (pedigrí, producción por lactancia, servicios, salud, condición corporal, FAMACHA y clasificación lineal) y se la envía al microservicio. Ahí se calculan la consanguinidad exacta, los valores genéticos por BLUP y la probabilidad de parto. La IA local solo redacta lo que el motor ya calculó y un validador marca cualquier cifra que no esté en el informe. El detalle está en [`ml-service/IA-GENERATIVA.md`](ml-service/IA-GENERATIVA.md).
-
-## Módulos
-
-- **Mis cabras**: registro con galería de fotos (una principal y carrusel), doble chapeta (nueva y vieja), estado general (activo, vendido, muerto, donado, descartado) y, en hembras, tipo de estado (producción, seca, preñada, cabretona, cabrita). Expediente individual con todo su historial. Las cabras sin nombre se identifican por la chapeta.
-- **Genealogía y mejoramiento genético**: árbol horizontal de 4 generaciones editable. Consanguinidad exacta con todo el pedigrí, leche esperada de las hijas por BLUP, probabilidad de parto con un modelo que aprende de la granja, árbol de la futura cría, ranking de la mejor pareja y análisis narrativo con IA.
-- **Reproducción**: monta o servicio, diagnóstico de gestación y parto (sencillo, gemelar o trillizo). Cada cría queda registrada como animal con su genealogía y el tipo de estado de la madre se actualiza solo.
-- **Salud y FAMACHA**: vacunas, tratamientos, diagnósticos y control de parásitos por color de mucosa.
-- **Producción de leche**: registros por ordeño con grasa, proteína y células somáticas.
-- **Pesajes**: peso y condición corporal con tendencias.
-- **Corrales**: capacidad, tipo (gestantes, ordeño, levante…) y asignación de animales.
-- **Bienestar animal**: evaluación MEBA del ICA (v3.0, 2026) por pasos, con los criterios de cada puntaje en pantalla. El tamaño de muestra sale de la tabla del ICA según el grupo de edad, y en los indicadores de muestreo basta escribir cuántos animales se revisaron y cuántos cumplen para que el puntaje salga solo. Incluye RSPP/ASI, documentos del ICA, fotos de evidencia por indicador y borradores.
-- **Clasificación lineal**: hembras (17 rasgos del método ADGA, Cedeño et al., 2024) y machos (escala de reproductores, con testículos y sin sistema mamario). Se toman medidas zoométricas con bastón, cinta y compás, o se estiman sobre una foto en la app, y cada medida se compara con el promedio de la raza y el sexo para calificar sola los rasgos medibles. Los demás se califican a la vista con los dibujos del artículo. Guarda fotos de evidencia por vista.
-- **Medidas de referencia por raza**: el promedio y la desviación de cada medida para 13 razas, con la fuente de cada valor (publicado, aproximado o ajustado por el docente). Muestra los estudios publicados por edad, los estándares ADGA, ANGBA y CAPRIGRAN, la ficha técnica de cada medida y la bibliografía. Los datos salen de `documentacion/24-11-26 Parametros morfometricos caprinos APP.xlsx`.
-- **Reportes**: panel con indicadores del periodo y 17 informes (hato, leche, reproducción, salud, peso, bienestar y clasificación lineal) que se descargan en Excel o PDF.
-- **Notificaciones, auditoría y perfil de usuario**.
-
-La web tiene tres tamaños de letra (A, A+ y A++) para leer en el corral o en pantallas pequeñas.
-
-## Requisitos
+### Requisitos
 
 - PHP 8.1 o superior con la extensión `oci8`
 - Composer 2
@@ -60,7 +181,7 @@ La web tiene tres tamaños de letra (A, A+ y A++) para leer en el corral o en pa
 - Python 3.11 para el microservicio ML
 - Ollama, o Docker para levantar la capa de IA con `docker-compose.ia.yml`
 
-## Instalación
+### Con los scripts
 
 Los scripts automatizan todo el proceso. En Linux:
 
@@ -83,39 +204,7 @@ cd ../frontend-web && npm install
 cd ../ml-service && python -m venv venv && venv/bin/pip install -r requirements.txt
 ```
 
-## Base de datos
-
-La base `DBCaprino` vive en Oracle Autonomous Database. El orden completo de los scripts está en `base-de-datos/INSTALAR-BASE-DATOS.sql`. Los parches de `base-de-datos/esquemas/` se ejecutan como `caprino_user`, en orden, y se pueden correr varias veces sin error:
-
-| Script | Contenido |
-|--------|-----------|
-| `01-tablas-principales.sql` | Tablas núcleo (ANIMAL, RAZA, GENEALOGIA, REPRODUCCION, SALUD…) |
-| `02-datos-iniciales-razas.sql` | Catálogo de razas |
-| `03` y `04` | Usuarios y perfil |
-| `05-tabla-famacha.sql` | Control FAMACHA |
-| `06-parche-columnas-faltantes.sql` | Columnas de auditoría y perfil |
-| `07-reformas-granja.sql` | Doble chapeta, corrales, trazabilidad de crías, estado "donado" |
-| `08-limpieza-entrega.sql` | Opcional: deja la base vacía para una entrega |
-| `09-bienestar.sql` | Módulo de bienestar animal (catálogo MEBA) |
-| `10-clasificacion-lineal.sql` | Módulo de clasificación lineal |
-| `11-estado-productivo-y-raza-alpina.sql` | Tipo de estado de la hembra y raza "Alpina" |
-| `12-bienestar-evidencias.sql` | Criterios del ICA, conteos de muestreo, fotos y borradores |
-| `13-clasificacion-lineal-guia.sql` | Guía en lenguaje sencillo y puntos por rasgo |
-| `14-clasificacion-lineal-medidas.sql` | Catálogo de medidas zoométricas y fotos de la medición |
-| `15-cabras-sin-nombre.sql` | Cabras identificadas por la chapeta cuando no tienen nombre |
-| `16-medidas-metodo.sql` | Método de cada medida (instrumento o foto) |
-| `17-bienestar-muestra-y-documentos-ica.sql` | Muestra por grupo de edad, RSPP/ASI y documentos del ICA |
-| `18-lineal-machos-razas-reglas.sql` | Lineal de machos, referencias por raza y reglas morfométricas |
-| `19-fotos-animal.sql` | Galería de fotos de cada cabra |
-| `20-morfometria-publicada.sql` | Base morfométrica publicada: estudios, estándares, ficha técnica y bibliografía |
-| `21-correcciones-estudiantes.sql` | Propósito del animal, conteos de corrales y potreros en bienestar, y fotos antiguas en la galería |
-| `22-datos-opcionales-y-auditoria.sql` | Fecha de ingreso y código de los padres; auditoría sin registros repetidos |
-| `23-condicion-corporal-medios-puntos.sql` | Condición corporal con medios puntos en los pesajes |
-| `24-corrales-sin-etapa.sql` | Los corrales dejan de estar atados a una etapa |
-
-El parche 20 lo genera `base-de-datos/herramientas/gen20_morfometria.py` a partir del Excel de parámetros morfométricos. Si el Excel cambia, se vuelve a generar en lugar de editar el `.sql` a mano.
-
-## Configuración
+### Configuración
 
 `backend-symfony/.env.local` (no se sube al repositorio):
 
@@ -140,7 +229,7 @@ OLLAMA_TIMEOUT=120
 
 El backend necesita la variable `TNS_ADMIN` apuntando al wallet. Los scripts de inicio la configuran; si arrancas PHP a mano y no está definida, el backend se queda esperando al conectar con Oracle.
 
-## Ejecución en desarrollo
+### Ejecución en desarrollo
 
 Se necesitan cuatro procesos. Con los scripts de Linux:
 
@@ -169,6 +258,43 @@ El servidor integrado de PHP atiende una petición a la vez, y el análisis de l
 cd backend-symfony
 PHP_CLI_SERVER_WORKERS=4 TNS_ADMIN=~/Caprino-Wallet php -S localhost:8000 -t public
 ```
+
+## Base de datos
+
+La base `DBCaprino` vive en Oracle Autonomous Database. El orden completo de los scripts está en `base-de-datos/INSTALAR-BASE-DATOS.sql`. Los parches de `base-de-datos/esquemas/` se ejecutan como `caprino_user`, en orden, y se pueden correr varias veces sin error:
+
+<details>
+<summary><b>Ver los 24 scripts y su contenido</b></summary>
+
+| Script | Contenido |
+|--------|-----------|
+| `01-tablas-principales.sql` | Tablas núcleo (ANIMAL, RAZA, GENEALOGIA, REPRODUCCION, SALUD…) |
+| `02-datos-iniciales-razas.sql` | Catálogo de razas |
+| `03` y `04` | Usuarios y perfil |
+| `05-tabla-famacha.sql` | Control FAMACHA |
+| `06-parche-columnas-faltantes.sql` | Columnas de auditoría y perfil |
+| `07-reformas-granja.sql` | Doble chapeta, corrales, trazabilidad de crías, estado "donado" |
+| `08-limpieza-entrega.sql` | Opcional: deja la base vacía para una entrega |
+| `09-bienestar.sql` | Módulo de bienestar animal (catálogo MEBA) |
+| `10-clasificacion-lineal.sql` | Módulo de clasificación lineal |
+| `11-estado-productivo-y-raza-alpina.sql` | Tipo de estado de la hembra y raza "Alpina" |
+| `12-bienestar-evidencias.sql` | Criterios del ICA, conteos de muestreo, fotos y borradores |
+| `13-clasificacion-lineal-guia.sql` | Guía en lenguaje sencillo y puntos por rasgo |
+| `14-clasificacion-lineal-medidas.sql` | Catálogo de medidas zoométricas y fotos de la medición |
+| `15-cabras-sin-nombre.sql` | Cabras identificadas por la chapeta cuando no tienen nombre |
+| `16-medidas-metodo.sql` | Método de cada medida (instrumento o foto) |
+| `17-bienestar-muestra-y-documentos-ica.sql` | Muestra por grupo de edad, RSPP/ASI y documentos del ICA |
+| `18-lineal-machos-razas-reglas.sql` | Lineal de machos, referencias por raza y reglas morfométricas |
+| `19-fotos-animal.sql` | Galería de fotos de cada cabra |
+| `20-morfometria-publicada.sql` | Base morfométrica publicada: estudios, estándares, ficha técnica y bibliografía |
+| `21-correcciones-estudiantes.sql` | Propósito del animal, conteos de corrales y potreros en bienestar, y fotos antiguas en la galería |
+| `22-datos-opcionales-y-auditoria.sql` | Fecha de ingreso y código de los padres; auditoría sin registros repetidos |
+| `23-condicion-corporal-medios-puntos.sql` | Condición corporal con medios puntos en los pesajes |
+| `24-corrales-sin-etapa.sql` | Los corrales dejan de estar atados a una etapa |
+
+</details>
+
+El parche 20 lo genera `base-de-datos/herramientas/gen20_morfometria.py` a partir del Excel de parámetros morfométricos. Si el Excel cambia, se vuelve a generar en lugar de editar el `.sql` a mano.
 
 ## Servidor de producción (AWS)
 
@@ -203,7 +329,7 @@ Proyecto-Caprino/
 ├── ml-service/             microservicio de genética e IA (FastAPI)
 ├── aplicacion-movil/       app Android de campo con Capacitor
 ├── base-de-datos/          esquemas, parches, vistas y el generador del parche 20
-├── documentacion/          reglas de negocio, manual de usuario, PDF de MEBA y del artículo ADGA, Excel morfométrico
+├── documentacion/          imágenes del README, reglas de negocio, manual de usuario, PDF de MEBA y del artículo ADGA, Excel morfométrico
 ├── 00-SCRIPTS-INSTALACION/ instalación en Windows
 ├── 01-SCRIPTS-LINUX/       instalación en Linux y despliegue en AWS (aws/)
 └── docker-compose.ia.yml   ml-service + Ollama
@@ -234,28 +360,68 @@ La tabla `USUARIO` admite cuatro roles: `administrador`, `zootecnista`, `veterin
 
 ## Solución de problemas
 
-**El backend no responde o tarda indefinidamente.** Falta `TNS_ADMIN`. Verifica que apunte a la carpeta del wallet y que exista `tnsnames.ora`.
+<details>
+<summary><b>El backend no responde o tarda indefinidamente</b></summary>
 
-**`Call to undefined function oci_connect()`.** La extensión no está cargada: `php -m | grep oci8`. Si no aparece, ejecuta `03-INSTALAR-OCI8`.
+Falta `TNS_ADMIN`. Verifica que apunte a la carpeta del wallet y que exista `tnsnames.ora`.
 
-**Error 401.** El token venció (dura 24 h) o cambió `JWT_SECRET`. Vuelve a iniciar sesión.
+</details>
 
-**La genealogía dice que el servicio de IA no está encendido.** Comprueba `curl http://localhost:8001/ml/health` y `curl http://localhost:8001/ml/ia-health`, y que `ML_SERVICE_URL` del backend apunte al microservicio.
+<details>
+<summary><b><code>Call to undefined function oci_connect()</code></b></summary>
 
-**Cambios en el código PHP que no se notan.** Con `opcache.revalidate_freq` alto, PHP guarda el código hasta 3 minutos. Reinicia el servidor.
+La extensión no está cargada: `php -m | grep oci8`. Si no aparece, ejecuta `03-INSTALAR-OCI8`.
 
-**No se ven las fotos.** La carpeta de subidas (`var/uploads` o `APP_UPLOADS_DIR`) y `public/uploads/animales/` deben tener permisos de escritura.
+</details>
+
+<details>
+<summary><b>Error 401</b></summary>
+
+El token venció (dura 24 h) o cambió `JWT_SECRET`. Vuelve a iniciar sesión.
+
+</details>
+
+<details>
+<summary><b>La genealogía dice que el servicio de IA no está encendido</b></summary>
+
+Comprueba `curl http://localhost:8001/ml/health` y `curl http://localhost:8001/ml/ia-health`, y que `ML_SERVICE_URL` del backend apunte al microservicio.
+
+</details>
+
+<details>
+<summary><b>Cambios en el código PHP que no se notan</b></summary>
+
+Con `opcache.revalidate_freq` alto, PHP guarda el código hasta 3 minutos. Reinicia el servidor.
+
+</details>
+
+<details>
+<summary><b>No se ven las fotos</b></summary>
+
+La carpeta de subidas (`var/uploads` o `APP_UPLOADS_DIR`) y `public/uploads/animales/` deben tener permisos de escritura.
+
+</details>
+
+## Documentación
+
+| Documento | Contenido |
+|-----------|-----------|
+| [Manual de usuario](documentacion/04-manual-de-usuario.md) | Cómo usar cada módulo de la web y la app, paso a paso. También en [PDF](documentacion/Manual-de-usuario-Capriva.pdf) |
+| [Reglas de negocio zootécnicas](documentacion/02-reglas-de-negocio-zootecnicas.md) | Los criterios zootécnicos que aplica el sistema |
+| [IA generativa](ml-service/IA-GENERATIVA.md) | Qué calcula el motor, qué redacta la IA y cómo se valida |
+| [App móvil](aplicacion-movil/README.md) | Compilar, instalar y probar el APK |
+| [Servidor AWS](01-SCRIPTS-LINUX/aws/README.md) | Despliegue, rutas y configuración |
 
 ## Pendiente
 
-- Cambiar las contraseñas por defecto del usuario de Oracle y de las cuentas iniciales antes de entregar.
-- Programar respaldos de la base (Data Pump o los respaldos automáticos del Autonomous Database).
-- Crear el rol pasante en el backend y definir sus permisos (agregar y modificar datos, sin eliminar), y revisar qué roles se pueden elegir al registrarse.
-- Llevar a la app móvil la base morfométrica publicada (estudios por edad, estándares, ficha técnica y bibliografía).
-- Reentrenar el modelo de partos cuando se acumulen servicios nuevos: el botón está en la portada de Genealogía.
+- [ ] Programar respaldos de la base (Data Pump o los respaldos automáticos del Autonomous Database).
+- [ ] Crear el rol pasante en el backend y definir sus permisos (agregar y modificar datos, sin eliminar), y revisar qué roles se pueden elegir al registrarse.
+- [ ] Llevar a la app móvil la base morfométrica publicada (estudios por edad, estándares, ficha técnica y bibliografía).
+- [ ] Reentrenar el modelo de partos cuando se acumulen servicios nuevos: el botón está en la portada de Genealogía.
 
-## Información del proyecto
+---
 
-- **Institución**: Universidad Francisco de Paula Santander Ocaña (UFPSO)
-- **Versión**: 3.3.0
-- **Última actualización**: noviembre de 2026
+<p align="center">
+  <b>Capriva</b> · Granja Experimental · Universidad Francisco de Paula Santander Ocaña<br>
+  <sub>Versión 3.4 · Diciembre de 2026</sub>
+</p>
