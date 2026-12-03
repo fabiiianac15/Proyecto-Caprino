@@ -19,6 +19,10 @@ class CorralController extends AbstractController
         private AuditoriaService $auditoria,
     ) {}
 
+    private const TIPOS = ['general', 'gestante', 'ordeno', 'lactancia', 'levante', 'machos'];
+    // "Corral 2" antes que "Corral 10"
+    private const ORDEN = " ORDER BY REGEXP_REPLACE(c.nombre, '[0-9].*$'), TO_NUMBER(REGEXP_SUBSTR(c.nombre, '[0-9]+')) NULLS FIRST, c.nombre";
+
     private function mapRow(array $row): array
     {
         $cap = $row['CAPACIDAD_MAXIMA'] !== null ? (int) $row['CAPACIDAD_MAXIMA'] : null;
@@ -47,11 +51,22 @@ class CorralController extends AbstractController
             "SELECT c.*,
                     (SELECT COUNT(*) FROM ANIMAL a
                       WHERE a.id_corral = c.id_corral AND a.estado = 'activo') AS ocupacion
-               FROM CORRAL c
-              ORDER BY c.nombre"
+               FROM CORRAL c" . self::ORDEN
         );
 
-        return $this->json(['data' => array_map([$this, 'mapRow'], $rows)]);
+        // Qué animales hay en cada corral, según la etapa de cada uno
+        $etapas = [];
+        foreach ($this->connection->fetchAllAssociative(
+            "SELECT id_corral, sexo, estado_productivo, COUNT(*) AS n FROM ANIMAL
+              WHERE estado = 'activo' AND id_corral IS NOT NULL
+              GROUP BY id_corral, sexo, estado_productivo ORDER BY n DESC"
+        ) as $r) {
+            $etapas[(int) $r['ID_CORRAL']][] = ['sexo' => $r['SEXO'], 'etapa' => $r['ESTADO_PRODUCTIVO'], 'n' => (int) $r['N']];
+        }
+
+        return $this->json(['data' => array_map(
+            fn($r) => $this->mapRow($r) + ['etapas' => $etapas[(int) $r['ID_CORRAL']] ?? []], $rows
+        )]);
     }
 
     #[Route('/{id}', name: 'api_corrales_show', methods: ['GET'], requirements: ['id' => '\d+'])]
@@ -77,13 +92,20 @@ class CorralController extends AbstractController
     {
         $d = json_decode($request->getContent(), true) ?? [];
         $nombre = trim($d['nombre'] ?? '');
-        $tipo   = $d['tipo'] ?? 'general';
+        $tipo   = ($d['tipo'] ?? null) ?: null; // opcional
 
         if ($nombre === '') {
             return $this->json(['error' => 'El nombre del corral es obligatorio'], Response::HTTP_BAD_REQUEST);
         }
-        if (!in_array($tipo, ['general', 'gestante', 'ordeno', 'lactancia', 'levante', 'machos'], true)) {
+        if ($tipo !== null && !in_array($tipo, self::TIPOS, true)) {
             return $this->json(['error' => 'Tipo de corral inválido'], Response::HTTP_BAD_REQUEST);
+        }
+
+        // Un corral eliminado solo queda inactivo: al crearlo otra vez con el mismo nombre, vuelve.
+        $inactivo = $this->connection->fetchOne("SELECT id_corral FROM CORRAL WHERE nombre = :n AND estado = 'inactivo'", ['n' => $nombre]);
+        if ($inactivo) {
+            $r = $this->update((int) $inactivo, new Request(content: json_encode(['estado' => 'activo', 'nombre' => $nombre] + $d)));
+            return $r->isSuccessful() ? $this->json(['success' => true, 'data' => ['id' => (int) $inactivo]], Response::HTTP_CREATED) : $r;
         }
 
         try {
@@ -125,12 +147,23 @@ class CorralController extends AbstractController
         $d = json_decode($request->getContent(), true) ?? [];
         $fila = fn() => $this->connection->fetchAssociative('SELECT * FROM CORRAL WHERE id_corral = :id', ['id' => $id]) ?: [];
         $antes = $fila();
+        if (!$antes) {
+            return $this->json(['error' => 'Corral no encontrado'], Response::HTTP_NOT_FOUND);
+        }
+        $nombre = trim($d['nombre'] ?? '');
+        $tipo   = ($d['tipo'] ?? null) ?: null;
+        if ($tipo !== null && !in_array($tipo, self::TIPOS, true)) {
+            return $this->json(['error' => 'Tipo de corral inválido'], Response::HTTP_BAD_REQUEST);
+        }
+        if ($nombre !== '' && $this->connection->fetchOne('SELECT COUNT(*) FROM CORRAL WHERE nombre = :n AND id_corral <> :id', ['n' => $nombre, 'id' => $id])) {
+            return $this->json(['error' => "Ya existe un corral llamado '{$nombre}'."], Response::HTTP_CONFLICT);
+        }
 
         $this->connection->executeStatement(
             "UPDATE CORRAL SET
                 nombre = NVL(:nombre, nombre),
                 lote = :lote,
-                tipo = NVL(:tipo, tipo),
+                tipo = :tipo,
                 capacidad_maxima = :cap,
                 peso_min_kg = :pmin,
                 peso_max_kg = :pmax,
@@ -138,9 +171,9 @@ class CorralController extends AbstractController
                 estado = NVL(:estado, estado)
               WHERE id_corral = :id",
             [
-                'nombre' => isset($d['nombre']) && $d['nombre'] !== '' ? $d['nombre'] : null,
+                'nombre' => $nombre ?: null,
                 'lote'   => $d['lote'] ?? null,
-                'tipo'   => $d['tipo'] ?? null,
+                'tipo'   => $tipo,
                 'cap'    => isset($d['capacidadMaxima']) && $d['capacidadMaxima'] !== '' ? (int) $d['capacidadMaxima'] : null,
                 'pmin'   => isset($d['pesoMinKg']) && $d['pesoMinKg'] !== '' ? (float) $d['pesoMinKg'] : null,
                 'pmax'   => isset($d['pesoMaxKg']) && $d['pesoMaxKg'] !== '' ? (float) $d['pesoMaxKg'] : null,

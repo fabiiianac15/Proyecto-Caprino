@@ -40,6 +40,7 @@
 --   @<ruta>\base-de-datos\esquemas\21-correcciones-estudiantes.sql
 --   @<ruta>\base-de-datos\esquemas\22-datos-opcionales-y-auditoria.sql
 --   @<ruta>\base-de-datos\esquemas\23-condicion-corporal-medios-puntos.sql
+--   @<ruta>\base-de-datos\esquemas\24-corrales-sin-etapa.sql
 --   @<ruta>\base-de-datos\procedimientos\01-triggers-y-funciones.sql
 --   @<ruta>\base-de-datos\vistas\01-vistas-reportes.sql
 -- (08-limpieza-entrega.sql es opcional: vacía datos para una entrega limpia)

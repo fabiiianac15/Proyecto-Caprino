@@ -230,10 +230,11 @@ class InformeService
             "SELECT c.nombre, c.lote, c.tipo, c.capacidad_maxima capacidad,
                     (SELECT COUNT(*) FROM ANIMAL a WHERE a.id_corral = c.id_corral AND a.estado = 'activo') animales,
                     c.peso_min_kg, c.peso_max_kg, c.descripcion
-               FROM CORRAL c ORDER BY c.nombre"
+               FROM CORRAL c WHERE c.estado = 'activo'
+              ORDER BY REGEXP_REPLACE(c.nombre, '[0-9].*$'), TO_NUMBER(REGEXP_SUBSTR(c.nombre, '[0-9]+')) NULLS FIRST, c.nombre"
         );
         foreach ($filas as &$f) {
-            $f['tipo'] = self::CORRAL[$f['tipo']] ?? $f['tipo'];
+            $f['tipo'] = self::CORRAL[$f['tipo'] ?? ''] ?? null;
             $f['ocupacion'] = $f['capacidad'] > 0 ? round($f['animales'] * 100 / $f['capacidad'], 1) : null;
             $f['libres'] = $f['capacidad'] !== null ? max(0, $f['capacidad'] - $f['animales']) : null;
         }
@@ -257,7 +258,7 @@ class InformeService
                     array_map(fn($f) => ['nombre' => $f['nombre'], 'animales' => (int) $f['animales'], 'capacidad' => (int) $f['capacidad']], $filas)),
             ],
             'tabla' => $this->tabla([
-                ['nombre', 'Corral'], ['lote', 'Lote'], ['tipo', 'Tipo'], ['animales', 'Animales', 'entero'], ['capacidad', 'Capacidad', 'entero'],
+                ['nombre', 'Corral'], ['lote', 'Lote'], ['tipo', 'Destinado a'], ['animales', 'Animales', 'entero'], ['capacidad', 'Capacidad', 'entero'],
                 ['libres', 'Cupos libres', 'entero'], ['ocupacion', 'Ocupación', 'porcentaje'],
                 ['peso_min_kg', 'Peso mínimo (kg)', 'decimal'], ['peso_max_kg', 'Peso máximo (kg)', 'decimal'], ['descripcion', 'Descripción'],
             ], $filas),
