@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Doctrine\TextoLargo;
 use App\Service\AuditoriaService;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -27,7 +28,7 @@ class SaludController extends AbstractController
                        a.codigo_identificacion, s.tipo_registro, s.fecha_aplicacion,
                        s.enfermedad_diagnostico, s.medicamento_producto, s.dosis,
                        s.via_administracion, s.veterinario, s.fecha_proxima_aplicacion,
-                       s.dias_retiro_leche, s.observaciones, s.lote_producto
+                       s.dias_retiro_leche, " . TextoLargo::sql('s.observaciones') . ", s.lote_producto
                 FROM SALUD s JOIN ANIMAL a ON s.id_animal = a.id_animal";
         $params = [];
 
@@ -38,7 +39,7 @@ class SaludController extends AbstractController
 
         $sql .= ' ORDER BY s.fecha_aplicacion DESC';
 
-        $rows = $this->connection->fetchAllAssociative($sql, $params);
+        $rows = TextoLargo::completar($this->connection, $this->connection->fetchAllAssociative($sql, $params), 'SALUD', 'id_registro');
 
         $data = array_map(fn($row) => [
             'id'                    => (int) $row['ID_REGISTRO'],

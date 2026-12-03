@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Doctrine\TextoLargo;
 use App\Service\AuditoriaService;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -30,7 +31,7 @@ class ReproduccionController extends AbstractController
                           m.nombre as nombre_macho,  m.codigo_identificacion as codigo_macho,
                           r.tipo_servicio, r.fecha_servicio, r.fecha_parto_estimada,
                           r.fecha_parto_real, r.tipo_parto, r.numero_crias,
-                          r.resultado, r.dificultad_parto, r.observaciones
+                          r.resultado, r.dificultad_parto, " . TextoLargo::sql('r.observaciones') . "
                    FROM REPRODUCCION r
                    JOIN ANIMAL h ON r.id_hembra = h.id_animal
                    LEFT JOIN ANIMAL m ON r.id_macho = m.id_animal
@@ -48,7 +49,7 @@ class ReproduccionController extends AbstractController
 
         $sql .= ' ORDER BY r.fecha_servicio DESC';
 
-        $rows = $this->connection->fetchAllAssociative($sql, $params);
+        $rows = TextoLargo::completar($this->connection, $this->connection->fetchAllAssociative($sql, $params), 'REPRODUCCION', 'id_reproduccion');
 
         $data = array_map(fn($row) => [
             'id'                 => (int) $row['ID_REPRODUCCION'],

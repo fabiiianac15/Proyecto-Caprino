@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Doctrine\TextoLargo;
 use App\Service\AuditoriaService;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -27,7 +28,7 @@ class FamachaController extends AbstractController
         $sql = "SELECT f.id_registro, f.id_animal, a.nombre AS nombre_animal,
                        a.codigo_identificacion, f.fecha_evaluacion, f.puntuacion,
                        f.ojo_evaluado, f.tratamiento_aplicado, f.medicamento,
-                       f.proxima_evaluacion, f.observaciones
+                       f.proxima_evaluacion, " . TextoLargo::sql('f.observaciones') . "
                 FROM FAMACHA f JOIN ANIMAL a ON f.id_animal = a.id_animal";
         $params = [];
 
@@ -38,7 +39,7 @@ class FamachaController extends AbstractController
 
         $sql .= ' ORDER BY f.fecha_evaluacion DESC';
 
-        $rows = $this->connection->fetchAllAssociative($sql, $params);
+        $rows = TextoLargo::completar($this->connection, $this->connection->fetchAllAssociative($sql, $params), 'FAMACHA', 'id_registro');
 
         $data = array_map(fn($row) => [
             'id'                  => (int) $row['ID_REGISTRO'],

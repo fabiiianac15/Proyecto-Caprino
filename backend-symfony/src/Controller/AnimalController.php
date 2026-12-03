@@ -3,7 +3,9 @@
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Doctrine\TextoLargo;
 use App\Service\AuditoriaService;
+use App\Service\Miniatura;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -48,7 +50,7 @@ class AnimalController extends AbstractController
                           a.sexo, a.id_raza, r.nombre_raza, a.color_pelaje,
                           a.peso_nacimiento_kg, a.estado, a.motivo_estado, a.fecha_cambio_estado,
                           a.estado_productivo, a.id_corral, c.nombre AS nombre_corral, c.tipo AS tipo_corral, c.lote AS lote_corral,
-                          a.observaciones, a.foto_url, a.proposito, " . self::SQL_ORIGEN . ", " . self::SQL_PESO_ACTUAL . "
+                          a.foto_url, a.proposito, " . TextoLargo::sql('a.observaciones') . ', ' . self::SQL_ORIGEN . ", " . self::SQL_PESO_ACTUAL . "
                    FROM ANIMAL a
                    LEFT JOIN RAZA r ON a.id_raza = r.id_raza
                    LEFT JOIN CORRAL c ON a.id_corral = c.id_corral
@@ -59,7 +61,9 @@ class AnimalController extends AbstractController
             $sql .= ' AND a.sexo = :sexo';
             $params['sexo'] = $sexo;
         }
-        if ($estado) {
+        if ($estado === 'todos') {
+            // también los muertos
+        } elseif ($estado) {
             $sql .= ' AND a.estado = :estado';
             $params['estado'] = $estado;
         } else {
@@ -68,7 +72,7 @@ class AnimalController extends AbstractController
 
         $sql .= ' ORDER BY a.codigo_identificacion';
 
-        $rows = $this->connection->fetchAllAssociative($sql, $params);
+        $rows = TextoLargo::completar($this->connection, $this->connection->fetchAllAssociative($sql, $params), 'ANIMAL', 'id_animal');
 
         // Fotos de cada cabra para el carrusel de la lista (la principal primero)
         $fotos = [];
@@ -501,7 +505,7 @@ class AnimalController extends AbstractController
         }
 
         foreach ($archivos as $abs) {
-            if (is_file($abs)) { @unlink($abs); }
+            Miniatura::borrarFoto($abs);
         }
         @rmdir($publico . '/uploads/animales/' . $id);
 
@@ -574,6 +578,7 @@ class AnimalController extends AbstractController
             $nombre = uniqid(strtolower($vista) . '_', true) . '.' . (strtolower($m[1]) === 'jpeg' ? 'jpg' : strtolower($m[1]));
             file_put_contents($dirAbs . '/' . $nombre, $bin);
         }
+        Miniatura::crear($dirAbs . '/' . $nombre);
         $ruta = $dirRel . '/' . $nombre;
 
         $user = $this->getUser();
@@ -618,7 +623,7 @@ class AnimalController extends AbstractController
         $this->connection->executeStatement('DELETE FROM ANIMAL_FOTO WHERE id_foto = :id', ['id' => $idFoto]);
         $abs = $this->getParameter('kernel.project_dir') . '/public' . $f['RUTA'];
         if (str_starts_with((string) $f['RUTA'], '/uploads/animales/') && is_file($abs)) {
-            @unlink($abs);
+            Miniatura::borrarFoto($abs);
         }
         // Si era la principal, pasa a la siguiente de la galería (o queda sin foto)
         $actual = $this->connection->fetchOne('SELECT foto_url FROM ANIMAL WHERE id_animal = :id', ['id' => $idAnimal]);
@@ -892,6 +897,7 @@ class AnimalController extends AbstractController
 
         $filename = uniqid('animal_', true) . '.' . $ext;
         file_put_contents($dir . '/' . $filename, $binData);
+        Miniatura::crear($dir . '/' . $filename);
 
         return '/uploads/animales/' . $filename;
     }
