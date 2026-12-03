@@ -17,6 +17,12 @@ class AnimalController extends AbstractController
     /** Estado productivo de la hembra (complementa al estado general). */
     public const ESTADOS_PRODUCTIVOS = ['produccion', 'seca', 'prenada', 'cabretona', 'cabrita'];
 
+    public const PROPOSITOS = ['Leche', 'Carne', 'Doble propósito', 'Reproducción', 'Cría'];
+
+    /** Último peso registrado en Pesaje. */
+    private const SQL_PESO_ACTUAL = '(SELECT p.peso_kg FROM PESAJE p WHERE p.id_animal = a.id_animal
+                          ORDER BY p.fecha_pesaje DESC, p.id_pesaje DESC FETCH FIRST 1 ROWS ONLY) AS peso_actual';
+
     public function __construct(
         private Connection $connection,
         private AuditoriaService $auditoria,
@@ -33,7 +39,7 @@ class AnimalController extends AbstractController
                           a.sexo, a.id_raza, r.nombre_raza, a.color_pelaje,
                           a.peso_nacimiento_kg, a.estado, a.motivo_estado, a.fecha_cambio_estado,
                           a.estado_productivo, a.id_corral, c.nombre AS nombre_corral, c.tipo AS tipo_corral, c.lote AS lote_corral,
-                          a.observaciones, a.foto_url
+                          a.observaciones, a.foto_url, a.proposito, " . self::SQL_PESO_ACTUAL . "
                    FROM ANIMAL a
                    LEFT JOIN RAZA r ON a.id_raza = r.id_raza
                    LEFT JOIN CORRAL c ON a.id_corral = c.id_corral
@@ -54,6 +60,15 @@ class AnimalController extends AbstractController
         $sql .= ' ORDER BY a.codigo_identificacion';
 
         $rows = $this->connection->fetchAllAssociative($sql, $params);
+
+        // Fotos de cada cabra para el carrusel de la lista (la principal primero)
+        $fotos = [];
+        foreach ($this->connection->fetchAllAssociative(
+            'SELECT f.id_animal, f.tipo_vista, f.ruta FROM ANIMAL_FOTO f JOIN ANIMAL a ON a.id_animal = f.id_animal
+              ORDER BY f.id_animal, CASE WHEN f.ruta = a.foto_url THEN 0 ELSE 1 END, f.id_foto'
+        ) as $f) {
+            $fotos[(int) $f['ID_ANIMAL']][] = ['url' => $f['RUTA'], 'tipoVista' => $f['TIPO_VISTA']];
+        }
 
         $data = array_map(fn($row) => [
             'id'             => (int) $row['ID_ANIMAL'],
@@ -77,6 +92,9 @@ class AnimalController extends AbstractController
             'loteCorral'     => $row['LOTE_CORRAL'],
             'observaciones'  => $row['OBSERVACIONES'],
             'fotoUrl'        => $row['FOTO_URL'],
+            'proposito'      => $row['PROPOSITO'],
+            'pesoActual'     => $row['PESO_ACTUAL'] !== null ? (float) $row['PESO_ACTUAL'] : null,
+            'fotos'          => $fotos[(int) $row['ID_ANIMAL']] ?? [],
         ], $rows);
 
         return $this->json(['data' => $data]);
@@ -86,7 +104,7 @@ class AnimalController extends AbstractController
     public function show(int $id): JsonResponse
     {
         $row = $this->connection->fetchAssociative(
-            'SELECT a.*, r.nombre_raza, c.nombre AS nombre_corral, c.tipo AS tipo_corral, c.lote AS lote_corral
+            'SELECT a.*, r.nombre_raza, c.nombre AS nombre_corral, c.tipo AS tipo_corral, c.lote AS lote_corral, ' . self::SQL_PESO_ACTUAL . '
              FROM ANIMAL a
              LEFT JOIN RAZA r ON a.id_raza = r.id_raza
              LEFT JOIN CORRAL c ON a.id_corral = c.id_corral
@@ -120,6 +138,8 @@ class AnimalController extends AbstractController
             'loteCorral'     => $row['LOTE_CORRAL'],
             'observaciones'  => $row['OBSERVACIONES'],
             'fotoUrl'        => $row['FOTO_URL'],
+            'proposito'      => $row['PROPOSITO'],
+            'pesoActual'     => $row['PESO_ACTUAL'] !== null ? (float) $row['PESO_ACTUAL'] : null,
         ]]);
     }
 
@@ -147,6 +167,7 @@ class AnimalController extends AbstractController
         $estProd  = $data['estadoProductivo'] ?? $data['estado_productivo'] ?? null;
         $idCorral = $data['idCorral'] ?? $data['id_corral'] ?? null;
         $obs      = $data['observaciones'] ?? null;
+        $proposito = self::limpiarProposito($data['proposito'] ?? null);
         $fotoData = $data['fotoUrl'] ?? $data['foto_url'] ?? null;
 
         if ((!$chapNueva && !$chapVieja) || !$sexo || !$idRaza) {
@@ -159,6 +180,10 @@ class AnimalController extends AbstractController
 
         // El estado productivo solo aplica a hembras
         $estProd = $sexo === 'hembra' && in_array($estProd, self::ESTADOS_PRODUCTIVOS, true) ? $estProd : null;
+
+        if ($ocupada = $this->chapetaOcupada([$codigo, $chapNueva, $chapVieja])) {
+            return $this->json(['error' => $ocupada], Response::HTTP_CONFLICT);
+        }
 
         $fotoUrl = $this->guardarFoto($fotoData);
 
@@ -185,46 +210,27 @@ class AnimalController extends AbstractController
                 'obs'      => $obs,
                 'foto'     => $fotoUrl,
                 'ureg'     => $usuarioReg,
+                'prop'     => $proposito,
             ];
             if ($fechaNac) {
                 $params['fec'] = $fechaNac;
             }
             $this->connection->executeStatement(
-                "INSERT INTO ANIMAL (codigo_identificacion, chapeta_nueva, chapeta_vieja, nombre, fecha_nacimiento, sexo, id_raza, color_pelaje, peso_nacimiento_kg, estado, motivo_estado, estado_productivo, id_corral, observaciones, foto_url, usuario_registro, fecha_cambio_estado)
-                 VALUES (:codigo, :chapn, :chapv, :nombre, $fecExpr, :sexo, :raza, :color, :peso, :estado, :motivo, :estprod, :corral, :obs, :foto, :ureg, "
+                "INSERT INTO ANIMAL (codigo_identificacion, chapeta_nueva, chapeta_vieja, nombre, fecha_nacimiento, sexo, id_raza, color_pelaje, peso_nacimiento_kg, estado, motivo_estado, estado_productivo, id_corral, observaciones, foto_url, usuario_registro, proposito, fecha_cambio_estado)
+                 VALUES (:codigo, :chapn, :chapv, :nombre, $fecExpr, :sexo, :raza, :color, :peso, :estado, :motivo, :estprod, :corral, :obs, :foto, :ureg, :prop, "
                  . ($estado !== 'activo' ? 'CURRENT_TIMESTAMP' : 'NULL') . ")",
                 $params
             );
         } catch (\Throwable $e) {
-            $msg = $e->getMessage();
-            if (str_contains($msg, 'ORA-00001') || str_contains($msg, 'unique constraint')) {
-                return $this->json(
-                    ['error' => "El código '{$codigo}' ya está registrado. Usa un código diferente."],
-                    Response::HTTP_CONFLICT
-                );
-            }
-            if (str_contains($msg, 'ORA-02291')) {
-                return $this->json(
-                    ['error' => 'La raza seleccionada no existe.'],
-                    Response::HTTP_BAD_REQUEST
-                );
-            }
-            if (str_contains($msg, 'ORA-02290') || str_contains($msg, 'check constraint')) {
-                return $this->json(
-                    ['error' => 'Valor inválido: revisa el peso al nacimiento (debe ser > 0 y < 10 kg).'],
-                    Response::HTTP_BAD_REQUEST
-                );
-            }
-            return $this->json(
-                ['error' => 'Error al registrar el animal. Verifica los datos e intenta de nuevo.'],
-                Response::HTTP_INTERNAL_SERVER_ERROR
-            );
+            return $this->errorGuardar($e);
         }
 
         $newId = (int) $this->connection->fetchOne(
             'SELECT id_animal FROM ANIMAL WHERE codigo_identificacion = :c',
             ['c' => $codigo]
         );
+        $this->agregarAGaleria($newId, $fotoUrl);
+        $avisoPeso = $this->registrarPesoActual($newId, $data['pesoActual'] ?? null);
 
         try {
             $this->auditoria->registrar(
@@ -241,6 +247,7 @@ class AnimalController extends AbstractController
                     'idRaza'         => $idRaza,
                     'colorPelaje'    => $color,
                     'pesoNacimiento' => $pesoNac,
+                    'proposito'      => $proposito,
                     'observaciones'  => $obs,
                 ],
             );
@@ -249,7 +256,8 @@ class AnimalController extends AbstractController
         return $this->json([
             'success' => true,
             'message' => 'Animal creado correctamente',
-            'data'    => ['id' => $newId, 'codigo' => $codigo, 'nombre' => $nombre, 'fotoUrl' => $fotoUrl],
+            'aviso'   => $avisoPeso,
+            'data'    => ['id' => $newId, 'codigo' => $codigo, 'nombre' => $nombre, 'fotoUrl' => $fotoUrl, 'aviso' => $avisoPeso],
         ], Response::HTTP_CREATED);
     }
 
@@ -264,16 +272,20 @@ class AnimalController extends AbstractController
         $estado   = $data['estado'] ?? null;
         $motivo   = $data['motivoEstado'] ?? $data['motivo_estado'] ?? null;
         $idCorral = $data['idCorral'] ?? $data['id_corral'] ?? null;
-        $chapNueva = array_key_exists('chapetaNueva', $data) ? ($data['chapetaNueva'] ?: null) : null;
-        $chapVieja = array_key_exists('chapetaVieja', $data) ? ($data['chapetaVieja'] ?: null) : null;
+        $chapNueva = array_key_exists('chapetaNueva', $data) ? (trim((string) $data['chapetaNueva']) ?: null) : null;
+        $chapVieja = array_key_exists('chapetaVieja', $data) ? (trim((string) $data['chapetaVieja']) ?: null) : null;
         $fechaNac = $data['fechaNacimiento'] ?? $data['fecha_nacimiento'] ?? null;
         $obs      = $data['observaciones'] ?? null;
+        $proposito = self::limpiarProposito($data['proposito'] ?? null);
         $fotoData = $data['fotoUrl'] ?? $data['foto_url'] ?? null;
 
         $oldRow = $this->connection->fetchAssociative(
             'SELECT * FROM ANIMAL WHERE id_animal = :id',
             ['id' => $id]
         );
+        if (!$oldRow) {
+            return $this->json(['error' => 'Animal no encontrado'], Response::HTTP_NOT_FOUND);
+        }
 
         // Si la petición trae "nombre" (aunque sea vacío) se guarda tal cual: así se puede
         // quitar el nombre a una cabra que solo se identifica por la chapeta.
@@ -293,6 +305,26 @@ class AnimalController extends AbstractController
         if (array_key_exists('chapetaVieja', $data)) {
             $sets .= ', chapeta_vieja = :chapv';
             $params['chapv'] = $chapVieja;
+        }
+        // El código sigue a la chapeta: si no, el número anterior quedaría ocupado para siempre.
+        if (isset($params['chapn']) || isset($params['chapv'])) {
+            $nuevaFinal = array_key_exists('chapn', $params) ? $chapNueva : $oldRow['CHAPETA_NUEVA'];
+            $viejaFinal = array_key_exists('chapv', $params) ? $chapVieja : $oldRow['CHAPETA_VIEJA'];
+            $codigo = $nuevaFinal ?: $viejaFinal;
+            if ($ocupada = $this->chapetaOcupada([$codigo, $nuevaFinal, $viejaFinal], $id)) {
+                return $this->json(['error' => $ocupada], Response::HTTP_CONFLICT);
+            }
+            $sets .= ', codigo_identificacion = :codigo';
+            $params['codigo'] = $codigo;
+        }
+
+        if (array_key_exists('proposito', $data)) {
+            $sets .= ', proposito = :prop';
+            $params['prop'] = $proposito;
+        }
+        if (array_key_exists('pesoNacimiento', $data)) {
+            $sets .= ', peso_nacimiento_kg = :pesonac';
+            $params['pesonac'] = $data['pesoNacimiento'] ?: null;
         }
 
         // Estado productivo (permite limpiarlo enviando null; solo aplica a hembras)
@@ -337,10 +369,16 @@ class AnimalController extends AbstractController
             $params['foto'] = $fotoUrl;
         }
 
-        $this->connection->executeStatement(
-            "UPDATE ANIMAL SET $sets WHERE id_animal = :id",
-            $params
-        );
+        try {
+            $this->connection->executeStatement(
+                "UPDATE ANIMAL SET $sets WHERE id_animal = :id",
+                $params
+            );
+        } catch (\Throwable $e) {
+            return $this->errorGuardar($e);
+        }
+        $this->agregarAGaleria($id, $fotoUrl);
+        $avisoPeso = $this->registrarPesoActual($id, $data['pesoActual'] ?? null);
 
         try {
             $this->auditoria->registrar(
@@ -353,9 +391,15 @@ class AnimalController extends AbstractController
             );
         } catch (\Throwable) {}
 
-        return $this->json(['success' => true, 'message' => 'Animal actualizado', 'fotoUrl' => $fotoUrl]);
+        return $this->json(['success' => true, 'message' => 'Animal actualizado', 'fotoUrl' => $fotoUrl, 'aviso' => $avisoPeso]);
     }
 
+    /**
+     * Elimina la cabra y todo lo suyo (pesajes, leche, salud, FAMACHA, clasificación
+     * lineal, partos y fotos). La chapeta queda libre para volver a usarla.
+     * Para una cabra que murió o se vendió se cambia el estado, no se elimina.
+     * En los registros de otras cabras (crías o montas) solo se quita la referencia.
+     */
     #[Route('/{id}', name: 'api_animales_delete', methods: ['DELETE'], requirements: ['id' => '\d+'])]
     public function delete(int $id): JsonResponse
     {
@@ -363,11 +407,52 @@ class AnimalController extends AbstractController
             'SELECT * FROM ANIMAL WHERE id_animal = :id',
             ['id' => $id]
         );
+        if (!$oldRow) {
+            return $this->json(['error' => 'Animal no encontrado'], Response::HTTP_NOT_FOUND);
+        }
 
-        $this->connection->executeStatement(
-            "UPDATE ANIMAL SET estado = 'muerto', fecha_cambio_estado = CURRENT_TIMESTAMP WHERE id_animal = :id",
+        $publico = $this->getParameter('kernel.project_dir') . '/public';
+        $privado = rtrim($_ENV['APP_UPLOADS_DIR'] ?? $_SERVER['APP_UPLOADS_DIR']
+            ?? $this->getParameter('kernel.project_dir') . '/var/uploads', '/');
+        $archivos = array_map(fn($r) => $publico . $r, array_filter(
+            [...$this->connection->fetchFirstColumn('SELECT ruta FROM ANIMAL_FOTO WHERE id_animal = :id', ['id' => $id]), $oldRow['FOTO_URL']],
+            fn($r) => str_starts_with((string) $r, '/uploads/animales/')
+        ));
+        foreach ($this->connection->fetchFirstColumn(
+            'SELECT f.ruta_archivo FROM EVAL_LINEAL_FOTO f JOIN EVALUACION_LINEAL e ON e.id_evaluacion = f.id_evaluacion WHERE e.id_animal = :id',
             ['id' => $id]
-        );
+        ) as $r) {
+            $archivos[] = $privado . '/' . $r;
+        }
+
+        $this->connection->beginTransaction();
+        try {
+            foreach ([
+                'UPDATE GENEALOGIA SET id_padre = NULL WHERE id_padre = :id',
+                'UPDATE GENEALOGIA SET id_madre = NULL WHERE id_madre = :id',
+                'UPDATE REPRODUCCION SET id_macho = NULL WHERE id_macho = :id',
+                'DELETE FROM GENEALOGIA WHERE id_animal = :id',
+                'UPDATE ANIMAL SET id_reproduccion_origen = NULL WHERE id_reproduccion_origen IN (SELECT id_reproduccion FROM REPRODUCCION WHERE id_hembra = :id)',
+                'DELETE FROM REPRODUCCION WHERE id_hembra = :id',
+                'DELETE FROM PESAJE WHERE id_animal = :id',
+                'DELETE FROM PRODUCCION_LECHE WHERE id_animal = :id',
+                'DELETE FROM SALUD WHERE id_animal = :id',
+                'DELETE FROM FAMACHA WHERE id_animal = :id',
+                'DELETE FROM EVALUACION_LINEAL WHERE id_animal = :id', // detalle, medidas y fotos caen en cascada
+                'DELETE FROM ANIMAL WHERE id_animal = :id',            // ANIMAL_FOTO cae en cascada
+            ] as $sql) {
+                $this->connection->executeStatement($sql, ['id' => $id]);
+            }
+            $this->connection->commit();
+        } catch (\Throwable) {
+            $this->connection->rollBack();
+            return $this->json(['error' => 'No se pudo eliminar la cabra. No se borró ningún dato.'], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+
+        foreach ($archivos as $abs) {
+            if (is_file($abs)) { @unlink($abs); }
+        }
+        @rmdir($publico . '/uploads/animales/' . $id);
 
         try {
             $codigo = $oldRow['CODIGO_IDENTIFICACION'] ?? '';
@@ -376,12 +461,12 @@ class AnimalController extends AbstractController
                 tabla: 'ANIMAL',
                 operacion: 'ELIMINAR',
                 idRegistro: $id,
-                descripcion: "Baja de animal {$codigo} - {$nombre}",
-                datosAnt: $oldRow ?: [],
+                descripcion: "Eliminación de animal {$codigo} - {$nombre}",
+                datosAnt: $oldRow,
             );
         } catch (\Throwable) {}
 
-        return $this->json(['success' => true, 'message' => 'Animal dado de baja']);
+        return $this->json(['success' => true, 'message' => 'Animal eliminado']);
     }
 
     // ------------------------------------------------------------------
@@ -503,8 +588,8 @@ class AnimalController extends AbstractController
                   WHEN 'UBRE' THEN 5 WHEN 'TESTICULOS' THEN 5 WHEN 'PATAS' THEN 6 ELSE 7 END";
         $filas = $this->connection->fetchAllAssociative(
             "SELECT id_foto, tipo_vista, ruta, descripcion, TO_CHAR(fecha_registro, 'YYYY-MM-DD') AS fecha
-               FROM ANIMAL_FOTO WHERE id_animal = :id ORDER BY {$orden}, id_foto",
-            ['id' => $idAnimal]
+               FROM ANIMAL_FOTO WHERE id_animal = :id ORDER BY CASE WHEN ruta = :pr THEN 0 ELSE 1 END, {$orden}, id_foto",
+            ['id' => $idAnimal, 'pr' => $principal ?: '-']
         );
         $fotos = array_map(fn($r) => [
             'idFoto'      => (int) $r['ID_FOTO'],
@@ -514,12 +599,111 @@ class AnimalController extends AbstractController
             'fecha'       => $r['FECHA'],
             'principal'   => $r['RUTA'] === $principal,
         ], $filas);
-        // La foto principal antigua (de antes de la galería) se muestra primero como "General"
-        if ($principal && !in_array($principal, array_column($fotos, 'url'), true)) {
-            array_unshift($fotos, ['idFoto' => null, 'tipoVista' => 'OTRA', 'url' => $principal,
-                'descripcion' => 'Foto principal', 'fecha' => null, 'principal' => true]);
-        }
         return $fotos;
+    }
+
+    /** La foto que llega dentro del formulario (base64) también va a la galería. */
+    private function agregarAGaleria(int $idAnimal, ?string $ruta): void
+    {
+        if (!$ruta) {
+            return;
+        }
+        $user = $this->getUser();
+        $this->connection->executeStatement(
+            "INSERT INTO ANIMAL_FOTO (id_animal, tipo_vista, ruta, usuario_registro) VALUES (:ia, 'OTRA', :ru, :ur)",
+            ['ia' => $idAnimal, 'ru' => $ruta, 'ur' => $user instanceof User ? $user->getId() : null]
+        );
+    }
+
+    /**
+     * El "peso actual" del formulario se guarda como pesaje de hoy, si cambió.
+     * Devuelve un aviso cuando el pesaje no se pudo guardar (la cabra sí quedó guardada).
+     */
+    private function registrarPesoActual(int $idAnimal, mixed $peso): ?string
+    {
+        if ($peso === null || $peso === '' || (float) $peso <= 0) {
+            return null;
+        }
+        $peso = round((float) $peso, 2);
+        $hoy = (new \DateTimeImmutable('now', new \DateTimeZone('America/Bogota')))->format('Y-m-d');
+        $ultimo = $this->connection->fetchAssociative(
+            "SELECT id_pesaje, peso_kg, TO_CHAR(fecha_pesaje, 'YYYY-MM-DD') AS fecha FROM PESAJE
+              WHERE id_animal = :id ORDER BY fecha_pesaje DESC, id_pesaje DESC FETCH FIRST 1 ROWS ONLY",
+            ['id' => $idAnimal]
+        );
+        if ($ultimo && (float) $ultimo['PESO_KG'] === $peso) {
+            return null;
+        }
+        $user = $this->getUser();
+        try {
+            if ($ultimo && $ultimo['FECHA'] === $hoy) {
+                // Segundo peso del mismo día: corrige el anterior y recalcula la ganancia (el trigger solo actúa al insertar)
+                $this->connection->executeStatement(
+                    'UPDATE PESAJE y SET y.peso_kg = :p, y.ganancia_diaria_kg =
+                        (SELECT ROUND((:p - x.peso_kg) / GREATEST(TRUNC(y.fecha_pesaje - x.fecha_pesaje), 1), 3) FROM PESAJE x
+                          WHERE x.id_animal = y.id_animal AND x.fecha_pesaje < y.fecha_pesaje
+                          ORDER BY x.fecha_pesaje DESC FETCH FIRST 1 ROWS ONLY)
+                      WHERE y.id_pesaje = :id',
+                    ['p' => $peso, 'id' => $ultimo['ID_PESAJE']]
+                );
+            } else {
+                $this->connection->executeStatement(
+                    "INSERT INTO PESAJE (id_animal, fecha_pesaje, peso_kg, observaciones, usuario_registro)
+                     VALUES (:id, TO_DATE(:f, 'YYYY-MM-DD'), :p, 'Registrado desde la ficha de la cabra', :ur)",
+                    ['id' => $idAnimal, 'f' => $hoy, 'p' => $peso, 'ur' => $user instanceof User ? $user->getId() : 1]
+                );
+            }
+        } catch (\Throwable $e) {
+            preg_match('/ORA-200\d\d:\s*(.*?)(?:\nORA-|\z)/s', $e->getMessage(), $m);
+            return 'El peso actual no se guardó: ' . trim($m[1] ?? 'revise que sea mayor que 0 y menor que 200 kg.');
+        }
+        return null;
+    }
+
+    /** Mensaje si otra cabra ya tiene alguna de estas chapetas; null si están libres. */
+    private function chapetaOcupada(array $chapetas, ?int $exceptoId = null): ?string
+    {
+        // Misma regla que los índices únicos: código con código, nueva con nueva y vieja con vieja
+        [$codigo, $nueva, $vieja] = $chapetas;
+        $otra = $this->connection->fetchAssociative(
+            'SELECT codigo_identificacion, chapeta_nueva, chapeta_vieja, nombre, estado FROM ANIMAL
+              WHERE (codigo_identificacion = :c OR chapeta_nueva = :n OR chapeta_vieja = :v) AND id_animal <> :id
+              FETCH FIRST 1 ROWS ONLY',
+            ['c' => $codigo, 'n' => $nueva, 'v' => $vieja, 'id' => $exceptoId ?? 0]
+        );
+        if (!$otra) {
+            return null;
+        }
+        $numero = match (true) {
+            $nueva !== null && $otra['CHAPETA_NUEVA'] === $nueva => $nueva,
+            $vieja !== null && $otra['CHAPETA_VIEJA'] === $vieja => $vieja,
+            default => $codigo,
+        };
+        $nombre = self::limpiarNombre($otra['NOMBRE']);
+        $datos = array_filter([
+            $nombre, $otra['CHAPETA_NUEVA'] ? "nueva {$otra['CHAPETA_NUEVA']}" : null,
+            $otra['CHAPETA_VIEJA'] ? "vieja {$otra['CHAPETA_VIEJA']}" : null, "estado {$otra['ESTADO']}",
+        ]);
+        return "La chapeta {$numero} ya la tiene otra cabra (" . implode(', ', $datos) . ').';
+    }
+
+    private function errorGuardar(\Throwable $e): JsonResponse
+    {
+        $msg = $e->getMessage();
+        return match (true) {
+            str_contains($msg, 'ORA-00001') || str_contains($msg, 'unique constraint')
+                => $this->json(['error' => 'Esa chapeta ya está registrada en otra cabra.'], Response::HTTP_CONFLICT),
+            str_contains($msg, 'ORA-02291')
+                => $this->json(['error' => 'La raza o el corral seleccionado no existe.'], Response::HTTP_BAD_REQUEST),
+            str_contains($msg, 'ORA-02290') || str_contains($msg, 'ORA-01438') || str_contains($msg, 'check constraint')
+                => $this->json(['error' => 'Valor inválido: revisa el peso al nacimiento (debe ser > 0 y < 10 kg).'], Response::HTTP_BAD_REQUEST),
+            default => $this->json(['error' => 'Error al guardar el animal. Verifica los datos e intenta de nuevo.'], Response::HTTP_INTERNAL_SERVER_ERROR),
+        };
+    }
+
+    private static function limpiarProposito(mixed $p): ?string
+    {
+        return in_array($p, self::PROPOSITOS, true) ? $p : null;
     }
 
     private function guardarFoto(?string $fotoData): ?string

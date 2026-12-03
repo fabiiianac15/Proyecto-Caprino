@@ -30,6 +30,14 @@
 --   @<ruta>\base-de-datos\esquemas\11-estado-productivo-y-raza-alpina.sql
 --   @<ruta>\base-de-datos\esquemas\12-bienestar-evidencias.sql
 --   @<ruta>\base-de-datos\esquemas\13-clasificacion-lineal-guia.sql
+--   @<ruta>\base-de-datos\esquemas\14-clasificacion-lineal-medidas.sql
+--   @<ruta>\base-de-datos\esquemas\15-cabras-sin-nombre.sql
+--   @<ruta>\base-de-datos\esquemas\16-medidas-metodo.sql
+--   @<ruta>\base-de-datos\esquemas\17-bienestar-muestra-y-documentos-ica.sql
+--   @<ruta>\base-de-datos\esquemas\18-lineal-machos-razas-reglas.sql
+--   @<ruta>\base-de-datos\esquemas\19-fotos-animal.sql
+--   @<ruta>\base-de-datos\esquemas\20-morfometria-publicada.sql
+--   @<ruta>\base-de-datos\esquemas\21-correcciones-estudiantes.sql
 --   @<ruta>\base-de-datos\procedimientos\01-triggers-y-funciones.sql
 --   @<ruta>\base-de-datos\vistas\01-vistas-reportes.sql
 -- (08-limpieza-entrega.sql es opcional: vacía datos para una entrega limpia)

@@ -20,6 +20,12 @@ class BienestarController extends AbstractController
     private const ESTADOS_DOC = ['VIGENTE', 'EN_TRAMITE', 'VENCIDO', 'NO_TIENE', 'NO_SABE'];
     private const GRUPOS_EDAD = ['CRIAS', 'JOVENES', 'ADULTOS'];
 
+    /** Conteo aparte de corrales y potreros (sombra y encharcamiento): clave del JSON => columna. */
+    private const COLS_ZONA = [
+        'evalCorral' => 'N_EVAL_CORRAL', 'hallCorral' => 'N_HALL_CORRAL',
+        'evalPotrero' => 'N_EVAL_POTRERO', 'hallPotrero' => 'N_HALL_POTRERO',
+    ];
+
     /** Columnas de cabecera que se leen en el listado y el detalle. */
     private const COLS_CAB = "e.id_evaluacion, e.especie, e.fecha_evaluacion, e.tipo_productor,
                     e.sistema_productivo, e.num_animales, e.tamano_muestra,
@@ -60,7 +66,7 @@ class BienestarController extends AbstractController
             "SELECT id_indicador, codigo, nombre, tipo_medida, solo_confinamiento,
                     es_documental, es_binario, fuente_modulo, orden,
                     referencia, pregunta, metodo, crit_100, crit_55, crit_20, crit_0,
-                    medicion, corte_100, corte_55, corte_20, unidad
+                    medicion, corte_100, corte_55, corte_20, unidad, por_zona
                FROM BIENESTAR_INDICADOR_CAT
               WHERE {$col} = 1
               ORDER BY orden"
@@ -104,7 +110,8 @@ class BienestarController extends AbstractController
         $det = $this->connection->fetchAllAssociative(
             "SELECT d.id_detalle, d.id_indicador, c.codigo, c.nombre, c.tipo_medida,
                     d.puntaje, d.aplica, d.soporte_doc, d.observacion,
-                    d.n_evaluados, d.n_hallazgo, c.medicion, c.unidad
+                    d.n_evaluados, d.n_hallazgo, c.medicion, c.unidad, c.por_zona,
+                    d.n_eval_corral, d.n_hall_corral, d.n_eval_potrero, d.n_hall_potrero
                FROM EVAL_BIENESTAR_DETALLE d
                JOIN BIENESTAR_INDICADOR_CAT c ON d.id_indicador = c.id_indicador
               WHERE d.id_evaluacion = :id
@@ -134,6 +141,8 @@ class BienestarController extends AbstractController
             'nHallazgo'   => $r['N_HALLAZGO'] !== null ? (int) $r['N_HALLAZGO'] : null,
             'medicion'    => $r['MEDICION'],
             'unidad'      => $r['UNIDAD'],
+            'porZona'     => (bool) $r['POR_ZONA'],
+            'zonas'       => array_map(fn($c) => $r[$c] !== null ? (int) $r[$c] : null, self::COLS_ZONA),
         ], $det);
         $data['fotos'] = array_map($this->mapFoto(...), $fotos);
 
@@ -483,7 +492,7 @@ class BienestarController extends AbstractController
         // Catálogo indexado por id para validar y conocer el tipo de medida.
         $cat = [];
         foreach ($this->connection->fetchAllAssociative(
-            'SELECT id_indicador, codigo, nombre, tipo_medida FROM BIENESTAR_INDICADOR_CAT'
+            'SELECT id_indicador, codigo, nombre, tipo_medida, por_zona FROM BIENESTAR_INDICADOR_CAT'
         ) as $r) {
             $cat[(int) $r['ID_INDICADOR']] = $r;
         }
@@ -505,6 +514,24 @@ class BienestarController extends AbstractController
             }
             $nEval = isset($d['nEvaluados']) && $d['nEvaluados'] !== '' ? max(0, (int) $d['nEvaluados']) : null;
             $nHall = isset($d['nHallazgo'])  && $d['nHallazgo']  !== '' ? max(0, (int) $d['nHallazgo'])  : null;
+            // Indicadores por zona: el total del ICA es la suma de corrales y potreros
+            $zonas = array_fill_keys(array_keys(self::COLS_ZONA), null);
+            if ($cat[$idInd]['POR_ZONA'] && is_array($d['zonas'] ?? null)) {
+                foreach ($zonas as $k => $_) {
+                    $v = $d['zonas'][$k] ?? null;
+                    $zonas[$k] = $v !== null && $v !== '' ? max(0, (int) $v) : null;
+                }
+                foreach (['Corral' => 'corrales', 'Potrero' => 'potreros'] as $z => $nombreZona) {
+                    if ($zonas["hall$z"] !== null && $zonas["hall$z"] > ($zonas["eval$z"] ?? 0)) {
+                        return ['error' => "En «{$cat[$idInd]['NOMBRE']}» ({$nombreZona}) el conteo no puede superar el total revisado"];
+                    }
+                }
+                $suma = fn($a, $b) => $a === null && $b === null ? null : (int) $a + (int) $b;
+                if (array_filter($zonas, fn($v) => $v !== null)) {
+                    $nEval = $suma($zonas['evalCorral'], $zonas['evalPotrero']);
+                    $nHall = $suma($zonas['hallCorral'], $zonas['hallPotrero']);
+                }
+            }
             if ($nEval !== null && $nHall !== null && $nHall > $nEval) {
                 return ['error' => "En «{$cat[$idInd]['NOMBRE']}» el conteo no puede superar el total evaluado"];
             }
@@ -519,6 +546,7 @@ class BienestarController extends AbstractController
                 'observacion' => isset($d['observacion']) ? mb_substr((string) $d['observacion'], 0, 500) : null,
                 'nEvaluados'  => $nEval,
                 'nHallazgo'   => $nHall,
+                'zonas'       => $zonas,
             ];
         }
 
@@ -587,14 +615,17 @@ class BienestarController extends AbstractController
         foreach ($detalles as $d) {
             $this->connection->executeStatement(
                 "INSERT INTO EVAL_BIENESTAR_DETALLE
-                   (id_evaluacion, id_indicador, puntaje, aplica, soporte_doc, observacion, n_evaluados, n_hallazgo)
-                 VALUES (:ie, :ind, :pun, :ap, :sd, :ob, :ne, :nh)",
+                   (id_evaluacion, id_indicador, puntaje, aplica, soporte_doc, observacion, n_evaluados, n_hallazgo,
+                    n_eval_corral, n_hall_corral, n_eval_potrero, n_hall_potrero)
+                 VALUES (:ie, :ind, :pun, :ap, :sd, :ob, :ne, :nh, :zec, :zhc, :zep, :zhp)",
                 [
                     'ie' => $idEval, 'ind' => $d['idIndicador'],
                     'pun' => $d['aplica'] ? $d['puntaje'] : null,
                     'ap' => $d['aplica'] ? 1 : 0,
                     'sd' => $d['soporteDoc'], 'ob' => $d['observacion'],
                     'ne' => $d['nEvaluados'], 'nh' => $d['nHallazgo'],
+                    'zec' => $d['zonas']['evalCorral'], 'zhc' => $d['zonas']['hallCorral'],
+                    'zep' => $d['zonas']['evalPotrero'], 'zhp' => $d['zonas']['hallPotrero'],
                 ]
             );
         }
@@ -657,6 +688,7 @@ class BienestarController extends AbstractController
             'medicion'          => $r['MEDICION'],
             'cortes'            => [100 => $num($r['CORTE_100']), 55 => $num($r['CORTE_55']), 20 => $num($r['CORTE_20'])],
             'unidad'            => $r['UNIDAD'],
+            'porZona'           => (bool) $r['POR_ZONA'],
         ];
     }
 
