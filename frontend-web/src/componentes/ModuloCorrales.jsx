@@ -4,11 +4,13 @@ import {
   CheckCircle2, Save, Layers
 } from 'lucide-react';
 import { corralesAPI } from '../servicios/caprino-api';
+import { ESTADOS_PRODUCTIVOS } from '../utilidades/formateo';
 
 const inp = 'w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent bg-white';
 const lbl = 'block text-sm font-medium text-gray-600 mb-1.5';
 
 const TIPOS = [
+  { value: '',          label: 'Cualquier cabra' },
   { value: 'general',   label: 'General' },
   { value: 'gestante',  label: 'Gestantes' },
   { value: 'ordeno',    label: 'Ordeño' },
@@ -17,6 +19,20 @@ const TIPOS = [
   { value: 'machos',    label: 'Machos' },
 ];
 const tipoLabel = (t) => (TIPOS.find(x => x.value === t)?.label) || t;
+
+// Las cabras de cada corral, contadas por la etapa que tiene cada una en su ficha
+const resumenEtapas = (etapas = []) => {
+  const cuenta = {};
+  etapas.forEach(({ sexo, etapa, n }) => {
+    const nombre = sexo === 'macho' ? 'Machos' : ESTADOS_PRODUCTIVOS[etapa]?.texto || 'Hembras sin etapa';
+    cuenta[nombre] = (cuenta[nombre] || 0) + n;
+  });
+  return Object.entries(cuenta).sort((a, b) => b[1] - a[1]);
+};
+
+// "Corral 6" si ya van cinco
+const siguienteNombre = (corrales) =>
+  `Corral ${1 + Math.max(0, ...corrales.map(c => Number(/^corral (\d+)$/i.exec(c.nombre.trim())?.[1] || 0)))}`;
 
 const tipoBadge = (t) => ({
   general:   'bg-gray-100 text-gray-700',
@@ -39,7 +55,7 @@ const ModuloCorrales = () => {
     setCargando(true); setError(null);
     try {
       const res = await corralesAPI.getAll();
-      setCorrales(Array.isArray(res.data) ? res.data : []);
+      setCorrales((Array.isArray(res.data) ? res.data : []).filter(c => c.estado !== 'inactivo'));
     } catch {
       setError('No se pudieron cargar los corrales.');
     } finally { setCargando(false); }
@@ -72,7 +88,7 @@ const ModuloCorrales = () => {
             </div>
             <div>
               <h2 className="text-2xl font-bold leading-tight">Corrales y Lotes</h2>
-              <p className="text-teal-100 text-sm">Distribución del rebaño por corral, tipo y capacidad</p>
+              <p className="text-teal-100 text-sm">En qué corral está cada cabra</p>
             </div>
           </div>
           <div className="flex items-center gap-2">
@@ -135,22 +151,24 @@ const ModuloCorrales = () => {
             const pct = c.capacidadMaxima ? Math.min(100, Math.round((c.ocupacion / c.capacidadMaxima) * 100)) : 0;
             const barColor = c.lleno ? 'bg-red-500' : pct > 75 ? 'bg-amber-500' : 'bg-teal-500';
             return (
-              <div key={c.id} className={`bg-white rounded-xl border shadow-sm overflow-hidden ${c.estado === 'inactivo' ? 'opacity-60 border-gray-200' : 'border-gray-100'}`}>
+              <div key={c.id} className={`bg-white rounded-xl border shadow-sm overflow-hidden border-gray-100`}>
                 <div className="px-5 py-3 border-b border-gray-100 flex items-center justify-between">
                   <div className="flex items-center gap-2 min-w-0">
                     <Mountain className="w-4 h-4 text-teal-500 shrink-0" />
                     <p className="font-bold text-gray-800 truncate">{c.nombre}</p>
                   </div>
-                  <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${tipoBadge(c.tipo)}`}>{tipoLabel(c.tipo)}</span>
+                  {c.tipo && <span className={`shrink-0 text-xs font-semibold px-2 py-0.5 rounded-full ${tipoBadge(c.tipo)}`}>{tipoLabel(c.tipo)}</span>}
                 </div>
                 <div className="p-5 space-y-3">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-gray-400">Lote</span>
-                    <span className="font-medium text-gray-700">{c.lote || '—'}</span>
-                  </div>
+                  {c.lote && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-gray-400">Lote</span>
+                      <span className="font-medium text-gray-700">{c.lote}</span>
+                    </div>
+                  )}
                   <div>
                     <div className="flex justify-between text-sm mb-1">
-                      <span className="text-gray-400">Ocupación</span>
+                      <span className="text-gray-400">Animales</span>
                       <span className="font-semibold text-gray-700">
                         {c.ocupacion}{c.capacidadMaxima != null ? ` / ${c.capacidadMaxima}` : ''}
                       </span>
@@ -161,6 +179,13 @@ const ModuloCorrales = () => {
                       </div>
                     )}
                   </div>
+                  {c.ocupacion > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {resumenEtapas(c.etapas).map(([nombre, n]) => (
+                        <span key={nombre} className="text-xs bg-gray-100 text-gray-700 rounded-full px-2.5 py-1">{nombre}: <strong>{n}</strong></span>
+                      ))}
+                    </div>
+                  )}
                   {(c.pesoMinKg != null || c.pesoMaxKg != null) && (
                     <div className="flex justify-between text-sm">
                       <span className="text-gray-400">Rango de peso</span>
@@ -186,7 +211,7 @@ const ModuloCorrales = () => {
       )}
 
       {modal.abierto && (
-        <FormCorral corral={modal.corral}
+        <FormCorral corral={modal.corral} sugerido={siguienteNombre(corrales)}
           onCerrar={() => setModal({ abierto: false, corral: null })}
           onGuardado={() => { setModal({ abierto: false, corral: null }); cargar(); }} />
       )}
@@ -197,7 +222,7 @@ const ModuloCorrales = () => {
             <Trash2 className="w-10 h-10 text-red-400 mx-auto mb-3" />
             <h3 className="text-lg font-bold text-gray-800 mb-1">¿Eliminar corral?</h3>
             <p className="text-sm text-gray-500 mb-6">
-              <strong>{confirmar.corral?.nombre}</strong> se desactivará. Solo es posible si no tiene animales asignados.
+              <strong>{confirmar.corral?.nombre}</strong> se quitará de la lista. Solo es posible si no tiene animales.
             </p>
             <div className="flex gap-3">
               <button onClick={() => setConfirmar({ abierto: false, corral: null })}
@@ -212,11 +237,11 @@ const ModuloCorrales = () => {
   );
 };
 
-const FormCorral = ({ corral, onCerrar, onGuardado }) => {
+const FormCorral = ({ corral, sugerido, onCerrar, onGuardado }) => {
   const [form, setForm] = useState({
-    nombre: corral?.nombre || '',
+    nombre: corral?.nombre || sugerido || '',
     lote: corral?.lote || '',
-    tipo: corral?.tipo || 'general',
+    tipo: corral?.tipo || '',
     capacidadMaxima: corral?.capacidadMaxima ?? '',
     pesoMinKg: corral?.pesoMinKg ?? '',
     pesoMaxKg: corral?.pesoMaxKg ?? '',
@@ -248,6 +273,7 @@ const FormCorral = ({ corral, onCerrar, onGuardado }) => {
           <button onClick={onCerrar} className="text-white/80 hover:text-white"><X className="w-5 h-5" /></button>
         </div>
         <form onSubmit={enviar} className="p-6 space-y-4">
+          <p className="text-sm text-gray-500">Solo el nombre es obligatorio. La etapa de cada cabra se pone en su ficha, no en el corral.</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className={lbl}>Nombre <span className="text-red-500">*</span></label>
@@ -258,7 +284,7 @@ const FormCorral = ({ corral, onCerrar, onGuardado }) => {
               <input name="lote" value={form.lote} onChange={cambiar} placeholder="Ej: Lote 1" className={inp} />
             </div>
             <div>
-              <label className={lbl}>Tipo</label>
+              <label className={lbl}>Destinado a</label>
               <select name="tipo" value={form.tipo} onChange={cambiar} className={inp}>
                 {TIPOS.map(t => <option key={t.value} value={t.value}>{t.label}</option>)}
               </select>

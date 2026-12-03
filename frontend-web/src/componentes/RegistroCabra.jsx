@@ -5,7 +5,7 @@ import {
   User, Calendar, Tag, Weight, Info, Sparkles, Heart, Palette,
   Target, Moon, Mountain, Droplet, Beef, Baby,
   Activity, DollarSign, Skull, Gift, Milk, CloudOff,
-  ChevronDown, Dna, FileText
+  ChevronDown, Dna, FileText, Plus
 } from 'lucide-react';
 import SelectPersonalizado from './SelectPersonalizado';
 import ArbolFamiliar from './genealogia/ArbolFamiliar';
@@ -122,6 +122,25 @@ const RegistroCabra = ({ cabraEditar, onGuardar, onCancelar }) => {
       .catch(() => {});
     animalesAPI.getRebano().then(setRebano).catch(() => {});
   }, []);
+
+  // Crear un corral sin salir de la ficha (null = cerrado)
+  const [nuevoCorral, setNuevoCorral] = useState(null);
+  const [creandoCorral, setCreandoCorral] = useState(false);
+  const [errorCorral, setErrorCorral] = useState('');
+  const crearCorral = async () => {
+    const nombre = (nuevoCorral || '').trim();
+    if (!nombre || creandoCorral) return;
+    setCreandoCorral(true); setErrorCorral('');
+    try {
+      const creado = await corralesAPI.create({ nombre });
+      const lista = await corralesAPI.getAll();
+      setCorralesDisponibles(lista.data);
+      setFormData(p => ({ ...p, idCorral: creado.data.id }));
+      setNuevoCorral(null);
+    } catch (e) {
+      setErrorCorral(e.message || 'No se pudo crear el corral.');
+    } finally { setCreandoCorral(false); }
+  };
 
   const corralSeleccionado = corralesDisponibles.find(c => String(c.id) === String(formData.idCorral));
 
@@ -467,8 +486,8 @@ const RegistroCabra = ({ cabraEditar, onGuardar, onCancelar }) => {
                     { value: '', label: 'Sin asignar', icono: <CloudOff />, colorFondo: 'bg-gray-100', colorIcono: 'text-gray-500' },
                     ...corralesDisponibles.filter(c => c.estado !== 'inactivo').map(c => ({
                       value: c.id,
-                      label: `${c.nombre}${c.lote ? ' · ' + c.lote : ''} — ${TIPO_CORRAL_LABEL[c.tipo] || c.tipo}` +
-                        (c.capacidadMaxima ? ` (${c.ocupacion}/${c.capacidadMaxima})` : ''),
+                      label: [c.nombre, c.lote, TIPO_CORRAL_LABEL[c.tipo]].filter(Boolean).join(' · ') +
+                        (c.capacidadMaxima ? ` (${c.ocupacion}/${c.capacidadMaxima})` : ` (${c.ocupacion})`),
                       icono: <Mountain />,
                       colorFondo: c.lleno ? 'bg-red-100' : 'bg-teal-100',
                       colorIcono: c.lleno ? 'text-red-600' : 'text-teal-600',
@@ -476,14 +495,39 @@ const RegistroCabra = ({ cabraEditar, onGuardar, onCancelar }) => {
                   ]}
                   placeholder={corralesDisponibles.length === 0 ? 'Sin corrales registrados' : 'Seleccionar corral...'} />
                 <p className="text-xs text-gray-400 mt-1.5">
-                  Según su peso, la cabra puede cambiar de corral. Hay corrales solo para gestantes o solo de ordeño.
+                  Opcional. Es el corral donde está la cabra; su etapa va en Estado del animal.
                 </p>
+                {nuevoCorral === null ? (
+                  <button type="button" onClick={() => setNuevoCorral('')}
+                    className="mt-2 min-h-[44px] inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:text-teal-800">
+                    <Plus className="w-4 h-4" /> El corral no está en la lista
+                  </button>
+                ) : (
+                  <div className="mt-3">
+                    <label className={lbl} htmlFor="nuevo-corral">Nombre del corral nuevo</label>
+                    <div className="flex flex-wrap gap-2">
+                      <input id="nuevo-corral" value={nuevoCorral} autoFocus maxLength={100} placeholder="Ej: Corral 6"
+                        onChange={e => setNuevoCorral(e.target.value)}
+                        onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); crearCorral(); } }}
+                        className={`${inp} flex-1 !w-auto min-w-[10rem]`} />
+                      <button type="button" onClick={crearCorral} disabled={!nuevoCorral.trim() || creandoCorral}
+                        className="min-h-[44px] px-4 bg-teal-600 text-white text-sm font-semibold rounded-xl hover:bg-teal-700 disabled:opacity-50">
+                        {creandoCorral ? 'Creando...' : 'Crear'}
+                      </button>
+                      <button type="button" onClick={() => { setNuevoCorral(null); setErrorCorral(''); }}
+                        className="min-h-[44px] px-4 border border-gray-200 text-gray-600 text-sm font-semibold rounded-xl hover:bg-gray-50">
+                        Cancelar
+                      </button>
+                    </div>
+                    <ErrMsg msg={errorCorral} />
+                  </div>
+                )}
 
-                {corralSeleccionado && (
+                {corralSeleccionado && (corralSeleccionado.tipo || corralSeleccionado.lote || corralSeleccionado.capacidadMaxima != null || corralSeleccionado.pesoMinKg != null || corralSeleccionado.pesoMaxKg != null) && (
                   <div className="mt-3 space-y-2">
                     <div className="bg-teal-50 border border-teal-100 rounded-xl px-4 py-3 text-sm text-teal-800 grid grid-cols-2 gap-2">
-                      <div><span className="text-teal-600 text-xs">Tipo:</span> <strong>{TIPO_CORRAL_LABEL[corralSeleccionado.tipo] || corralSeleccionado.tipo}</strong></div>
-                      <div><span className="text-teal-600 text-xs">Lote:</span> <strong>{corralSeleccionado.lote || '—'}</strong></div>
+                      {corralSeleccionado.tipo && <div><span className="text-teal-600 text-xs">Destinado a:</span> <strong>{TIPO_CORRAL_LABEL[corralSeleccionado.tipo]}</strong></div>}
+                      {corralSeleccionado.lote && <div><span className="text-teal-600 text-xs">Lote:</span> <strong>{corralSeleccionado.lote}</strong></div>}
                       {corralSeleccionado.capacidadMaxima != null && (
                         <div><span className="text-teal-600 text-xs">Ocupación:</span> <strong>{corralSeleccionado.ocupacion}/{corralSeleccionado.capacidadMaxima}</strong></div>
                       )}
