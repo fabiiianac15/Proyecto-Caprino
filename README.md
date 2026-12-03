@@ -111,6 +111,7 @@ La base `DBCaprino` vive en Oracle Autonomous Database. El orden completo de los
 | `21-correcciones-estudiantes.sql` | Propósito del animal, conteos de corrales y potreros en bienestar, y fotos antiguas en la galería |
 | `22-datos-opcionales-y-auditoria.sql` | Fecha de ingreso y código de los padres; auditoría sin registros repetidos |
 | `23-condicion-corporal-medios-puntos.sql` | Condición corporal con medios puntos en los pesajes |
+| `24-corrales-sin-etapa.sql` | Los corrales dejan de estar atados a una etapa |
 
 El parche 20 lo genera `base-de-datos/herramientas/gen20_morfometria.py` a partir del Excel de parámetros morfométricos. Si el Excel cambia, se vuelve a generar en lugar de editar el `.sql` a mano.
 

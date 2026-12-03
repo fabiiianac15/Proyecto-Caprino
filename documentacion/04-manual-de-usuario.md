@@ -273,11 +273,12 @@ La foto no es obligatoria, pero ayuda mucho a reconocer al animal.
 
 **Sección: Ubicación (corral / lote)**
 
-- Escoja el **Corral**. Al lado de cada corral aparece su tipo y cuántos animales tiene frente a su capacidad, por ejemplo "(12/30)".
-- Al escogerlo, el sistema muestra el tipo, el lote, la ocupación y el rango de peso del corral.
-- Puede aparecer una advertencia en amarillo si el corral está lleno, si es de machos y el animal es hembra, si es de gestantes y el animal es macho, o si el peso supera el máximo del corral. Son avisos: el sistema deja guardar, pero conviene revisarlo.
+- Es opcional: la cabra se puede guardar sin corral y ponérselo después.
+- Escoja el **Corral** donde está la cabra. Al lado aparece cuántos animales tiene, por ejemplo "(12)", o "(12/30)" si el corral tiene cupo.
+- La etapa (preñada, seca, cabrita...) no va aquí. Se pone en **Estado del animal**.
+- Si el corral tiene cupo, uso o pesos definidos, puede aparecer una advertencia si está lleno, si es de machos y el animal es hembra, si es de gestantes y el animal es macho, o si el peso supera el máximo del corral. Son avisos: el sistema deja guardar, pero conviene revisarlo.
 
-Si todavía no hay corrales creados, primero créelos en el módulo Corrales (capítulo 12).
+Si el corral no sale en la lista, toque **El corral no está en la lista**, escriba el nombre y toque **Crear**. Queda escogido. También se pueden crear en el módulo Corrales (capítulo 12).
 
 **Sección 4: Estado del animal**
 
@@ -703,24 +704,26 @@ Al corregir o eliminar un pesaje, el sistema vuelve a calcular la ganancia diari
 
 <!-- Captura sugerida: módulo Corrales con la barra de ocupación de cada corral -->
 
-Este módulo organiza en qué corral está cada animal. Conviene crear los corrales antes de registrar los animales.
+Este módulo organiza en qué corral está cada animal. Cree todos los corrales que haya en la granja, con el nombre o número que tienen allá.
+
+El corral es el **lugar**. La **etapa** es de cada cabra y se pone en su ficha, en Tipo de estado. Así, si una cabra queda preñada y no se mueve, sigue en su corral y solo cambia su etapa.
 
 ### Crear un corral
 
 1. Entre a **Corrales y Lotes**.
 2. Haga clic en **Nuevo corral**.
-3. Llene:
-   - **Nombre** (obligatorio), por ejemplo "Corral 1".
+3. Revise el **Nombre**: el sistema propone el número que sigue. Es lo único obligatorio.
+4. Si quiere, llene lo demás:
    - **Lote**, por ejemplo "Lote 1".
-   - **Tipo**: General, Gestantes, Ordeño, Lactancia, Levante o Machos.
+   - **Destinado a**: déjelo en Cualquier cabra, salvo que en la granja ese corral se use siempre para lo mismo (por ejemplo, solo machos).
    - **Capacidad máxima**: cuántos animales caben.
    - **Peso mínimo** y **Peso máximo** (kg): el rango de peso de los animales que deben estar ahí.
    - **Descripción**.
-4. Haga clic en **Guardar**.
+5. Haga clic en **Guardar**.
 
 ### Lo que muestra cada corral
 
-Cada tarjeta muestra el tipo, el lote, la ocupación (por ejemplo 12 / 30) con una barra de color, el rango de peso y la descripción. Arriba de la pantalla están el número de corrales, los animales ubicados y la capacidad total.
+Cada tarjeta muestra cuántos animales hay y cuántos de cada etapa (por ejemplo, Preñada: 4, Seca: 2). El sistema los cuenta con la ficha de cada cabra. También salen el lote, el cupo, el rango de peso y la descripción, si se llenaron. Arriba de la pantalla están el número de corrales, los animales ubicados y la capacidad total.
 
 ### Poner un animal en un corral
 
@@ -729,7 +732,7 @@ Los animales se asignan desde Mis Cabras: **Editar** → sección **Ubicación (
 ### Editar o eliminar un corral
 
 - **Editar** cambia sus datos.
-- La **caneca** lo desactiva. Solo funciona si el corral no tiene animales; si los tiene, muévalos primero a otro corral.
+- La **caneca** lo quita de la lista. Solo funciona si el corral no tiene animales; si los tiene, muévalos primero a otro corral.
 
 ---
 
