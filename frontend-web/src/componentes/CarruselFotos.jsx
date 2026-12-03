@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, X, Maximize2, ImageOff, RefreshCw } from 'lu
 /**
  * Carrusel de fotos con deslizamiento animado.
  *
- * items: [{ key, url, protegida?, etiqueta?, descripcion?, extra? }]
+ * items: [{ key, url, mini?, protegida?, etiqueta?, descripcion?, extra? }]
  *   - protegida: la URL exige el token (fotos de evaluaciones); se descarga
  *     con fetch y se muestra como blob.
  *   - extra: nodo opcional que se pinta sobre la foto (botones de acción).
@@ -35,6 +35,7 @@ const useSrc = (url, protegida) => {
 
 const Imagen = ({ item, className, contain = false, fondo = true }) => {
   const { src, error } = useSrc(item.url, item.protegida);
+  const [sinMini, setSinMini] = useState(false); // sin miniatura se usa la original
   if (error) return <div className={`${className} flex items-center justify-center bg-gray-100 text-gray-300`}><ImageOff className="w-8 h-8" /></div>;
   if (!src) return <div className={`${className} flex items-center justify-center bg-gray-100`}><RefreshCw className="w-5 h-5 animate-spin text-gray-300" /></div>;
   if (!contain) return <img src={src} alt={item.etiqueta || 'Foto'} draggable={false} className={`${className} object-cover select-none`} />;
@@ -42,7 +43,7 @@ const Imagen = ({ item, className, contain = false, fondo = true }) => {
   return (
     <div className={`${className} relative overflow-hidden`}>
       {fondo && <img src={src} alt="" aria-hidden="true" draggable={false} className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-60" />}
-      <img src={src} alt={item.etiqueta || 'Foto'} loading="lazy" decoding="async" draggable={false} className="relative w-full h-full object-contain select-none" />
+      <img src={item.mini && !sinMini ? item.mini : src} onError={() => setSinMini(true)} alt={item.etiqueta || 'Foto'} loading="lazy" decoding="async" draggable={false} className="relative w-full h-full object-contain select-none" />
     </div>
   );
 };

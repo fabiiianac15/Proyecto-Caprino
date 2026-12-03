@@ -1,14 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link2, PenLine, Search, X } from 'lucide-react';
-import { chapetaPrincipal, nombreValido } from '../../utilidades/formateo';
+import { chapetaPrincipal, miniatura, nombreValido } from '../../utilidades/formateo';
 import { descendientes, hijosDe } from './parentesco';
 import { IconoSexo } from './comun';
 
 const codigos = (a) => [a.chapetaNueva, a.chapetaVieja, a.codigo].filter(Boolean).map((c) => c.toUpperCase());
 
 export const FotoAnimal = ({ animal, className }) => (animal?.fotoUrl
-  ? <img src={animal.fotoUrl} alt="" loading="lazy" decoding="async" className={`${className} object-cover`} />
+  ? <img key={animal.fotoUrl} src={miniatura(animal.fotoUrl)} onError={(e) => { if (!e.target.dataset.original) { e.target.dataset.original = '1'; e.target.src = animal.fotoUrl; } }} alt="" loading="lazy" decoding="async" className={`${className} object-cover`} />
   : <span className={`${className} flex items-center justify-center ${animal?.sexo === 'macho' ? 'bg-blue-50' : animal?.sexo === 'hembra' ? 'bg-pink-50' : 'bg-gray-100'}`}><IconoSexo sexo={animal?.sexo} /></span>);
 
 /**

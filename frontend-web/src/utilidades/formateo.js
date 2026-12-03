@@ -157,6 +157,9 @@ export const ESTADOS_PRODUCTIVOS = {
   cabrita:    { texto: 'Cabrita',    clase: 'bg-yellow-100 text-yellow-700', ayuda: 'Cría hembra, todavía pequeña.' },
 };
 
+/** Copia pequeña de una foto de cabra (la crea el servidor al subirla). Si no existe, usar la original. */
+export const miniatura = (url) => (url?.startsWith('/uploads/animales/') ? `${url}.mini.jpg` : url);
+
 /**
  * Formatea un sexo de animal
  * 

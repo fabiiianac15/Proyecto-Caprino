@@ -126,8 +126,8 @@ export const animalesAPI = {
 
   // Todo el rebaño, también los que ya murieron: pueden ser padres o abuelos
   getRebano: async () => {
-    const [vivos, muertos] = await Promise.all([animalesAPI.search({}), animalesAPI.search({ estado: 'muerto' }).catch(() => ({ data: [] }))]);
-    return [...new Map([...(vivos.data || []), ...(muertos.data || [])].map((a) => [a.id, a])).values()];
+    const r = await animalesAPI.search({ estado: 'todos' });
+    return r.data || [];
   },
 
   // Get one animal by ID
