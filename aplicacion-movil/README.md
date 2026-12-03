@@ -6,7 +6,7 @@ App Android para trabajar en el corral con el teléfono. Usa la misma API de `ba
 
 - **Rebaño.** Busca un animal por chapeta o nombre, o lee el código QR de la chapeta con la cámara. La lista queda guardada en el teléfono.
 - **Registros rápidos.** Salud, pesaje, leche y FAMACHA, desde Inicio o desde la ficha del animal.
-- **Bienestar animal (MEBA del ICA).** Los 35 indicadores agrupados, con la pregunta, cómo revisarlo y los criterios 100, 55, 20 y 0. En los indicadores de muestreo se cuentan los animales y la app elige la calificación con los cortes de la guía. Cada indicador admite fotos de evidencia tomadas con la cámara.
+- **Bienestar animal (MEBA del ICA).** Los 35 indicadores agrupados, con la pregunta, cómo revisarlo y los criterios 100, 55, 20 y 0. En los indicadores de muestreo se cuentan los animales y la app elige la calificación con los cortes de la guía. La sombra y el encharcamiento se cuentan aparte en corrales y en potreros. Cada indicador admite fotos de evidencia tomadas con la cámara.
 - **Clasificación lineal (ADGA).** Un rasgo por pantalla con su dibujo de referencia, las seis fotos por vista y el puntaje final por partes.
 - **Sin señal.** Todo se guarda en el teléfono. Los registros y las evaluaciones se envían solos cuando vuelve la conexión, y también desde Ajustes, en Por enviar.
 

@@ -32,6 +32,28 @@ export const porcentaje = (v) =>
     ? Math.round((Number(v.nHallazgo) / Number(v.nEvaluados)) * 1000) / 10
     : null;
 
+/*
+ * Sombra y encharcamiento se cuentan aparte en corrales y en potreros. El ICA da
+ * un solo puntaje por tabla: nEvaluados / nHallazgo son la suma de las dos zonas.
+ */
+export const ZONAS = [
+  { clave: 'Corral', titulo: 'Corrales', ayuda: 'Donde están encerradas. Déjelo vacío si no hay corrales.' },
+  { clave: 'Potrero', titulo: 'Potreros', ayuda: 'Donde salen a pastar. Déjelo vacío si no salen.' },
+];
+export const ZONAS_VACIAS = { evalCorral: '', hallCorral: '', evalPotrero: '', hallPotrero: '' };
+const vacio = (x) => x === '' || x == null;
+export const sumaZonas = (z) => {
+  const suma = (a, b) => (vacio(a) && vacio(b) ? '' : Number(a || 0) + Number(b || 0));
+  return { nEvaluados: suma(z.evalCorral, z.evalPotrero), nHallazgo: suma(z.hallCorral, z.hallPotrero) };
+};
+export const hayZonas = (z) => !!z && Object.values(z).some((x) => !vacio(x));
+export const conteoZona = (z, clave) => ({ nEvaluados: z?.[`eval${clave}`] ?? '', nHallazgo: z?.[`hall${clave}`] ?? '' });
+/** Una zona con revisados y sin resultado (o al revés) todavía no da puntaje. */
+const zonasCompletas = (z) => ZONAS.every(({ clave }) => {
+  const c = conteoZona(z, clave);
+  return vacio(c.nEvaluados) === vacio(c.nHallazgo);
+});
+
 /**
  * Puntaje a partir del conteo y los cortes de la tabla del ICA.
  *  CUMPLE   → % que está bien:  100 si % > corte (corte 100 = todos)
@@ -40,6 +62,7 @@ export const porcentaje = (v) =>
 export const puntajeMuestreo = (ind, v) => {
   const pct = porcentaje(v);
   if (!ind.medicion || pct === null || pct > 100) return null;
+  if (hayZonas(v.zonas) && !zonasCompletas(v.zonas)) return null;
   for (const p of [100, 55, 20]) {
     const c = ind.cortes?.[p];
     if (c == null) continue;

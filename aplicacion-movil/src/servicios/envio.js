@@ -44,6 +44,7 @@ const cuerpoBienestar = (b, estado) => ({
     observacion: v.observacion || null,
     nEvaluados: v.nEvaluados === '' || v.nEvaluados == null ? null : Number(v.nEvaluados),
     nHallazgo: v.nHallazgo === '' || v.nHallazgo == null ? null : Number(v.nHallazgo),
+    zonas: v.zonas ? Object.fromEntries(Object.entries(v.zonas).map(([k, n]) => [k, entero(n)])) : undefined,
   })),
 });
 

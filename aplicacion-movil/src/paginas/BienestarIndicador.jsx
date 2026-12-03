@@ -10,7 +10,7 @@ import { CheckCircle2 } from 'lucide-react';
 import { useBorrador } from '@hooks/useBorrador';
 import { catalogoLocal } from '@servicios/catalogos';
 import { borrarFotos } from '@servicios/fotosLocales';
-import { nivelesDe, porcentaje, puntajeMuestreo } from '@servicios/calculos';
+import { ZONAS, ZONAS_VACIAS, conteoZona, hayZonas, nivelesDe, porcentaje, puntajeMuestreo, sumaZonas } from '@servicios/calculos';
 import { GRUPOS, colorPuntaje, valorVacio } from '@servicios/evaluaciones';
 import Barra, { AccionBarra } from '@/ui/Barra';
 import { Seccion, FilaInterruptor } from '@/ui/Lista';
@@ -45,6 +45,13 @@ export default function BienestarIndicador() {
     const p = puntajeMuestreo(ind, nuevo);
     poner({ [campo]: valor, ...(p !== null ? { puntaje: p } : {}) });
   };
+  const ponerZona = (campo, valor) => {
+    const zonas = { ...ZONAS_VACIAS, ...v.zonas, [campo]: valor };
+    const conteo = { zonas, ...sumaZonas(zonas) };
+    const p = puntajeMuestreo(ind, { ...v, ...conteo });
+    poner({ ...conteo, ...(p !== null ? { puntaje: p } : {}) });
+  };
+
   const ponerFotos = (claves) => {
     borrarFotos((v.fotos || []).filter((c) => !claves.includes(c)));
     poner({ fotos: claves });
@@ -57,6 +64,9 @@ export default function BienestarIndicador() {
   const pct = porcentaje(v);
   const conteoPasado = v.nEvaluados !== '' && v.nHallazgo !== '' && Number(v.nHallazgo) > Number(v.nEvaluados);
   const unidad = ind.unidad || 'animales';
+  const cuentaAnimales = /animal/i.test(unidad);
+  const textoHallazgo = { SOMBRA: 'Tienen sombra suficiente', ENCHARCAMIENTO: 'Están encharcados' }[ind.codigo]
+    || (ind.medicion === 'CUMPLE' ? 'Están bien' : 'Tienen el problema');
 
   return (
     <>
@@ -78,7 +88,34 @@ export default function BienestarIndicador() {
 
       {v.aplica && (
         <>
-          {ind.medicion && (
+          {ind.medicion && ind.porZona && ZONAS.map((z) => {
+            const c = conteoZona(v.zonas, z.clave);
+            const p = porcentaje(c);
+            const revisados = cuentaAnimales ? 'Animales que revisó' : `${z.titulo} que revisó`;
+            return (
+              <Seccion key={z.clave} titulo={z.titulo} className="mt-6"
+                pie={p > 100 ? <span className="text-critico" role="alert">No pueden ser más que los revisados.</span>
+                  : p !== null ? `Eso es el ${String(p).replace('.', ',')} % en ${z.titulo.toLowerCase()}.` : z.ayuda}>
+                <div className="fila">
+                  <span className="flex-1 t-cuerpo">{revisados}</span>
+                  <Contador valor={c.nEvaluados} alCambiar={(n) => ponerZona(`eval${z.clave}`, n)} etiqueta={`${revisados}, ${z.titulo.toLowerCase()}`} />
+                </div>
+                <div className="fila">
+                  <span className="flex-1 t-cuerpo">{textoHallazgo}</span>
+                  <Contador valor={c.nHallazgo} alCambiar={(n) => ponerZona(`hall${z.clave}`, n)} etiqueta={`${textoHallazgo}, ${z.titulo.toLowerCase()}`} />
+                </div>
+              </Seccion>
+            );
+          })}
+          {ind.medicion && ind.porZona && pct !== null && pct <= 100 && (
+            <p className="pie-seccion px-8">
+              {hayZonas(v.zonas)
+                ? `Las dos zonas juntas: ${v.nHallazgo} de ${v.nEvaluados}. La calificación sale de ese total.`
+                : `Antes se anotó ${v.nHallazgo} de ${v.nEvaluados} sin separar. Escriba los números de cada zona para reemplazarlo.`}
+            </p>
+          )}
+
+          {ind.medicion && !ind.porZona && (
             <Seccion titulo="Contar" className="mt-6"
               pie={conteoPasado ? undefined : pct !== null ? `Eso es el ${String(pct).replace('.', ',')} %. La calificación se elige sola con ese número.` : 'Con el conteo la app elige la calificación. También puede elegirla abajo.'}>
               <div className="fila">
@@ -92,8 +129,8 @@ export default function BienestarIndicador() {
               </div>
             </Seccion>
           )}
-          {ind.medicion && conteoPasado && <p className="pie-seccion px-8 text-critico" role="alert">No pueden ser más que los revisados.</p>}
-          {ind.medicion && v.nEvaluados === '' && muestra !== '' && muestra != null && (
+          {ind.medicion && !ind.porZona && conteoPasado && <p className="pie-seccion px-8 text-critico" role="alert">No pueden ser más que los revisados.</p>}
+          {ind.medicion && !ind.porZona && v.nEvaluados === '' && muestra !== '' && muestra != null && (
             <div className="px-4 mt-3">
               <Boton variante="gris" onClick={() => ponerConteo('nEvaluados', Number(muestra))}>Usar la muestra: {muestra}</Boton>
             </div>
