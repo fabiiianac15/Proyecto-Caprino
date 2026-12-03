@@ -185,3 +185,31 @@ html[data-letra='muy-grande'] .barra-superior { zoom: calc(16 / 19.5); }
   html[data-letra='grande'] .barra-inferior { zoom: calc(16 / 17.5); }
   html[data-letra='muy-grande'] .barra-inferior { zoom: calc(16 / 19.5); }
 }
+
+/* Movimiento de las escenas del inicio: unas pocas vueltas al abrir y otra vez
+   al pasar el cursor, para no gastar batería todo el tiempo. */
+.escena [class*='esc-'] { animation: 2.4s ease-in-out 4 both; transform-box: view-box; }
+.group:hover .escena [class*='esc-'], .group:focus-visible .escena [class*='esc-'] { animation-iteration-count: infinite; }
+.escena .esc-cabeza { animation-name: esc-cabeza; animation-duration: 3.2s; }
+.escena .esc-oreja { animation-name: esc-oreja; animation-duration: 3.2s; }
+.escena .esc-cola { animation-name: esc-cola; animation-duration: 1.6s; animation-iteration-count: 6; }
+.escena .esc-nube { animation-name: esc-nube; animation-duration: 8s; animation-iteration-count: 2; }
+.escena .esc-latido { animation-name: esc-latido; transform-box: fill-box; transform-origin: center !important; }
+.escena .esc-corazon { animation-name: esc-corazon; transform-box: fill-box; transform-origin: center; }
+.escena .esc-tarde { animation-delay: 0.7s; }
+.escena .esc-jeringa { animation-name: esc-jeringa; }
+.escena .esc-gota { animation-name: esc-gota; animation-duration: 1.1s; animation-iteration-count: 9; }
+.escena .esc-aguja { animation-name: esc-aguja; animation-duration: 3s; transform-origin: 0 0; }
+.escena .esc-linea { animation-name: esc-linea; animation-duration: 1.4s; animation-timing-function: linear; animation-iteration-count: 7; }
+.escena .esc-barra { animation-name: esc-barra; animation-duration: 3s; animation-iteration-count: 1; }
+@keyframes esc-cabeza { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(4deg); } }
+@keyframes esc-oreja { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(14deg); } 80% { transform: rotate(-4deg); } }
+@keyframes esc-cola { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(14deg); } }
+@keyframes esc-nube { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(10px); } }
+@keyframes esc-latido { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+@keyframes esc-corazon { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-6px) scale(1.15); } }
+@keyframes esc-jeringa { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-9px, -7px); } }
+@keyframes esc-gota { 0% { transform: translateY(-3px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(8px); opacity: 0; } }
+@keyframes esc-aguja { 0%, 100% { transform: rotate(24deg); } 30% { transform: rotate(-50deg); } 60% { transform: rotate(38deg); } 80% { transform: rotate(18deg); } }
+@keyframes esc-linea { to { stroke-dashoffset: -44; } }
+@keyframes esc-barra { 0% { transform: scaleY(0.1); } 35%, 100% { transform: scaleY(1); } }
