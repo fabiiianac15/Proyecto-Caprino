@@ -262,7 +262,7 @@ La foto no es obligatoria, pero ayuda mucho a reconocer al animal.
 **Sección 2: Fechas importantes**
 
 - **Fecha de nacimiento**. Es opcional porque hay cabras viejas sin fecha conocida. Si la escribe, a la izquierda aparece la edad actual calculada.
-- **Fecha de ingreso al rebaño**. Es solo de referencia: el sistema no la guarda.
+- **Fecha de ingreso al rebaño**. Opcional. No puede ser anterior a la de nacimiento.
 
 **Sección 3: Características físicas**
 
@@ -300,7 +300,7 @@ Si todavía no hay corrales creados, primero créelos en el módulo Corrales (ca
 
 **Sección 5: Genealogía**
 
-Hay dos campos para anotar el código del padre y de la madre, pero son solo una nota y no se guardan. El padre y la madre de verdad se vinculan en el módulo **Genealogía** después de guardar el animal (capítulo 13).
+Escriba la chapeta del padre y la de la madre, si las conoce. Si el animal está registrado, queda vinculado en **Genealogía** (capítulo 13). Si no está registrado, se guarda el código tal como lo escribió.
 
 **Sección 6: Observaciones**
 
@@ -1103,7 +1103,7 @@ Arriba aparece el total de acciones y cuántas fueron creaciones, modificaciones
 - **Usuario**.
 - **Fechas** desde y hasta.
 
-Cada registro dice qué se hizo, en qué módulo, quién lo hizo y a qué hora. Al hacer clic en la flecha se despliega el detalle: en una modificación se ven el valor anterior y el nuevo de cada campo, y en una eliminación los datos que se borraron.
+Cada registro dice qué se hizo, con qué cabra, en qué módulo, quién lo hizo y a qué hora (hora de Colombia). Al hacer clic en la flecha se despliega el detalle: en una modificación se ven el valor anterior y el nuevo de cada campo, y en una eliminación los datos que se borraron.
 
 Sirve para aclarar errores ("¿quién cambió el peso de esta cabra?") y para recuperar datos borrados por equivocación.
 
@@ -1210,6 +1210,7 @@ Si la lista sale vacía, conéctese a internet y actualice los datos desde Ajust
    - Si no corresponde, active **No aplica en esta granja**.
    - Si dice **Contar**, use los botones + y − para indicar cuántos revisó y cuántos están bien o tienen el problema. La app elige la calificación sola. El botón **Usar la muestra** pone el número de animales a revisar.
    - Si no, toque la descripción que más se parece a lo que vio.
+   - En **sombra** y **encharcamiento**, cuente aparte los **Corrales** y los **Potreros**. Si no hay una de las dos zonas, déjela vacía.
    - Tome hasta cuatro **fotos de evidencia** y escriba una **Observación**.
    - Toque **Siguiente indicador**.
 6. Marque si la granja tiene **RSPP** y **ASI**, tome hasta ocho fotos generales y escriba las observaciones de la visita.
