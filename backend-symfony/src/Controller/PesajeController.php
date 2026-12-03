@@ -104,7 +104,7 @@ class PesajeController extends AbstractController
                 tabla: 'PESAJE',
                 operacion: 'CREAR',
                 idRegistro: $newId ?: null,
-                descripcion: "Registro de pesaje para animal ID {$idAnimal} - {$pesoKg} kg",
+                descripcion: "Registro de pesaje de la {$this->auditoria->cabra($idAnimal)} - {$pesoKg} kg",
                 datosNuevos: [
                     'idAnimal'         => $idAnimal,
                     'fechaPesaje'      => $fecha,
@@ -137,7 +137,7 @@ class PesajeController extends AbstractController
                 tabla: 'PESAJE',
                 operacion: 'ELIMINAR',
                 idRegistro: $id,
-                descripcion: "Eliminación de registro de pesaje ID {$id}",
+                descripcion: "Eliminación de un pesaje de la {$this->auditoria->cabra($oldRow['ID_ANIMAL'] ?? 0)}",
                 datosAnt: $oldRow ?: [],
             );
         } catch (\Throwable) {}

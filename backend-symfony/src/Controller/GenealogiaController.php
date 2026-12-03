@@ -102,13 +102,11 @@ class GenealogiaController extends AbstractController
                     tabla: 'GENEALOGIA',
                     operacion: 'ACTUALIZAR',
                     idRegistro: (int) $idAnimal,
-                    descripcion: "Actualización de genealogía para animal ID {$idAnimal}",
-                    datosAnt: $oldRow ?: [],
+                    descripcion: "Actualización de genealogía de la {$this->auditoria->cabra($idAnimal)}",
+                    datosAnt: ['idPadre' => $oldRow['ID_PADRE'] ?? null, 'idMadre' => $oldRow['ID_MADRE'] ?? null],
                     datosNuevos: [
-                        'idAnimal'     => $idAnimal,
-                        'idPadre'      => $idPadre,
-                        'idMadre'      => $idMadre,
-                        'observaciones'=> $obs,
+                        'idPadre' => $idPadre,
+                        'idMadre' => $idMadre,
                     ],
                 );
             } catch (\Throwable) {}
@@ -129,7 +127,7 @@ class GenealogiaController extends AbstractController
                     tabla: 'GENEALOGIA',
                     operacion: 'CREAR',
                     idRegistro: (int) $idAnimal,
-                    descripcion: "Registro de genealogía para animal ID {$idAnimal}",
+                    descripcion: "Registro de genealogía de la {$this->auditoria->cabra($idAnimal)}",
                     datosNuevos: [
                         'idAnimal'     => $idAnimal,
                         'idPadre'      => $idPadre,
@@ -139,6 +137,12 @@ class GenealogiaController extends AbstractController
                 );
             } catch (\Throwable) {}
         }
+
+        // Vinculado de verdad: ya no hace falta el código anotado a mano en la ficha
+        $this->connection->executeStatement(
+            'UPDATE ANIMAL SET padre_ref = CASE WHEN :p IS NULL THEN padre_ref END, madre_ref = CASE WHEN :m IS NULL THEN madre_ref END WHERE id_animal = :id',
+            ['p' => $idPadre, 'm' => $idMadre, 'id' => $idAnimal]
+        );
 
         return $this->json(['success' => true, 'message' => 'Genealogía actualizada']);
     }

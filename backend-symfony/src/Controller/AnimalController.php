@@ -23,6 +23,13 @@ class AnimalController extends AbstractController
     private const SQL_PESO_ACTUAL = '(SELECT p.peso_kg FROM PESAJE p WHERE p.id_animal = a.id_animal
                           ORDER BY p.fecha_pesaje DESC, p.id_pesaje DESC FETCH FIRST 1 ROWS ONLY) AS peso_actual';
 
+    /** Fecha de ingreso y padres: la chapeta del padre registrado o, si no lo está, el código anotado. */
+    private const SQL_ORIGEN = "TO_CHAR(a.fecha_ingreso, 'YYYY-MM-DD') AS ingreso,
+                          NVL((SELECT NVL(NVL(MAX(p.chapeta_nueva), MAX(p.chapeta_vieja)), MAX(p.codigo_identificacion))
+                                 FROM GENEALOGIA g JOIN ANIMAL p ON p.id_animal = g.id_padre WHERE g.id_animal = a.id_animal), a.padre_ref) AS codigo_padre,
+                          NVL((SELECT NVL(NVL(MAX(m.chapeta_nueva), MAX(m.chapeta_vieja)), MAX(m.codigo_identificacion))
+                                 FROM GENEALOGIA g JOIN ANIMAL m ON m.id_animal = g.id_madre WHERE g.id_animal = a.id_animal), a.madre_ref) AS codigo_madre";
+
     public function __construct(
         private Connection $connection,
         private AuditoriaService $auditoria,
@@ -39,7 +46,7 @@ class AnimalController extends AbstractController
                           a.sexo, a.id_raza, r.nombre_raza, a.color_pelaje,
                           a.peso_nacimiento_kg, a.estado, a.motivo_estado, a.fecha_cambio_estado,
                           a.estado_productivo, a.id_corral, c.nombre AS nombre_corral, c.tipo AS tipo_corral, c.lote AS lote_corral,
-                          a.observaciones, a.foto_url, a.proposito, " . self::SQL_PESO_ACTUAL . "
+                          a.observaciones, a.foto_url, a.proposito, " . self::SQL_ORIGEN . ", " . self::SQL_PESO_ACTUAL . "
                    FROM ANIMAL a
                    LEFT JOIN RAZA r ON a.id_raza = r.id_raza
                    LEFT JOIN CORRAL c ON a.id_corral = c.id_corral
@@ -94,6 +101,9 @@ class AnimalController extends AbstractController
             'fotoUrl'        => $row['FOTO_URL'],
             'proposito'      => $row['PROPOSITO'],
             'pesoActual'     => $row['PESO_ACTUAL'] !== null ? (float) $row['PESO_ACTUAL'] : null,
+            'fechaIngreso'   => $row['INGRESO'],
+            'codigoPadre'    => $row['CODIGO_PADRE'],
+            'codigoMadre'    => $row['CODIGO_MADRE'],
             'fotos'          => $fotos[(int) $row['ID_ANIMAL']] ?? [],
         ], $rows);
 
@@ -104,7 +114,7 @@ class AnimalController extends AbstractController
     public function show(int $id): JsonResponse
     {
         $row = $this->connection->fetchAssociative(
-            'SELECT a.*, r.nombre_raza, c.nombre AS nombre_corral, c.tipo AS tipo_corral, c.lote AS lote_corral, ' . self::SQL_PESO_ACTUAL . '
+            'SELECT a.*, r.nombre_raza, c.nombre AS nombre_corral, c.tipo AS tipo_corral, c.lote AS lote_corral, ' . self::SQL_ORIGEN . ', ' . self::SQL_PESO_ACTUAL . '
              FROM ANIMAL a
              LEFT JOIN RAZA r ON a.id_raza = r.id_raza
              LEFT JOIN CORRAL c ON a.id_corral = c.id_corral
@@ -140,6 +150,9 @@ class AnimalController extends AbstractController
             'fotoUrl'        => $row['FOTO_URL'],
             'proposito'      => $row['PROPOSITO'],
             'pesoActual'     => $row['PESO_ACTUAL'] !== null ? (float) $row['PESO_ACTUAL'] : null,
+            'fechaIngreso'   => $row['INGRESO'],
+            'codigoPadre'    => $row['CODIGO_PADRE'],
+            'codigoMadre'    => $row['CODIGO_MADRE'],
         ]]);
     }
 
@@ -185,6 +198,12 @@ class AnimalController extends AbstractController
             return $this->json(['error' => $ocupada], Response::HTTP_CONFLICT);
         }
 
+        $padres = $this->leerPadres($data);
+        $errorDatos = is_string($padres) ? $padres : self::errorIngreso($data['fechaIngreso'] ?? null, $fechaNac);
+        if ($errorDatos) {
+            return $this->json(['error' => $errorDatos], Response::HTTP_BAD_REQUEST);
+        }
+
         $fotoUrl = $this->guardarFoto($fotoData);
 
         $user = $this->getUser();
@@ -211,13 +230,14 @@ class AnimalController extends AbstractController
                 'foto'     => $fotoUrl,
                 'ureg'     => $usuarioReg,
                 'prop'     => $proposito,
+                'ingreso'  => ($data['fechaIngreso'] ?? null) ?: null,
             ];
             if ($fechaNac) {
                 $params['fec'] = $fechaNac;
             }
             $this->connection->executeStatement(
-                "INSERT INTO ANIMAL (codigo_identificacion, chapeta_nueva, chapeta_vieja, nombre, fecha_nacimiento, sexo, id_raza, color_pelaje, peso_nacimiento_kg, estado, motivo_estado, estado_productivo, id_corral, observaciones, foto_url, usuario_registro, proposito, fecha_cambio_estado)
-                 VALUES (:codigo, :chapn, :chapv, :nombre, $fecExpr, :sexo, :raza, :color, :peso, :estado, :motivo, :estprod, :corral, :obs, :foto, :ureg, :prop, "
+                "INSERT INTO ANIMAL (codigo_identificacion, chapeta_nueva, chapeta_vieja, nombre, fecha_nacimiento, sexo, id_raza, color_pelaje, peso_nacimiento_kg, estado, motivo_estado, estado_productivo, id_corral, observaciones, foto_url, usuario_registro, proposito, fecha_ingreso, fecha_cambio_estado)
+                 VALUES (:codigo, :chapn, :chapv, :nombre, $fecExpr, :sexo, :raza, :color, :peso, :estado, :motivo, :estprod, :corral, :obs, :foto, :ureg, :prop, TO_DATE(:ingreso, 'YYYY-MM-DD'), "
                  . ($estado !== 'activo' ? 'CURRENT_TIMESTAMP' : 'NULL') . ")",
                 $params
             );
@@ -230,6 +250,7 @@ class AnimalController extends AbstractController
             ['c' => $codigo]
         );
         $this->agregarAGaleria($newId, $fotoUrl);
+        $this->guardarPadres($newId, $padres);
         $avisoPeso = $this->registrarPesoActual($newId, $data['pesoActual'] ?? null);
 
         try {
@@ -237,19 +258,8 @@ class AnimalController extends AbstractController
                 tabla: 'ANIMAL',
                 operacion: 'CREAR',
                 idRegistro: $newId,
-                descripcion: "Registro de animal {$codigo} - {$nombre}",
-                datosNuevos: [
-                    'codigo'         => $codigo,
-                    'nombre'         => $nombre,
-                    'fechaNacimiento'=> $fechaNac,
-                    'sexo'           => $sexo,
-                    'estadoProductivo' => $estProd,
-                    'idRaza'         => $idRaza,
-                    'colorPelaje'    => $color,
-                    'pesoNacimiento' => $pesoNac,
-                    'proposito'      => $proposito,
-                    'observaciones'  => $obs,
-                ],
+                descripcion: "Registro de la {$this->auditoria->cabra($newId)}",
+                datosNuevos: $this->fichaAuditoria($newId),
             );
         } catch (\Throwable) {}
 
@@ -286,16 +296,37 @@ class AnimalController extends AbstractController
         if (!$oldRow) {
             return $this->json(['error' => 'Animal no encontrado'], Response::HTTP_NOT_FOUND);
         }
+        $antes = $this->fichaAuditoria($id);
 
         // Si la petición trae "nombre" (aunque sea vacío) se guarda tal cual: así se puede
         // quitar el nombre a una cabra que solo se identifica por la chapeta.
         $sets  = (array_key_exists('nombre', $data) ? 'nombre = :nombre' : 'nombre = NVL(:nombre, nombre)') . ", sexo = NVL(:sexo, sexo), id_raza = NVL(:raza, id_raza),
-                  color_pelaje = NVL(:color, color_pelaje), estado = NVL(:estado, estado),
-                  observaciones = NVL(:obs, observaciones)";
+                  estado = NVL(:estado, estado)";
         $params = [
             'nombre' => $nombre, 'sexo' => $sexo, 'raza' => $idRaza,
-            'color' => $color, 'estado' => $estado, 'obs' => $obs, 'id' => $id,
+            'estado' => $estado, 'id' => $id,
         ];
+        // Los opcionales que vienen en la petición se guardan tal cual, también si se borraron
+        if (array_key_exists('colorPelaje', $data) || array_key_exists('color_pelaje', $data)) {
+            $sets .= ', color_pelaje = :color';
+            $params['color'] = $color ?: null;
+        }
+        if (array_key_exists('observaciones', $data)) {
+            $sets .= ', observaciones = :obs';
+            $params['obs'] = $obs ?: null;
+        }
+        if (array_key_exists('fechaIngreso', $data)) {
+            $nacimiento = array_key_exists('fechaNacimiento', $data) ? $fechaNac : substr((string) $oldRow['FECHA_NACIMIENTO'], 0, 10);
+            if ($e = self::errorIngreso($data['fechaIngreso'], $nacimiento)) {
+                return $this->json(['error' => $e], Response::HTTP_BAD_REQUEST);
+            }
+            $sets .= ", fecha_ingreso = TO_DATE(:ingreso, 'YYYY-MM-DD')";
+            $params['ingreso'] = $data['fechaIngreso'] ?: null;
+        }
+        $padres = $this->leerPadres($data, $id);
+        if (is_string($padres)) {
+            return $this->json(['error' => $padres], Response::HTTP_BAD_REQUEST);
+        }
 
         // Chapetas (solo si vienen en la petición)
         if (array_key_exists('chapetaNueva', $data)) {
@@ -378,6 +409,7 @@ class AnimalController extends AbstractController
             return $this->errorGuardar($e);
         }
         $this->agregarAGaleria($id, $fotoUrl);
+        $this->guardarPadres($id, $padres);
         $avisoPeso = $this->registrarPesoActual($id, $data['pesoActual'] ?? null);
 
         try {
@@ -385,9 +417,9 @@ class AnimalController extends AbstractController
                 tabla: 'ANIMAL',
                 operacion: 'ACTUALIZAR',
                 idRegistro: $id,
-                descripcion: "Actualización de animal ID {$id}",
-                datosAnt: $oldRow ?: [],
-                datosNuevos: $data,
+                descripcion: "Actualización de la {$this->auditoria->cabra($id)}",
+                datosAnt: $antes,
+                datosNuevos: $this->fichaAuditoria($id),
             );
         } catch (\Throwable) {}
 
@@ -425,6 +457,19 @@ class AnimalController extends AbstractController
             $archivos[] = $privado . '/' . $r;
         }
 
+        // Para la auditoría: qué cabra era y cuántos registros se fueron con ella
+        $cabra = $this->auditoria->cabra($id);
+        $ficha = $this->fichaAuditoria($id);
+        foreach (['Pesajes' => 'PESAJE', 'Registros de leche' => 'PRODUCCION_LECHE', 'Registros de salud' => 'SALUD', 'FAMACHA' => 'FAMACHA',
+            'Clasificaciones lineales' => 'EVALUACION_LINEAL', 'Fotos' => 'ANIMAL_FOTO'] as $titulo => $tabla) {
+            if ($n = (int) $this->connection->fetchOne("SELECT COUNT(*) FROM {$tabla} WHERE id_animal = :id", ['id' => $id])) {
+                $ficha[$titulo . ' borrados'] = $n;
+            }
+        }
+        if ($n = (int) $this->connection->fetchOne('SELECT COUNT(*) FROM REPRODUCCION WHERE id_hembra = :id', ['id' => $id])) {
+            $ficha['Montas y partos borrados'] = $n;
+        }
+
         $this->connection->beginTransaction();
         try {
             foreach ([
@@ -455,14 +500,12 @@ class AnimalController extends AbstractController
         @rmdir($publico . '/uploads/animales/' . $id);
 
         try {
-            $codigo = $oldRow['CODIGO_IDENTIFICACION'] ?? '';
-            $nombre = $oldRow['NOMBRE'] ?? '';
             $this->auditoria->registrar(
                 tabla: 'ANIMAL',
                 operacion: 'ELIMINAR',
                 idRegistro: $id,
-                descripcion: "Eliminación de animal {$codigo} - {$nombre}",
-                datosAnt: $oldRow,
+                descripcion: "Eliminación de la {$cabra}",
+                datosAnt: $ficha,
             );
         } catch (\Throwable) {}
 
@@ -540,6 +583,8 @@ class AnimalController extends AbstractController
             $this->connection->executeStatement('UPDATE ANIMAL SET foto_url = :f WHERE id_animal = :id', ['f' => $ruta, 'id' => $id]);
         }
 
+        $this->auditarFoto('CREAR', $id, 'Foto agregada a', $vista);
+
         return $this->json(['success' => true, 'data' => $this->listarFotos($id)], Response::HTTP_CREATED);
     }
 
@@ -559,7 +604,7 @@ class AnimalController extends AbstractController
     #[Route('/fotos/{idFoto}', name: 'api_animales_fotos_eliminar', methods: ['DELETE'], requirements: ['idFoto' => '\d+'])]
     public function eliminarFotoGaleria(int $idFoto): JsonResponse
     {
-        $f = $this->connection->fetchAssociative('SELECT id_animal, ruta FROM ANIMAL_FOTO WHERE id_foto = :id', ['id' => $idFoto]);
+        $f = $this->connection->fetchAssociative('SELECT id_animal, ruta, tipo_vista FROM ANIMAL_FOTO WHERE id_foto = :id', ['id' => $idFoto]);
         if (!$f) {
             return $this->json(['error' => 'Foto no encontrada'], Response::HTTP_NOT_FOUND);
         }
@@ -578,7 +623,103 @@ class AnimalController extends AbstractController
             $this->connection->executeStatement('UPDATE ANIMAL SET foto_url = :f WHERE id_animal = :id', ['f' => $otra ?: null, 'id' => $idAnimal]);
         }
 
+        $this->auditarFoto('ELIMINAR', $idAnimal, 'Foto eliminada de', (string) $f['TIPO_VISTA']);
+
         return $this->json(['success' => true, 'data' => $this->listarFotos($idAnimal)]);
+    }
+
+    private function auditarFoto(string $operacion, int $idAnimal, string $texto, string $vista): void
+    {
+        try {
+            $datos = ['Vista' => $vista];
+            $this->auditoria->registrar(tabla: 'ANIMAL_FOTO', operacion: $operacion, idRegistro: $idAnimal,
+                descripcion: "{$texto} la {$this->auditoria->cabra($idAnimal)}",
+                datosAnt: $operacion === 'ELIMINAR' ? $datos : [], datosNuevos: $operacion === 'CREAR' ? $datos : []);
+        } catch (\Throwable) {}
+    }
+
+    /** La ficha con títulos legibles, para comparar antes y después en la auditoría. */
+    private function fichaAuditoria(int $id): array
+    {
+        $r = $this->connection->fetchAssociative(
+            "SELECT a.*, r.nombre_raza, c.nombre AS nombre_corral, TO_CHAR(a.fecha_nacimiento, 'YYYY-MM-DD') AS nacimiento, "
+            . self::SQL_ORIGEN . ', ' . self::SQL_PESO_ACTUAL . '
+               FROM ANIMAL a LEFT JOIN RAZA r ON r.id_raza = a.id_raza LEFT JOIN CORRAL c ON c.id_corral = a.id_corral
+              WHERE a.id_animal = :id', ['id' => $id]
+        );
+        return !$r ? [] : [
+            'Chapeta nueva' => $r['CHAPETA_NUEVA'], 'Chapeta vieja' => $r['CHAPETA_VIEJA'], 'Nombre' => $r['NOMBRE'],
+            'Sexo' => $r['SEXO'], 'Raza' => $r['NOMBRE_RAZA'], 'Fecha de nacimiento' => $r['NACIMIENTO'], 'Fecha de ingreso' => $r['INGRESO'],
+            'Color' => $r['COLOR_PELAJE'], 'Propósito' => $r['PROPOSITO'], 'Peso al nacer (kg)' => $r['PESO_NACIMIENTO_KG'],
+            'Peso actual (kg)' => $r['PESO_ACTUAL'], 'Corral' => $r['NOMBRE_CORRAL'], 'Estado' => $r['ESTADO'], 'Motivo del estado' => $r['MOTIVO_ESTADO'],
+            'Tipo de estado' => $r['ESTADO_PRODUCTIVO'], 'Padre' => $r['CODIGO_PADRE'], 'Madre' => $r['CODIGO_MADRE'],
+            'Observaciones' => $r['OBSERVACIONES'] !== null ? mb_substr((string) $r['OBSERVACIONES'], 0, 300) : null,
+        ];
+    }
+
+    private static function errorIngreso(?string $ingreso, ?string $nacimiento): ?string
+    {
+        if (!$ingreso) {
+            return null;
+        }
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $ingreso)) {
+            return 'La fecha de ingreso no es válida.';
+        }
+        return $nacimiento && $ingreso < $nacimiento ? 'La fecha de ingreso no puede ser anterior a la de nacimiento.' : null;
+    }
+
+    /**
+     * Padre y madre escritos en la ficha. Si el código es de un animal registrado se
+     * vincula en la genealogía; si no, se guarda el código tal como se escribió.
+     * Devuelve solo los que cambiaron: ['padre' => ['id' => ?int, 'ref' => ?string]], o un mensaje de error.
+     */
+    private function leerPadres(array $data, ?int $id = null): array|string
+    {
+        $actual = $id ? $this->fichaAuditoria($id) : [];
+        $cambios = [];
+        foreach (['padre' => ['codigoPadre', 'Padre', 'macho'], 'madre' => ['codigoMadre', 'Madre', 'hembra']] as $cual => [$campo, $titulo, $sexo]) {
+            if (!array_key_exists($campo, $data)) {
+                continue;
+            }
+            $codigo = trim((string) $data[$campo]);
+            if ($codigo === (string) ($actual[$titulo] ?? '')) {
+                continue;
+            }
+            if (mb_strlen($codigo) > 50) {
+                return "El código " . ($cual === 'padre' ? 'del padre' : 'de la madre') . ' es demasiado largo.';
+            }
+            $encontrados = $codigo === '' ? [] : $this->connection->fetchAllAssociative(
+                'SELECT id_animal, sexo FROM ANIMAL
+                  WHERE UPPER(:c) IN (UPPER(codigo_identificacion), UPPER(chapeta_nueva), UPPER(chapeta_vieja)) AND id_animal <> :id
+                  ORDER BY CASE WHEN UPPER(chapeta_nueva) = UPPER(:c) THEN 0 ELSE 1 END, id_animal',
+                ['c' => $codigo, 'id' => $id ?? 0]
+            );
+            $validos = array_values(array_filter($encontrados, fn($a) => $a['SEXO'] === $sexo));
+            if ($encontrados && !$validos) {
+                return $cual === 'padre' ? "La chapeta {$codigo} es de una hembra: no puede ser el padre." : "La chapeta {$codigo} es de un macho: no puede ser la madre.";
+            }
+            $idPadre = $validos ? (int) $validos[0]['ID_ANIMAL'] : null;
+            if ($idPadre && $id && $this->connection->fetchOne(
+                'SELECT COUNT(*) FROM GENEALOGIA WHERE id_animal = :p
+                  START WITH id_padre = :id OR id_madre = :id
+                  CONNECT BY NOCYCLE id_padre = PRIOR id_animal OR id_madre = PRIOR id_animal', ['p' => $idPadre, 'id' => $id]
+            )) {
+                return "La chapeta {$codigo} es de una cría o descendiente de este animal.";
+            }
+            $cambios[$cual] = ['id' => $idPadre, 'ref' => $idPadre || $codigo === '' ? null : $codigo];
+        }
+        return $cambios;
+    }
+
+    private function guardarPadres(int $id, array $cambios): void
+    {
+        foreach ($cambios as $cual => $c) { // $cual solo puede ser 'padre' o 'madre'
+            $this->connection->executeStatement("UPDATE ANIMAL SET {$cual}_ref = :r WHERE id_animal = :id", ['r' => $c['ref'], 'id' => $id]);
+            $filas = $this->connection->executeStatement("UPDATE GENEALOGIA SET id_{$cual} = :p WHERE id_animal = :id", ['p' => $c['id'], 'id' => $id]);
+            if (!$filas && $c['id']) {
+                $this->connection->executeStatement("INSERT INTO GENEALOGIA (id_animal, id_{$cual}) VALUES (:id, :p)", ['id' => $id, 'p' => $c['id']]);
+            }
+        }
     }
 
     private function listarFotos(int $idAnimal): array

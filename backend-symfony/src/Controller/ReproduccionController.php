@@ -141,7 +141,7 @@ class ReproduccionController extends AbstractController
                 tabla: 'REPRODUCCION',
                 operacion: 'CREAR',
                 idRegistro: $newId ?: null,
-                descripcion: "Registro de servicio reproductivo ({$tipoServicio}) para hembra ID {$idHembra}",
+                descripcion: "Registro de servicio reproductivo ({$tipoServicio}) de la {$this->auditoria->cabra($idHembra)}",
                 datosNuevos: [
                     'idHembra'     => $idHembra,
                     'idMacho'      => $idMacho,
@@ -286,7 +286,7 @@ class ReproduccionController extends AbstractController
                 tabla: 'REPRODUCCION',
                 operacion: 'ACTUALIZAR',
                 idRegistro: $id,
-                descripcion: "Registro de parto ({$numCrias} cría(s)) y alta automática de crías para hembra ID {$idHembra}",
+                descripcion: "Registro de parto ({$numCrias} cría(s)) y alta automática de crías de la {$this->auditoria->cabra($idHembra)}",
                 datosNuevos: ['fechaPartoReal' => $fechaReal, 'numeroCrias' => $numCrias, 'crias' => $criasCreadas],
             );
         } catch (\Throwable) {}
@@ -363,9 +363,9 @@ class ReproduccionController extends AbstractController
                 tabla: 'REPRODUCCION',
                 operacion: 'ACTUALIZAR',
                 idRegistro: $id,
-                descripcion: "Actualización de registro reproductivo ID {$id}",
-                datosAnt: $oldRow ?: [],
-                datosNuevos: $data,
+                descripcion: "Actualización de la monta de la {$this->auditoria->cabra($oldRow['ID_HEMBRA'])}",
+                datosAnt: $oldRow,
+                datosNuevos: $this->connection->fetchAssociative('SELECT * FROM REPRODUCCION WHERE id_reproduccion = :id', ['id' => $id]) ?: [],
             );
         } catch (\Throwable) {}
 

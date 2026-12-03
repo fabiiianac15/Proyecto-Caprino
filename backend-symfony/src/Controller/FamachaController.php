@@ -111,7 +111,7 @@ class FamachaController extends AbstractController
                 tabla: 'FAMACHA',
                 operacion: 'CREAR',
                 idRegistro: null,
-                descripcion: "Evaluación FAMACHA score {$puntuacion} para animal ID {$idAnimal}",
+                descripcion: "Evaluación FAMACHA score {$puntuacion} de la {$this->auditoria->cabra($idAnimal)}",
                 datosNuevos: $data,
             );
         } catch (\Throwable) {}
@@ -133,6 +133,9 @@ class FamachaController extends AbstractController
         if ($puntuacion !== null && !in_array((int) $puntuacion, [1, 2, 3, 4, 5])) {
             return $this->json(['error' => 'puntuacion debe ser un valor entre 1 y 5'], Response::HTTP_BAD_REQUEST);
         }
+
+        $fila = fn() => $this->connection->fetchAssociative('SELECT * FROM FAMACHA WHERE id_registro = :id', ['id' => $id]) ?: [];
+        $antes = $fila();
 
         try {
             $sets = "puntuacion = NVL(:pun, puntuacion),
@@ -164,12 +167,19 @@ class FamachaController extends AbstractController
             return $this->json(['error' => 'Error al actualizar la evaluación.'], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
 
+        try {
+            $this->auditoria->registrar(tabla: 'FAMACHA', operacion: 'ACTUALIZAR', idRegistro: $id,
+                descripcion: "Actualización de FAMACHA de la {$this->auditoria->cabra($antes['ID_ANIMAL'] ?? 0)}", datosAnt: $antes, datosNuevos: $fila());
+        } catch (\Throwable) {}
+
         return $this->json(['success' => true, 'message' => 'Evaluación actualizada']);
     }
 
     #[Route('/{id}', name: 'api_famacha_delete', methods: ['DELETE'], requirements: ['id' => '\d+'])]
     public function delete(int $id): JsonResponse
     {
+        $antes = $this->connection->fetchAssociative('SELECT * FROM FAMACHA WHERE id_registro = :id', ['id' => $id]) ?: [];
+
         try {
             $this->connection->executeStatement(
                 'DELETE FROM FAMACHA WHERE id_registro = :id',
@@ -178,6 +188,11 @@ class FamachaController extends AbstractController
         } catch (\Throwable) {
             return $this->json(['error' => 'Error al eliminar la evaluación.'], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
+
+        try {
+            $this->auditoria->registrar(tabla: 'FAMACHA', operacion: 'ELIMINAR', idRegistro: $id,
+                descripcion: "Eliminación de un FAMACHA de la {$this->auditoria->cabra($antes['ID_ANIMAL'] ?? 0)}", datosAnt: $antes);
+        } catch (\Throwable) {}
 
         return $this->json(['success' => true, 'message' => 'Evaluación eliminada']);
     }

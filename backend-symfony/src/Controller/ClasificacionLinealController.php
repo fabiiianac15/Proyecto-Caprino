@@ -420,7 +420,7 @@ class ClasificacionLinealController extends AbstractController
                 tabla: 'EVALUACION_LINEAL',
                 operacion: 'CREAR',
                 idRegistro: $idEval,
-                descripcion: "Clasificación lineal {$r['categoria']} ({$r['puntFinal']} pts) animal ID {$in['idAnimal']}",
+                descripcion: "Clasificación lineal {$r['categoria']} ({$r['puntFinal']} pts) de la {$this->auditoria->cabra($in['idAnimal'])}",
             );
         } catch (\Throwable) {}
 
@@ -473,7 +473,7 @@ class ClasificacionLinealController extends AbstractController
                 tabla: 'EVALUACION_LINEAL',
                 operacion: 'ACTUALIZAR',
                 idRegistro: $id,
-                descripcion: "Clasificación lineal {$r['categoria']} ({$r['puntFinal']} pts) animal ID {$in['idAnimal']}",
+                descripcion: "Clasificación lineal {$r['categoria']} ({$r['puntFinal']} pts) de la {$this->auditoria->cabra($in['idAnimal'])}",
             );
         } catch (\Throwable) {}
 

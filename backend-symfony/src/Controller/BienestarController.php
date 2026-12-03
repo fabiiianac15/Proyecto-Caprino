@@ -357,6 +357,9 @@ class BienestarController extends AbstractController
         $rutas = $this->connection->fetchFirstColumn(
             'SELECT ruta_archivo FROM EVAL_BIENESTAR_FOTO WHERE id_evaluacion = :id', ['id' => $id]
         );
+        $antes = $this->connection->fetchAssociative(
+            "SELECT TO_CHAR(fecha_evaluacion, 'YYYY-MM-DD') AS fecha, evaluadores, estado FROM EVALUACION_BIENESTAR WHERE id_evaluacion = :id", ['id' => $id]
+        ) ?: [];
         try {
             $this->connection->executeStatement(
                 'DELETE FROM EVALUACION_BIENESTAR WHERE id_evaluacion = :id',
@@ -373,7 +376,7 @@ class BienestarController extends AbstractController
 
         try {
             $this->auditoria->registrar(tabla: 'EVALUACION_BIENESTAR', operacion: 'ELIMINAR', idRegistro: $id,
-                descripcion: 'Evaluación de bienestar eliminada');
+                descripcion: 'Eliminación de la evaluación de bienestar del ' . ($antes['FECHA'] ?? '?'), datosAnt: $antes);
         } catch (\Throwable) {}
 
         return $this->json(['success' => true, 'message' => 'Evaluación eliminada']);

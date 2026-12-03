@@ -80,7 +80,8 @@ class AuthController extends AbstractController
                     'email'  => $email,
                     'rol'    => $rol,
                 ],
-                idUsuario: null,
+                idUsuario: $userId,
+                nombreUsuario: $nombre,
             );
         } catch (\Throwable) {}
 

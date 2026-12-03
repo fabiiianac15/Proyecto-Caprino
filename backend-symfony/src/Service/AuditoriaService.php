@@ -25,8 +25,18 @@ class AuditoriaService
         'DELETE'     => 'DELETE',
     ];
 
+    /** Cómo se nombra una cabra en la auditoría: "cabra 0168 (Luna)". */
+    public function cabra(mixed $idAnimal): string
+    {
+        $a = $this->connection->fetchAssociative(
+            'SELECT NVL(NVL(chapeta_nueva, chapeta_vieja), codigo_identificacion) AS chapeta, nombre FROM ANIMAL WHERE id_animal = :id',
+            ['id' => (int) $idAnimal]
+        );
+        return $a ? 'cabra ' . $a['CHAPETA'] . ($a['NOMBRE'] ? " ({$a['NOMBRE']})" : '') : "animal ID {$idAnimal}";
+    }
+
     /**
-     * Registra una acción en la tabla AUDITORIA.
+     * Registra una acción en la tabla AUDITORIA (la hora se guarda en UTC).
      *
      * @param string     $tabla          Nombre de la tabla afectada (ej: 'ANIMAL')
      * @param string     $operacion      'INSERT'|'UPDATE'|'DELETE' (o alias: 'CREAR'|'ACTUALIZAR'|'ELIMINAR')
@@ -65,7 +75,7 @@ class AuditoriaService
                 id_usuario, nombre_usuario, descripcion, fecha_operacion, ip_origen)
              VALUES
                (:tabla, :op, :idReg, :ant, :nue,
-                :uid, :unom, :desc, CURRENT_TIMESTAMP, :ip)",
+                :uid, :unom, :desc, SYS_EXTRACT_UTC(SYSTIMESTAMP), :ip)",
             [
                 'tabla'  => strtoupper($tabla),
                 'op'     => strtoupper($operacion),
@@ -74,7 +84,7 @@ class AuditoriaService
                 'nue'    => $datosNuevos ? json_encode($datosNuevos, JSON_UNESCAPED_UNICODE) : null,
                 'uid'    => $idUsuario,
                 'unom'   => $nombreUsuario,
-                'desc'   => $descripcion,
+                'desc'   => mb_strcut($descripcion, 0, 500),
                 'ip'     => $ip,
             ]
         );

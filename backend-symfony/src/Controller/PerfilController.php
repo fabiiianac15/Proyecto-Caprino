@@ -13,7 +13,7 @@ use Symfony\Component\Routing\Annotation\Route;
 #[Route('/api/perfil')]
 class PerfilController extends AbstractController
 {
-    public function __construct(private Connection $connection) {}
+    public function __construct(private Connection $connection, private \App\Service\AuditoriaService $auditoria) {}
 
     // ─── GET /api/perfil ────────────────────────────────────────────────────────
     #[Route('', name: 'api_perfil_get', methods: ['GET'])]
@@ -115,6 +115,11 @@ class PerfilController extends AbstractController
             $this->connection->executeStatement($sql, $params);
         }
 
+        // Sin copiar los datos: son personales
+        try {
+            $this->auditoria->registrar(tabla: 'USUARIO', operacion: 'ACTUALIZAR', idRegistro: $id, descripcion: 'Actualizó los datos de su perfil');
+        } catch (\Throwable) {}
+
         return $this->json(['success' => true, 'message' => 'Perfil actualizado correctamente']);
     }
 
@@ -154,6 +159,10 @@ class PerfilController extends AbstractController
             'UPDATE USUARIO SET password_hash = :hash WHERE id_usuario = :id',
             ['hash' => $nuevoHash, 'id' => $user->getId()]
         );
+
+        try {
+            $this->auditoria->registrar(tabla: 'USUARIO', operacion: 'ACTUALIZAR', idRegistro: $user->getId(), descripcion: 'Cambió su contraseña');
+        } catch (\Throwable) {}
 
         return $this->json(['success' => true, 'message' => 'Contraseña actualizada correctamente']);
     }

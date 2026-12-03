@@ -141,7 +141,7 @@ class SaludController extends AbstractController
                 tabla: 'SALUD',
                 operacion: 'CREAR',
                 idRegistro: $newId ?: null,
-                descripcion: "Registro de evento de salud ({$tipo}) para animal ID {$idAnimal}",
+                descripcion: "Registro de evento de salud ({$tipo}) de la {$this->auditoria->cabra($idAnimal)}",
                 datosNuevos: [
                     'idAnimal'              => $idAnimal,
                     'tipoRegistro'          => $tipo,
@@ -177,7 +177,7 @@ class SaludController extends AbstractController
                 tabla: 'SALUD',
                 operacion: 'ELIMINAR',
                 idRegistro: $id,
-                descripcion: "Eliminación de registro de salud ID {$id}",
+                descripcion: "Eliminación de un registro de salud de la {$this->auditoria->cabra($oldRow['ID_ANIMAL'] ?? 0)}",
                 datosAnt: $oldRow ?: [],
             );
         } catch (\Throwable) {}

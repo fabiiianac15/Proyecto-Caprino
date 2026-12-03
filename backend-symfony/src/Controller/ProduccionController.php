@@ -117,7 +117,7 @@ class ProduccionController extends AbstractController
                 tabla: 'PRODUCCION_LECHE',
                 operacion: 'CREAR',
                 idRegistro: $newId ?: null,
-                descripcion: "Registro de producción de leche para animal ID {$idAnimal} - {$litros} litros ({$turno})",
+                descripcion: "Registro de producción de leche de la {$this->auditoria->cabra($idAnimal)} - {$litros} litros ({$turno})",
                 datosNuevos: [
                     'idAnimal'        => $idAnimal,
                     'fechaProduccion' => $fecha,
@@ -152,7 +152,7 @@ class ProduccionController extends AbstractController
                 tabla: 'PRODUCCION_LECHE',
                 operacion: 'ELIMINAR',
                 idRegistro: $id,
-                descripcion: "Eliminación de registro de producción de leche ID {$id}",
+                descripcion: "Eliminación de un registro de leche de la {$this->auditoria->cabra($oldRow['ID_ANIMAL'] ?? 0)}",
                 datosAnt: $oldRow ?: [],
             );
         } catch (\Throwable) {}

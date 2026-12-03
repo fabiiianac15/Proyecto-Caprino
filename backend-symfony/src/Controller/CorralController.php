@@ -123,6 +123,8 @@ class CorralController extends AbstractController
     public function update(int $id, Request $request): JsonResponse
     {
         $d = json_decode($request->getContent(), true) ?? [];
+        $fila = fn() => $this->connection->fetchAssociative('SELECT * FROM CORRAL WHERE id_corral = :id', ['id' => $id]) ?: [];
+        $antes = $fila();
 
         $this->connection->executeStatement(
             "UPDATE CORRAL SET
@@ -148,6 +150,11 @@ class CorralController extends AbstractController
             ]
         );
 
+        try {
+            $this->auditoria->registrar(tabla: 'CORRAL', operacion: 'ACTUALIZAR', idRegistro: $id,
+                descripcion: 'Actualización del corral ' . ($antes['NOMBRE'] ?? $id), datosAnt: $antes, datosNuevos: $fila());
+        } catch (\Throwable) {}
+
         return $this->json(['success' => true]);
     }
 
@@ -168,6 +175,12 @@ class CorralController extends AbstractController
         // Soltar referencias y desactivar (conserva historial)
         $this->connection->executeStatement('UPDATE ANIMAL SET id_corral = NULL WHERE id_corral = :id', ['id' => $id]);
         $this->connection->executeStatement("UPDATE CORRAL SET estado = 'inactivo' WHERE id_corral = :id", ['id' => $id]);
+
+        try {
+            $corral = $this->connection->fetchAssociative('SELECT * FROM CORRAL WHERE id_corral = :id', ['id' => $id]) ?: [];
+            $this->auditoria->registrar(tabla: 'CORRAL', operacion: 'ELIMINAR', idRegistro: $id,
+                descripcion: 'Eliminación del corral ' . ($corral['NOMBRE'] ?? $id), datosAnt: $corral);
+        } catch (\Throwable) {}
 
         return $this->json(['success' => true]);
     }
