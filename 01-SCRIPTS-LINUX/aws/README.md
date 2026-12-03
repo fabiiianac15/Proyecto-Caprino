@@ -29,6 +29,7 @@ Copias de lo que está instalado, para reconstruir el servidor si hace falta:
 - `nginx-caprino.conf` → `/etc/nginx/sites-available/caprino` (subidas de 12 MB, gzip, caché de `/assets`).
 - `php-99-caprino.ini` → `/etc/php/8.2/fpm/conf.d/` (fotos de hasta 10 MB).
 - `php-fpm-pool-env.conf` → línea `env[TNS_ADMIN]` del pool de PHP-FPM.
+- En `/etc/php/8.2/fpm/php-fpm.conf`: `process_control_timeout = 20s`, para que recargar PHP al desplegar espere los guardados en curso.
 - `caprino-ml.service` → `/etc/systemd/system/`.
 - `caprino-ml.service.d-ollama.conf` → `/etc/systemd/system/caprino-ml.service.d/ollama.conf`.
 - `ollama.service.d-capriva.conf` → `/etc/systemd/system/ollama.service.d/capriva.conf`.

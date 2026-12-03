@@ -217,7 +217,8 @@ Arriba aparece el título **Inventario de Animales**, cuántos animales hay en l
 
 - Una **barra de búsqueda**.
 - Unos **botones de estado**: Activos, Vendidos, Muertos, Donados, Descartados y Todos. Al entrar está seleccionado **Activos**, es decir, los animales que siguen en la granja.
-- Los botones **Recargar**, **Filtros**, **CSV** y **Nuevo animal**.
+- Las opciones de **Tipo de estado** (Producción, Seca, Preñada, Cabretona, Cabrita) y de **Propósito**.
+- Los botones **Recargar**, **CSV**, **Nuevo animal** y **Filtros**.
 
 Cada animal aparece en una tarjeta con sus fotos, si es macho o hembra, su estado, su tipo de estado (si es hembra), el nombre, las chapetas, la raza, la edad, el peso y el corral. Si tiene varias fotos, páselas con las flechas o deslizando el dedo. Cada foto se ve completa.
 
@@ -225,19 +226,31 @@ En las chapetas, la letra **N** indica la chapeta nueva y la **V** la vieja.
 
 ### Buscar un animal
 
-Escriba en la barra de búsqueda el número de la chapeta (nueva o vieja) o el nombre. La lista se filtra mientras escribe.
+Escriba en la barra de búsqueda la chapeta (nueva o vieja), el nombre, la raza, el corral, el propósito, el tipo de estado o el color. La lista cambia mientras escribe.
 
-Si no aparece, revise el botón de estado. Un animal vendido no sale en "Activos"; toque **Todos** para buscar en todo el historial.
+- No importan las mayúsculas, las tildes ni los espacios: "66u" encuentra la chapeta "66 U".
+- Puede juntar palabras: "saanen leche" muestra las Saanen de leche.
+- La chapeta igual a la que escribió sale primero.
 
-### Filtrar por sexo o raza
+Si el animal está en otro estado (por ejemplo, vendido), el sistema lo avisa y muestra el botón **Ver en todos los estados**.
 
-1. Haga clic en **Filtros**.
-2. Escoja el **Sexo** (Macho o Hembra) o la **Raza**.
-3. Para volver a ver todo, haga clic en **Limpiar filtros**.
+### Filtrar la lista
+
+Toque una opción para ponerla y tóquela otra vez para quitarla. El número al lado dice cuántos animales hay con esa opción. En el teléfono, deslice la fila para ver las demás.
+
+- **Estado**: se escoge uno solo. **Todos** incluye a los muertos.
+- **Tipo de estado** (solo hembras) y **Propósito**: puede escoger varios.
+- Con el botón **Filtros** salen **Sexo**, **Raza**, **Corral**, **Edad**, **Último peso**, **Color** y **Fotos**.
+
+Si escoge dos opciones del mismo grupo, salen las que cumplan cualquiera de las dos (Seca o Preñada). Si escoge de grupos distintos, deben cumplir ambos (Preñada y de Leche).
+
+Las opciones **Sin definir**, **Sin corral**, **Sin pesar** y **Sin foto** sirven para encontrar las cabras a las que les falta ese dato.
+
+En **Ordenar** puede ponerlas por chapeta, últimas registradas, peso o edad. **Limpiar filtros** quita todo. Al abrir un expediente y volver, los filtros siguen puestos.
 
 ### Descargar la lista
 
-El botón **CSV** descarga un archivo con los animales que se ven en ese momento (con chapetas, nombre, sexo, raza, estado, corral y lote). El archivo se abre en Excel.
+El botón **CSV** descarga un archivo con los animales que se ven en ese momento (con chapetas, nombre, sexo, raza, estado, tipo de estado, propósito, nacimiento, peso, color, corral y lote). El archivo se abre en Excel.
 
 ### Registrar un animal nuevo
 
