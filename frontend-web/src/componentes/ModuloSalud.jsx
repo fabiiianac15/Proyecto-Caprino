@@ -114,14 +114,14 @@ const ModuloSalud = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       {/* ── Hero ── */}
-      <div className="bg-gradient-to-br from-blue-600 to-blue-900 rounded-2xl shadow-lg p-7 text-white relative overflow-hidden mb-5">
+      <div className="bg-gradient-to-br from-blue-600 to-blue-900 rounded-2xl shadow-lg p-5 sm:p-7 text-white relative overflow-hidden mb-5">
         <div className="absolute inset-0 opacity-10 pointer-events-none select-none flex items-center justify-end pr-8">
           <Syringe className="w-48 h-48 text-white" />
         </div>
         <div className="relative">
           <div className="flex items-center justify-between gap-3 mb-1">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center">
+              <div className="shrink-0 w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center">
                 <Activity className="w-6 h-6 text-white" />
               </div>
               <div>
@@ -160,7 +160,7 @@ const ModuloSalud = () => {
             onChange={e => setFiltros({ ...filtros, busqueda: e.target.value })}
             className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-gray-50" />
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {[['', 'Todos'], ['vacuna', 'Vacunas'], ['enfermedad', 'Enfermedades'], ['tratamiento', 'Tratamientos']].map(([v, l]) => (
             <button key={v} onClick={() => setFiltros({ ...filtros, tipo: v })}
               className={`px-3 py-2.5 text-xs font-medium rounded-xl border transition-colors ${filtros.tipo === v ? 'bg-blue-600 text-white border-blue-600' : 'border-gray-200 text-gray-600 hover:bg-gray-50'}`}>

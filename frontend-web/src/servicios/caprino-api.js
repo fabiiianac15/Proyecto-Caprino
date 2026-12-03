@@ -171,6 +171,8 @@ export const animalesAPI = {
         motivoEstado: animalData.motivoEstado,
         estadoProductivo: animalData.estadoProductivo,
         idCorral: animalData.idCorral,
+        proposito: animalData.proposito,
+        pesoActual: animalData.pesoActual,
       };
 
       const response = await apiFetch(`${API_BASE_URL}/animales`, {
@@ -213,6 +215,8 @@ export const animalesAPI = {
       motivoEstado: animalData.motivoEstado,
       estadoProductivo: animalData.estadoProductivo,
       idCorral: animalData.idCorral,
+      proposito: animalData.proposito,
+      pesoActual: animalData.pesoActual,
     };
 
     // Chapetas: solo enviarlas si vienen definidas (el backend las actualiza condicionalmente)

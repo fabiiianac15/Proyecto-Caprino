@@ -5,6 +5,8 @@ import {
   AlertCircle, User, Tag, Calendar, Weight, AlertTriangle, X, Edit2, RefreshCw, FileText
 } from 'lucide-react';
 import { animalesAPI, razasAPI } from '../servicios/caprino-api';
+import GaleriaAnimal from './GaleriaAnimal';
+import CarruselFotos from './CarruselFotos';
 import { ESTADOS_PRODUCTIVOS } from '../utilidades/formateo';
 import { nombreValido, chapetaPrincipal, etiquetaAnimal } from '../utilidades/formateo';
 
@@ -110,8 +112,8 @@ const ListaAnimales = ({ onEditar, onNuevo }) => {
       await animalesAPI.delete(modalEliminar.animal.id);
       setModalEliminar({ mostrar: false, animal: null });
       cargarAnimales();
-    } catch {
-      alert('Error al dar de baja el animal.');
+    } catch (e) {
+      alert(e.message || 'No se pudo eliminar la cabra.');
       setModalEliminar({ mostrar: false, animal: null });
     }
   };
@@ -137,7 +139,7 @@ const ListaAnimales = ({ onEditar, onNuevo }) => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button onClick={cargarAnimales} className="p-2 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-lg transition-colors" title="Recargar">
               <RefreshCw className="w-4 h-4" />
             </button>
@@ -244,23 +246,23 @@ const ListaAnimales = ({ onEditar, onNuevo }) => {
         </div>
       )}
 
-      {/* ── Modal: Confirmar baja ── */}
+      {/* ── Modal: Confirmar eliminación ── */}
       {modalEliminar.mostrar && (
         <Modal onCerrar={() => setModalEliminar({ mostrar: false, animal: null })}>
           <div className="text-center">
             <div className="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
               <AlertTriangle className="w-6 h-6 text-red-500" />
             </div>
-            <h3 className="text-lg font-bold text-gray-800 mb-2">¿Dar de baja?</h3>
+            <h3 className="text-lg font-bold text-gray-800 mb-2">¿Eliminar esta cabra?</h3>
             <p className="text-gray-500 text-sm mb-1">
-              <span className="font-semibold text-gray-700">{etiquetaAnimal(chapetaPrincipal(modalEliminar.animal), modalEliminar.animal?.nombre)}</span> quedará en estado <em>muerto</em>.
+              <span className="font-semibold text-gray-700">{etiquetaAnimal(chapetaPrincipal(modalEliminar.animal), modalEliminar.animal?.nombre)}</span> se borra del sistema con sus fotos, pesajes, ordeños, partos y registros de salud. No se puede deshacer.
             </p>
-            <p className="text-xs text-gray-400 mb-6">El registro se conserva para auditoría.</p>
+            <p className="text-sm text-gray-500 mb-6">Si la cabra murió o se vendió, no la elimine: entre a <b>Editar</b> y cambie su estado.</p>
             <div className="flex gap-3">
               <button onClick={() => setModalEliminar({ mostrar: false, animal: null })}
                 className="flex-1 py-2 border border-gray-200 text-gray-600 rounded-lg hover:bg-gray-50 text-sm font-medium">Cancelar</button>
               <button onClick={eliminarAnimal}
-                className="flex-1 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium">Dar de baja</button>
+                className="flex-1 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg text-sm font-medium">Eliminar</button>
             </div>
           </div>
         </Modal>
@@ -271,8 +273,8 @@ const ListaAnimales = ({ onEditar, onNuevo }) => {
         <Modal onCerrar={() => setModalDetalles({ mostrar: false, animal: null })} ancho="max-w-xl">
           <div>
             {/* Header modal */}
-            <div className="flex items-start justify-between mb-5">
-              <div>
+            <div className="flex flex-wrap items-start justify-between gap-3 mb-5 pr-8">
+              <div className="min-w-0">
                 <h3 className="text-xl font-bold text-gray-800">{nombreValido(modalDetalles.animal.nombre) || <span className="font-mono">Chapeta {chapetaPrincipal(modalDetalles.animal)}</span>}</h3>
                 <div className="flex flex-wrap gap-1.5 mt-1">
                   {modalDetalles.animal.chapetaNueva && (
@@ -286,7 +288,7 @@ const ListaAnimales = ({ onEditar, onNuevo }) => {
                   )}
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${modalDetalles.animal.sexo === 'macho' ? 'bg-blue-100 text-blue-700' : 'bg-pink-100 text-pink-700'}`}>
                   {modalDetalles.animal.sexo === 'macho' ? '♂ Macho' : '♀ Hembra'}
                 </span>
@@ -301,17 +303,9 @@ const ListaAnimales = ({ onEditar, onNuevo }) => {
               </div>
             </div>
 
-            {/* Foto */}
-            <div className="h-52 bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl overflow-hidden mb-5 border border-gray-100">
-              {modalDetalles.animal.fotoUrl ? (
-                <img src={modalDetalles.animal.fotoUrl} alt={modalDetalles.animal.nombre}
-                  className="w-full h-full object-cover"
-                  onError={e => { e.target.style.display = 'none'; }} />
-              ) : (
-                <div className="flex items-center justify-center h-full text-gray-300">
-                  <User className="w-16 h-16" />
-                </div>
-              )}
+            {/* Fotos: todas, en carrusel */}
+            <div className="mb-5">
+              <GaleriaAnimal idAnimal={modalDetalles.animal.id} sexo={modalDetalles.animal.sexo} editable={false} alto="h-72 sm:h-96" />
             </div>
 
             {/* Grid de datos */}
@@ -320,7 +314,9 @@ const ListaAnimales = ({ onEditar, onNuevo }) => {
                 ['Raza',           modalDetalles.animal.nombreRaza || '—'],
                 ['Edad',           calcularEdad(modalDetalles.animal.fechaNacimiento)],
                 ['Peso nacimiento',modalDetalles.animal.pesoNacimiento ? `${modalDetalles.animal.pesoNacimiento} kg` : '—'],
+                ['Peso actual',    modalDetalles.animal.pesoActual ? `${modalDetalles.animal.pesoActual} kg` : '—'],
                 ['Color pelaje',   modalDetalles.animal.colorPelaje || '—'],
+                ['Propósito',      modalDetalles.animal.proposito || '—'],
                 ['Corral',         modalDetalles.animal.nombreCorral ? `${modalDetalles.animal.nombreCorral}${modalDetalles.animal.loteCorral ? ` · ${modalDetalles.animal.loteCorral}` : ''}` : '—'],
                 ['Lote',           modalDetalles.animal.loteCorral || '—'],
               ].map(([k, v]) => (
@@ -366,21 +362,21 @@ const ListaAnimales = ({ onEditar, onNuevo }) => {
 
 // ── Tarjeta de animal ─────────────────────────────────────────────────────────
 function TarjetaAnimal({ animal, calcularEdad, onEditar, onVer, onEliminar, onPesaje, onExpediente }) {
+  const fotos = (animal.fotos?.length ? animal.fotos : animal.fotoUrl ? [{ url: animal.fotoUrl }] : [])
+    .map((f) => ({ key: f.url, url: f.url, etiqueta: `Foto de ${etiquetaAnimal(chapetaPrincipal(animal), animal.nombre)}` }));
   return (
     <div className="bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow overflow-hidden group">
       {/* Foto */}
-      <div className="h-44 bg-gradient-to-br from-green-50 to-emerald-50 relative overflow-hidden">
-        {animal.fotoUrl ? (
-          <img src={animal.fotoUrl} alt={animal.nombre}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-            onError={e => { e.target.style.display = 'none'; }} />
+      <div className="h-64 bg-gradient-to-br from-green-50 to-emerald-50 relative overflow-hidden">
+        {fotos.length ? (
+          <CarruselFotos compacto alto="h-64" items={fotos} />
         ) : (
           <div className="flex items-center justify-center h-full text-gray-300">
             <User className="w-14 h-14" />
           </div>
         )}
         {/* Badges sobre la foto */}
-        <div className="absolute top-2 left-2 right-2 flex items-center justify-between">
+        <div className="absolute top-2 left-2 right-2 flex items-center justify-between gap-1 pointer-events-none">
           <span className={`text-xs font-semibold px-2 py-0.5 rounded-full backdrop-blur-sm ${animal.sexo === 'macho' ? 'bg-blue-100/90 text-blue-700' : 'bg-pink-100/90 text-pink-700'}`}>
             {animal.sexo === 'macho' ? '♂' : '♀'} {animal.sexo === 'macho' ? 'Macho' : 'Hembra'}
           </span>
@@ -421,7 +417,8 @@ function TarjetaAnimal({ animal, calcularEdad, onEditar, onVer, onEliminar, onPe
         <div className="space-y-1.5 mb-4">
           <InfoRow icon={<Tag className="w-3.5 h-3.5" />}    label="Raza"  value={animal.nombreRaza || '—'} />
           <InfoRow icon={<Calendar className="w-3.5 h-3.5" />} label="Edad"  value={calcularEdad(animal.fechaNacimiento)} />
-          <InfoRow icon={<Weight className="w-3.5 h-3.5" />}  label="Peso"  value={animal.pesoNacimiento ? `${animal.pesoNacimiento} kg` : '—'} />
+          <InfoRow icon={<Weight className="w-3.5 h-3.5" />}  label="Peso"  value={animal.pesoActual ? `${animal.pesoActual} kg` : animal.pesoNacimiento ? `${animal.pesoNacimiento} kg (al nacer)` : '—'} />
+          {animal.proposito && <InfoRow icon={<Tag className="w-3.5 h-3.5" />} label="Propósito" value={animal.proposito} />}
           {animal.nombreCorral && (
             <InfoRow icon={<Filter className="w-3.5 h-3.5" />} label="Corral" value={`${animal.nombreCorral}${animal.loteCorral ? ` · ${animal.loteCorral}` : ''}`} />
           )}
@@ -474,9 +471,9 @@ function InfoRow({ icon, label, value }) {
 
 function Modal({ children, onCerrar, ancho = 'max-w-md' }) {
   return (
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className={`bg-white rounded-2xl shadow-xl w-full ${ancho} p-6 relative max-h-[90vh] overflow-y-auto`}>
-        <button onClick={onCerrar} className="absolute top-4 right-4 p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors">
+    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4">
+      <div className={`bg-white rounded-2xl shadow-xl w-full ${ancho} p-4 sm:p-6 relative max-h-[90dvh] overflow-y-auto`}>
+        <button onClick={onCerrar} className="absolute top-3 right-3 z-10 p-2 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors">
           <X className="w-4 h-4" />
         </button>
         {children}

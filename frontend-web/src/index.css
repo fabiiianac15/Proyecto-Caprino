@@ -66,6 +66,15 @@
   th { letter-spacing: 0.02em; }
 }
 
+/* Teléfono */
+@layer base {
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  /* Un icono junto a un texto largo no se aplasta */
+  .flex > svg { flex-shrink: 0; }
+  /* Los campos de fecha y las palabras largas no ensanchan la cuadrícula ni la página */
+  .grid > * { min-width: 0; }
+}
+
 @layer components {
   .btn-primary {
     @apply px-4 py-2 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 disabled:opacity-50 transition-colors;
@@ -121,6 +130,15 @@
   }
 }
 
+/* En el teléfono:
+   - Safari acerca la página al tocar un campo con letra menor de 16 px y la deja
+     corrida hacia un lado; con 16 px no lo hace.
+   - Mientras se escribe, la barra de abajo se esconde para no tapar el campo. */
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea { font-size: max(16px, 1rem) !important; }
+  body:has(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):focus, textarea:focus) .barra-inferior { display: none; }
+}
+
 /* Barras de desplazamiento finas, como las del sistema */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
@@ -162,3 +180,8 @@ html[data-letra='muy-grande'] { font-size: 19.5px; }
    para que quepa siempre en una línea (lo que crece es el contenido). */
 html[data-letra='grande'] .barra-superior { zoom: calc(16 / 17.5); }
 html[data-letra='muy-grande'] .barra-superior { zoom: calc(16 / 19.5); }
+/* En el teléfono tampoco crece la barra de abajo: sus botones van en una sola fila */
+@media (max-width: 639px) {
+  html[data-letra='grande'] .barra-inferior { zoom: calc(16 / 17.5); }
+  html[data-letra='muy-grande'] .barra-inferior { zoom: calc(16 / 19.5); }
+}

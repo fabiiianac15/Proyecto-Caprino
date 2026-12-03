@@ -76,7 +76,8 @@ const Seccion = ({ id, titulo, icono, color = 'green', abierta, onToggle, comple
 const RegistroCabra = ({ cabraEditar, onGuardar, onCancelar }) => {
   const [formData, setFormData] = useState({
     chapetaNueva: cabraEditar?.chapetaNueva || '',
-    chapetaVieja: cabraEditar?.chapetaVieja || cabraEditar?.codigo || cabraEditar?.identificacion || '',
+    // El código solo se usa si la cabra no tiene ninguna chapeta registrada
+    chapetaVieja: cabraEditar?.chapetaVieja || (cabraEditar?.chapetaNueva ? '' : cabraEditar?.codigo || cabraEditar?.identificacion) || '',
     nombre: nombreValido(cabraEditar?.nombre) || '',
     sexo: cabraEditar?.sexo || '',
     raza: cabraEditar?.idRaza || cabraEditar?.raza || '',
@@ -231,6 +232,9 @@ const RegistroCabra = ({ cabraEditar, onGuardar, onCancelar }) => {
         razaId: formData.raza,
         colorPelaje: formData.color,
         pesoNacimiento: formData.pesoNacimiento ? parseFloat(formData.pesoNacimiento) : null,
+        proposito: formData.proposito || null,
+        // Solo si cambió: el servidor lo guarda como pesaje de hoy
+        pesoActual: formData.pesoActual && Number(formData.pesoActual) !== Number(cabraEditar?.pesoActual) ? parseFloat(formData.pesoActual) : null,
         observaciones: formData.observaciones,
         // Las fotos van por la galería (se suben aparte); fotoUrl solo si quedó una vieja en base64
         fotoUrl: typeof fotoBase64 === 'string' && fotoBase64.startsWith('data:') ? fotoBase64 : null,
@@ -254,7 +258,9 @@ const RegistroCabra = ({ cabraEditar, onGuardar, onCancelar }) => {
         const fallidas = await galeriaRef.current.subirPendientes(idNuevo);
         setMensaje({ tipo: fallidas ? 'error' : 'success', texto: fallidas ? `Cabra registrada, pero ${fallidas} foto(s) no se subieron. Agréguelas desde Editar.` : 'Cabra y fotos guardadas.' });
       }
-      setTimeout(() => onGuardar(resp), 1200);
+      const aviso = resp?.aviso;
+      if (aviso) setMensaje({ tipo: 'error', texto: `La cabra quedó guardada. ${aviso}` });
+      setTimeout(() => onGuardar(resp), aviso ? 4500 : 1200);
     } catch (err) {
       setMensaje({ tipo: 'error', texto: err.message || 'Error al guardar. Intenta de nuevo.' });
     } finally {
@@ -269,9 +275,9 @@ const RegistroCabra = ({ cabraEditar, onGuardar, onCancelar }) => {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       {/* Header */}
-      <div className="bg-gradient-to-r from-green-600 to-emerald-700 rounded-2xl shadow-lg px-7 py-6 mb-6 flex items-center justify-between">
+      <div className="bg-gradient-to-r from-green-600 to-emerald-700 rounded-2xl shadow-lg px-5 py-5 sm:px-7 sm:py-6 mb-6 flex items-center justify-between gap-3">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
+          <div className="shrink-0 w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
             <Tag className="w-6 h-6 text-white" />
           </div>
           <div>
@@ -423,18 +429,17 @@ const RegistroCabra = ({ cabraEditar, onGuardar, onCancelar }) => {
                   <SelectPersonalizado valor={formData.proposito}
                     onChange={v => cambiar({ target: { name: 'proposito', value: v } })}
                     opciones={opcionesProposito} placeholder="Seleccionar propósito..." />
-                  <p className="text-xs text-amber-600 mt-1.5">Solo referencia, no se almacena en BD.</p>
                 </div>
                 <div>
                   <label className={lbl}>Peso al nacimiento (kg)</label>
                   <input type="number" name="pesoNacimiento" value={formData.pesoNacimiento} onChange={cambiar}
-                    step="0.1" min="0" placeholder="Ej: 3.5" className={inp} />
+                    step="any" min="0" max="9.99" inputMode="decimal" placeholder="Ej: 3.5" className={inp} />
                 </div>
                 <div>
                   <label className={lbl}>Peso actual (kg)</label>
                   <input type="number" name="pesoActual" value={formData.pesoActual} onChange={cambiar}
-                    step="0.1" min="0" placeholder="Ej: 45.5" className={inp} />
-                  <p className="text-xs text-amber-600 mt-1.5">Regístralo en el módulo de Pesaje.</p>
+                    step="any" min="0" max="199" inputMode="decimal" placeholder="Ej: 45.5" className={inp} />
+                  <p className="text-xs text-gray-400 mt-1.5">Si lo cambia, queda guardado como el pesaje de hoy.</p>
                 </div>
               </div>
             </Seccion>

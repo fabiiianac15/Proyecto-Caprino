@@ -175,13 +175,13 @@ const PerfilUsuario = ({ onCerrar }) => {
 
   const renderSeccionPersonal = () => (
     <div className="space-y-6">
-      <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-6 border border-green-200">
+      <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-4 sm:p-6 border border-green-200">
         <h3 className="text-lg font-bold text-gray-800 mb-4 flex items-center">
           <Camera className="w-5 h-5 mr-2 text-green-600" />
           Foto de Perfil
         </h3>
-        <div className="flex items-center gap-6">
-          <div className="relative">
+        <div className="flex flex-col sm:flex-row items-center text-center sm:text-left gap-4 sm:gap-6">
+          <div className="relative shrink-0">
             <div className="w-32 h-32 rounded-full overflow-hidden bg-gray-200 border-4 border-white shadow-lg">
               {imagenPreview ? (
                 <img src={imagenPreview} alt="Perfil" className="w-full h-full object-cover" />
@@ -201,7 +201,7 @@ const PerfilUsuario = ({ onCerrar }) => {
             )}
             <input ref={fileInputRef} type="file" accept="image/*" onChange={manejarCambioFoto} className="hidden" />
           </div>
-          <div className="flex-1">
+          <div className="flex-1 min-w-0 break-words">
             <h4 className="text-xl font-bold text-gray-800">{datosUsuario.nombre}</h4>
             <p className="text-green-600 font-medium">{datosUsuario.rol}</p>
             <p className="text-sm text-gray-500 mt-1">{datosUsuario.email}</p>
@@ -385,7 +385,7 @@ const PerfilUsuario = ({ onCerrar }) => {
   // ─── Render principal ────────────────────────────────────────────────────────
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-lg shadow-2xl w-full max-w-6xl max-h-[90vh] overflow-hidden flex flex-col">
+      <div className="bg-white rounded-lg shadow-2xl w-full max-w-6xl max-h-[90dvh] overflow-hidden flex flex-col">
 
         {/* Header */}
         <div className="px-6 py-4 border-b bg-gradient-to-r from-green-600 to-green-700 flex items-center justify-between">
@@ -409,10 +409,10 @@ const PerfilUsuario = ({ onCerrar }) => {
         )}
 
         {/* Cuerpo */}
-        <div className="flex flex-1 overflow-hidden">
+        <div className="flex flex-col md:flex-row flex-1 min-h-0 overflow-hidden">
           {/* Sidebar */}
-          <div className="w-64 bg-gray-50 border-r overflow-y-auto">
-            <nav className="p-4 space-y-1">
+          <div className="shrink-0 md:w-64 bg-gray-50 border-b md:border-b-0 md:border-r overflow-x-auto md:overflow-y-auto">
+            <nav className="p-2 md:p-4 flex md:block gap-1 md:space-y-1">
               {secciones.map(sec => {
                 const Ico = sec.icono;
                 const activo = seccionActiva === sec.id;
@@ -420,7 +420,7 @@ const PerfilUsuario = ({ onCerrar }) => {
                   <button
                     key={sec.id}
                     onClick={() => setSeccionActiva(sec.id)}
-                    className={`w-full flex items-center px-4 py-3 rounded-lg text-left transition-colors ${activo ? 'bg-green-600 text-white shadow-md' : 'text-gray-700 hover:bg-gray-100'}`}
+                    className={`shrink-0 md:w-full flex items-center px-3 md:px-4 py-2.5 md:py-3 rounded-lg text-left whitespace-nowrap transition-colors ${activo ? 'bg-green-600 text-white shadow-md' : 'text-gray-700 hover:bg-gray-100'}`}
                   >
                     <Ico className="w-5 h-5 mr-3" />
                     <span className="font-medium text-sm">{sec.nombre}</span>
@@ -431,7 +431,7 @@ const PerfilUsuario = ({ onCerrar }) => {
           </div>
 
           {/* Contenido */}
-          <div className="flex-1 overflow-y-auto p-6">
+          <div className="flex-1 min-w-0 overflow-y-auto p-4 md:p-6">
             {cargando ? (
               <div className="flex items-center justify-center h-full">
                 <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-green-600" />
@@ -441,10 +441,10 @@ const PerfilUsuario = ({ onCerrar }) => {
         </div>
 
         {/* Footer — no mostrar botón Guardar en la sección de seguridad */}
-        <div className="px-6 py-4 border-t bg-gray-50 flex justify-between items-center">
+        <div className="px-4 sm:px-6 py-3 sm:py-4 border-t bg-gray-50 flex flex-wrap justify-between items-center gap-2">
           <button
             onClick={onCerrar}
-            className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors font-medium"
+            className="px-4 sm:px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors font-medium"
           >
             Cerrar
           </button>
@@ -454,14 +454,14 @@ const PerfilUsuario = ({ onCerrar }) => {
                 <>
                   <button
                     onClick={() => setModoEdicion(false)}
-                    className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors font-medium"
+                    className="px-4 sm:px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors font-medium"
                   >
                     Cancelar
                   </button>
                   <button
                     onClick={manejarGuardar}
                     disabled={guardando}
-                    className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium flex items-center disabled:opacity-50"
+                    className="px-4 sm:px-6 py-2 whitespace-nowrap bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium flex items-center disabled:opacity-50"
                   >
                     {guardando ? (
                       <><div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />Guardando...</>
@@ -473,7 +473,7 @@ const PerfilUsuario = ({ onCerrar }) => {
               ) : (
                 <button
                   onClick={() => setModoEdicion(true)}
-                  className="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium flex items-center"
+                  className="px-4 sm:px-6 py-2 whitespace-nowrap bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium flex items-center"
                 >
                   <Edit className="w-4 h-4 mr-2" />
                   Editar Perfil

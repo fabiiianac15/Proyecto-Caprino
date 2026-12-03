@@ -440,7 +440,7 @@ const ModuloClasificacionLineal = () => {
           <Ruler className="absolute -right-6 -bottom-10 w-48 h-48 text-white/10" aria-hidden="true" />
           <div className="relative flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center"><Ruler className="w-7 h-7 text-white" /></div>
+              <div className="shrink-0 w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center"><Ruler className="w-7 h-7 text-white" /></div>
               <div>
                 <h1 className="text-2xl sm:text-3xl font-bold leading-tight">Clasificación Lineal</h1>
                 <p className="text-rose-100 text-base">Medidas del animal comparadas con su raza y calificación de la forma del cuerpo</p>
@@ -813,7 +813,7 @@ const ModuloClasificacionLineal = () => {
             return (
               <li key={p.key}>
                 <button type="button" onClick={() => setPaso(k)} aria-current={actual ? 'step' : undefined}
-                  className={`w-full flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-3 rounded-2xl border-2 text-base font-semibold transition ${actual ? `${btnAcento} text-white shadow` : hecho ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-white border-gray-200 text-gray-600 hover:border-gray-400'}`}>
+                  className={`w-full flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 py-3 rounded-2xl border-2 text-[13px] sm:text-base leading-tight text-center font-semibold transition ${actual ? `${btnAcento} text-white shadow` : hecho ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-white border-gray-200 text-gray-600 hover:border-gray-400'}`}>
                   {hecho && !actual ? <CheckCircle className="w-5 h-5" /> : <Icono className="w-5 h-5" />}
                   <span><span className="opacity-70">{k + 1}.</span> {p.titulo}</span>
                 </button>
@@ -1075,26 +1075,26 @@ const ModuloClasificacionLineal = () => {
         )}
       </div>
 
-      <div className="vidrio-claro fixed bottom-0 left-0 right-0 border-t border-gray-200 p-3 sm:p-4 shadow-lg z-40">
-        <div className="max-w-5xl mx-auto flex items-center justify-between gap-3 flex-wrap">
+      <div className="barra-inferior vidrio-claro fixed bottom-0 left-0 right-0 border-t border-gray-200 p-2.5 sm:p-4 shadow-lg z-40">
+        <div className="max-w-5xl mx-auto flex items-center justify-between gap-2 sm:gap-3 sm:flex-wrap">
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => setPaso((p) => Math.max(0, p - 1))} disabled={paso === 0}
-              className="flex items-center gap-1.5 px-4 py-3 rounded-xl border-2 border-gray-300 text-base font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-30">
-              <ArrowLeft className="w-5 h-5" /> Anterior
+            <button type="button" aria-label="Paso anterior" onClick={() => setPaso((p) => Math.max(0, p - 1))} disabled={paso === 0}
+              className="flex items-center gap-1.5 px-3 sm:px-4 py-3 rounded-xl border-2 border-gray-300 text-base font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-30">
+              <ArrowLeft className="w-5 h-5" /> <span className="hidden sm:inline">Anterior</span>
             </button>
             {paso < PASOS.length - 1 && (
-              <button type="button" onClick={() => setPaso((p) => p + 1)} className="flex items-center gap-1.5 px-5 py-3 rounded-xl bg-gray-800 hover:bg-gray-900 text-white text-base font-semibold">
-                Siguiente: {PASOS[paso + 1].titulo} <ArrowRight className="w-5 h-5" />
+              <button type="button" onClick={() => setPaso((p) => p + 1)} className="flex items-center gap-1.5 px-4 sm:px-5 py-3 rounded-xl bg-gray-800 hover:bg-gray-900 text-white text-base font-semibold">
+                <span>Siguiente<span className="hidden sm:inline">: {PASOS[paso + 1].titulo}</span></span> <ArrowRight className="w-5 h-5" />
               </button>
             )}
           </div>
-          <div className="flex items-center gap-3">
-            <span className="text-2xl font-bold text-gray-800">{resultado.puntFinal}<span className="text-base text-gray-400"> /100</span></span>
-            <span className={`px-3 py-1 rounded-full text-sm font-bold border ${COLOR_CAT[resultado.categoria]}`}>{resultado.categoria.replace('_', ' ')}</span>
-            {faltantes.length > 0 && <span className="text-base text-amber-700 hidden md:inline">faltan {faltantes.length}</span>}
+          <div className="flex flex-col sm:flex-row items-center gap-0.5 sm:gap-3">
+            <span className="text-lg sm:text-2xl leading-none font-bold text-gray-800">{resultado.puntFinal}<span className="text-sm sm:text-base text-gray-400"> /100</span></span>
+            <span className={`px-2 sm:px-3 py-0.5 sm:py-1 rounded-full whitespace-nowrap text-xs sm:text-sm font-bold border ${COLOR_CAT[resultado.categoria]}`}>{resultado.categoria.replace('_', ' ')}</span>
+            {faltantes.length > 0 && <span className="text-base text-amber-700 hidden lg:inline">faltan {faltantes.length}</span>}
           </div>
-          <button onClick={guardar} disabled={guardando} className={`${btnAcento} disabled:opacity-50 text-white px-6 py-3 rounded-xl text-base font-bold flex items-center gap-2`}>
-            <Save className="w-5 h-5" /> {guardando ? 'Guardando…' : idEditando ? 'Guardar cambios' : 'Guardar y tomar fotos'}
+          <button onClick={guardar} disabled={guardando} aria-label="Guardar" className={`${btnAcento} disabled:opacity-50 text-white px-3.5 sm:px-6 py-3 rounded-xl text-base font-bold flex items-center gap-2`}>
+            <Save className="w-5 h-5" /> <span className={paso < PASOS.length - 1 ? 'hidden sm:inline' : ''}>{guardando ? 'Guardando…' : idEditando ? 'Guardar cambios' : 'Guardar y tomar fotos'}</span>
           </button>
         </div>
       </div>

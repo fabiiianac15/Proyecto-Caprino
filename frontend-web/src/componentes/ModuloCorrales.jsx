@@ -64,10 +64,10 @@ const ModuloCorrales = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       {/* Hero */}
-      <div className="bg-gradient-to-br from-teal-600 to-emerald-700 rounded-2xl shadow-lg p-7 text-white mb-5">
-        <div className="flex items-center justify-between gap-3">
+      <div className="bg-gradient-to-br from-teal-600 to-emerald-700 rounded-2xl shadow-lg p-5 sm:p-7 text-white mb-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center">
+            <div className="shrink-0 w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center">
               <Mountain className="w-6 h-6 text-white" />
             </div>
             <div>
@@ -80,7 +80,7 @@ const ModuloCorrales = () => {
               <RefreshCw className={`w-4 h-4 text-white ${cargando ? 'animate-spin' : ''}`} />
             </button>
             <button onClick={() => setModal({ abierto: true, corral: null })}
-              className="flex items-center gap-2 px-4 py-2 bg-white text-teal-700 rounded-xl text-sm font-semibold hover:bg-teal-50 transition-colors shadow-sm">
+              className="whitespace-nowrap flex items-center gap-2 px-4 py-2 bg-white text-teal-700 rounded-xl text-sm font-semibold hover:bg-teal-50 transition-colors shadow-sm">
               <Plus className="w-4 h-4" /> Nuevo corral
             </button>
           </div>
@@ -242,7 +242,7 @@ const FormCorral = ({ corral, onCerrar, onGuardado }) => {
 
   return (
     <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+      <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90dvh] overflow-y-auto">
         <div className="bg-teal-600 px-6 py-4 flex items-center justify-between">
           <h3 className="text-lg font-bold text-white">{corral ? 'Editar corral' : 'Nuevo corral'}</h3>
           <button onClick={onCerrar} className="text-white/80 hover:text-white"><X className="w-5 h-5" /></button>

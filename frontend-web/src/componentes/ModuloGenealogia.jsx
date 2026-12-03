@@ -28,11 +28,11 @@ const SelectorAnimal = ({ animales, cargando, onSeleccionar }) => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
-      <div className="bg-gradient-to-br from-teal-600 to-teal-800 rounded-2xl shadow-lg p-7 text-white relative overflow-hidden">
+      <div className="bg-gradient-to-br from-teal-600 to-teal-800 rounded-2xl shadow-lg p-5 sm:p-7 text-white relative overflow-hidden">
         <div className="absolute inset-0 opacity-10 pointer-events-none flex items-center justify-end pr-8"><Dna className="w-48 h-48" /></div>
         <div className="relative">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center"><Dna className="w-6 h-6" /></div>
+            <div className="shrink-0 w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center"><Dna className="w-6 h-6" /></div>
             <div>
               <h2 className="text-2xl font-bold leading-tight">Genealogía y mejoramiento genético</h2>
               <p className="text-teal-100 text-sm">Linaje del rebaño y selección de los mejores cruces con inteligencia artificial</p>

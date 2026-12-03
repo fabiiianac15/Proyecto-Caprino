@@ -929,12 +929,12 @@ const ExpedienteAnimal = () => {
         {/* Banda de color según sexo */}
         <div className={`h-2 ${animal.sexo === 'macho' ? 'bg-blue-400' : 'bg-pink-400'}`} />
 
-        <div className="p-6 flex flex-col md:flex-row gap-6">
+        <div className="p-4 sm:p-6 flex flex-col md:flex-row gap-4 sm:gap-6">
           {/* Foto */}
           <div onClick={() => document.getElementById('fotos-cabra')?.scrollIntoView({ behavior: 'smooth' })} title="Ver todas las fotos"
-            className="cursor-pointer w-full md:w-36 h-36 bg-gradient-to-br from-green-50 to-emerald-100 rounded-xl overflow-hidden shrink-0 flex items-center justify-center border border-gray-100">
+            className="cursor-pointer w-full md:w-36 h-56 md:h-36 bg-gradient-to-br from-green-50 to-emerald-100 rounded-xl overflow-hidden shrink-0 flex items-center justify-center border border-gray-100">
             {animal.fotoUrl ? (
-              <img src={animal.fotoUrl} alt={animal.nombre} className="w-full h-full object-cover" onError={e => { e.target.style.display = 'none'; }} />
+              <img src={animal.fotoUrl} alt={animal.nombre} className="w-full h-full object-contain" onError={e => { e.target.style.display = 'none'; }} />
             ) : (
               <User className="w-14 h-14 text-gray-300" />
             )}
@@ -942,8 +942,8 @@ const ExpedienteAnimal = () => {
 
           {/* Datos principales */}
           <div className="flex-1 min-w-0">
-            <div className="flex items-start justify-between gap-3 mb-3">
-              <div>
+            <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
+              <div className="min-w-0">
                 <h1 className="text-2xl font-bold text-gray-800">{nombreValido(animal.nombre) || <span className="font-mono"><span className="text-sm font-sans font-medium text-gray-400 uppercase tracking-wide mr-2">Chapeta</span>{chapetaPrincipal(animal)}</span>}</h1>
                 <div className="flex flex-wrap gap-1.5 mt-1">
                   {animal.chapetaNueva && (
@@ -957,7 +957,7 @@ const ExpedienteAnimal = () => {
                   )}
                 </div>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${animal.sexo === 'macho' ? 'bg-blue-100 text-blue-700' : 'bg-pink-100 text-pink-700'}`}>
                   {animal.sexo === 'macho' ? '♂ Macho' : '♀ Hembra'}
                 </span>
@@ -983,6 +983,8 @@ const ExpedienteAnimal = () => {
                 { icon: <Tag className="w-3.5 h-3.5" />, label: 'Raza', value: animal.nombreRaza || animal.raza || '—' },
                 { icon: <Calendar className="w-3.5 h-3.5" />, label: 'Edad', value: calcEdad(animal.fechaNacimiento) },
                 { icon: <Weight className="w-3.5 h-3.5" />, label: 'Peso nac.', value: animal.pesoNacimiento ? `${animal.pesoNacimiento} kg` : '—' },
+                { icon: <Weight className="w-3.5 h-3.5" />, label: 'Peso actual', value: animal.pesoActual ? `${animal.pesoActual} kg` : '—' },
+                { icon: <Tag className="w-3.5 h-3.5" />, label: 'Propósito', value: animal.proposito || '—' },
                 { icon: <Tag className="w-3.5 h-3.5" />, label: 'Corral', value: animal.nombreCorral ? `${animal.nombreCorral}${animal.loteCorral ? ` · ${animal.loteCorral}` : ''}` : '—' },
               ].map(({ icon, label, value }) => (
                 <div key={label} className="bg-gray-50 rounded-xl p-3 border border-gray-100">
@@ -1046,7 +1048,7 @@ const ExpedienteAnimal = () => {
         </div>
 
         {/* Contenido del panel activo */}
-        <div className="p-6">
+        <div className="p-4 sm:p-6">
           {tabActivo === 'produccion'   && <TabProduccion   animal={animal} />}
           {tabActivo === 'salud'        && <TabSalud        animal={animal} />}
           {tabActivo === 'pesaje'       && <TabPesaje       animal={animal} />}

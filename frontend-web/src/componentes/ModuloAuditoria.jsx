@@ -102,7 +102,7 @@ export default function ModuloAuditoria() {
     <div className="max-w-7xl mx-auto px-4 py-6">
       {/* Encabezado */}
       <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-indigo-100 rounded-lg"><Shield className="w-6 h-6 text-indigo-600" /></div>
             <div>
@@ -110,7 +110,7 @@ export default function ModuloAuditoria() {
               <p className="text-sm text-gray-500">Registro completo de quién hizo qué y cuándo</p>
             </div>
           </div>
-          <button onClick={cargar} className="flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100 transition-colors">
+          <button onClick={cargar} className="w-full sm:w-auto justify-center flex items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-700 rounded-lg hover:bg-indigo-100 transition-colors">
             <RefreshCw className="w-4 h-4" /> Actualizar
           </button>
         </div>
@@ -181,7 +181,7 @@ export default function ModuloAuditoria() {
           {registros.map(reg => (
             <div key={reg.id} className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden">
               <button
-                className="w-full text-left px-5 py-4 flex items-center gap-4 hover:bg-gray-50 transition-colors"
+                className="w-full text-left px-4 sm:px-5 py-4 flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-4 hover:bg-gray-50 transition-colors"
                 onClick={() => setExpandido(expandido === reg.id ? null : reg.id)}
               >
                 {/* Operación badge */}
@@ -197,7 +197,7 @@ export default function ModuloAuditoria() {
                 </span>
 
                 {/* Descripción */}
-                <span className="text-sm text-gray-700 flex-1 truncate">
+                <span className="text-sm text-gray-700 basis-full sm:basis-0 flex-1 min-w-0 sm:truncate">
                   {reg.descripcion || '—'}
                 </span>
 

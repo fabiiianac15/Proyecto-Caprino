@@ -401,31 +401,31 @@ const ModuloReportes = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
       {/* Cabecera con el periodo, que aplica al panel y a todos los informes */}
-      <div className="bg-gradient-to-br from-indigo-500 to-indigo-700 rounded-2xl shadow-lg p-7 text-white relative overflow-hidden">
+      <div className="bg-gradient-to-br from-indigo-500 to-indigo-700 rounded-2xl shadow-lg p-5 sm:p-7 text-white relative overflow-hidden">
         <BarChart3 className="absolute -right-6 -bottom-10 w-48 h-48 text-white/10" aria-hidden="true" />
         <div className="relative flex items-end justify-between gap-5 flex-wrap">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center"><BarChart3 className="w-6 h-6 text-white" /></div>
+            <div className="shrink-0 w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center"><BarChart3 className="w-6 h-6 text-white" /></div>
             <div>
               <h1 className="text-2xl font-bold leading-tight">Reportes</h1>
               <p className="text-indigo-100 text-sm">Indicadores del hato e informes para descargar en Excel o PDF</p>
             </div>
           </div>
           <div className="flex items-center gap-3 flex-wrap">
-            <div className="flex p-[3px] rounded-xl bg-white/15" role="radiogroup" aria-label="Periodo">
+            <div className="flex flex-wrap p-[3px] rounded-xl bg-white/15" role="radiogroup" aria-label="Periodo">
               {PRESETS.map((p) => (
                 <button key={p.clave} role="radio" aria-checked={preset === p.clave} onClick={() => elegirPreset(p)}
-                  className={`h-8 px-3 rounded-[10px] text-sm transition-colors ${preset === p.clave ? 'bg-white text-indigo-700 font-semibold shadow-sm' : 'text-white font-medium hover:bg-white/10'}`}>
+                  className={`h-8 px-3 whitespace-nowrap rounded-[10px] text-sm transition-colors ${preset === p.clave ? 'bg-white text-indigo-700 font-semibold shadow-sm' : 'text-white font-medium hover:bg-white/10'}`}>
                   {p.etiqueta}
                 </button>
               ))}
             </div>
-            <div className="flex items-center gap-2 text-sm">
+            <div className="flex flex-wrap items-center gap-2 text-sm w-full sm:w-auto">
               <input type="date" value={desde} max={hasta} onChange={(e) => cambiarFecha('desde', e.target.value)} aria-label="Desde"
-                className="h-9 px-2.5 rounded-lg bg-white text-gray-900 text-sm" />
-              <span className="text-indigo-100">a</span>
+                className="flex-1 min-w-[8.5rem] h-9 px-2.5 rounded-lg bg-white text-gray-900 text-sm" />
+              <span className="text-indigo-100 hidden sm:inline">a</span>
               <input type="date" value={hasta} min={desde} onChange={(e) => cambiarFecha('hasta', e.target.value)} aria-label="Hasta"
-                className="h-9 px-2.5 rounded-lg bg-white text-gray-900 text-sm" />
+                className="flex-1 min-w-[8.5rem] h-9 px-2.5 rounded-lg bg-white text-gray-900 text-sm" />
             </div>
           </div>
         </div>

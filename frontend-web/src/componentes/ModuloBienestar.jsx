@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   Heart, Plus, ArrowLeft, ArrowRight, RefreshCw, Trash2, Eye, FileText, Edit2, Camera, X, ImageOff,
   Droplets, PawPrint, ClipboardList, CheckCircle, AlertTriangle, Sparkles, ChevronDown, Users, Save, Info,
@@ -15,7 +15,7 @@ import {
 const inp = 'w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-white';
 const inpSm = 'w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-white';
 const lbl = 'block text-base font-semibold text-gray-700 mb-2';
-const tarjeta = 'bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 shadow-sm';
+const tarjeta = 'bg-white rounded-2xl border border-gray-200 p-4 sm:p-6 shadow-sm';
 
 const PESOS = { RECURSOS: 0.35, ANIMAL: 0.55, GESTION: 0.10 };
 const GRUPOS = [
@@ -92,12 +92,33 @@ const nivelesDe = (ind) => {
 const porcentaje = (v) => (v.nEvaluados > 0 && v.nHallazgo !== '' && v.nHallazgo != null
   ? Math.round((Number(v.nHallazgo) / Number(v.nEvaluados)) * 1000) / 10 : null);
 
+// Indicadores que se cuentan aparte en corrales y en potreros (sombra y encharcamiento).
+// El ICA da un solo puntaje por tabla: sale de la suma de las dos zonas.
+const ZONAS = [
+  { clave: 'Corral',  titulo: 'Corrales', ayuda: 'Donde están encerradas (estabuladas).', vacio: 'Déjelo vacío si no hay corrales.' },
+  { clave: 'Potrero', titulo: 'Potreros', ayuda: 'Donde salen a pastar.',                 vacio: 'Déjelo vacío si no salen a pastar.' },
+];
+const ZONAS_VACIAS = { evalCorral: '', hallCorral: '', evalPotrero: '', hallPotrero: '' };
+const sumaZonas = (z) => {
+  const suma = (a, b) => (a === '' && b === '' ? '' : String(Number(a) + Number(b)));
+  return { nEvaluados: suma(z.evalCorral, z.evalPotrero), nHallazgo: suma(z.hallCorral, z.hallPotrero) };
+};
+const hayZonas = (z) => !!z && Object.values(z).some((x) => x !== '' && x != null);
+const conteoZona = (z, clave) => ({ nEvaluados: z?.[`eval${clave}`] ?? '', nHallazgo: z?.[`hall${clave}`] ?? '' });
+// Una zona a medias (revisados sin resultado, o al revés) todavía no da puntaje
+const zonasCompletas = (z) => ZONAS.every(({ clave }) => {
+  const c = conteoZona(z, clave);
+  return (c.nEvaluados === '') === (c.nHallazgo === '');
+});
+const cuantos = (unidad) => (/^camas/.test(unidad || '') ? 'Cuántas' : 'Cuántos');
+
 // Puntaje según el conteo y los cortes de la tabla del PDF:
 //  CUMPLE   -> % que cumple:   100 si % > corte100 (corte 100 = todos), luego 55, 20, si no 0
 //  HALLAZGO -> % con problema: 100 si % < corte100 (corte 0 = ninguno), luego 55, 20, si no 0
 const puntajeMuestreo = (ind, v) => {
   const pct = porcentaje(v);
   if (!ind.medicion || pct === null || pct > 100) return null;
+  if (hayZonas(v.zonas) && !zonasCompletas(v.zonas)) return null;
   for (const p of [100, 55, 20]) {
     const c = ind.cortes?.[p];
     if (c == null) continue;
@@ -255,6 +276,13 @@ const ModuloBienestar = () => {
 
   useEffect(() => { cargarLista(); }, []);
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'smooth' }); }, [paso, vista]);
+  // En el teléfono los pasos no caben todos: se corre la tira hasta el paso actual
+  const refPasos = useRef(null);
+  useEffect(() => {
+    const tira = refPasos.current;
+    const li = tira?.querySelectorAll('li')[paso];
+    if (li) tira.scrollTo({ left: li.offsetLeft - tira.offsetLeft - (tira.clientWidth - li.offsetWidth) / 2, behavior: 'smooth' });
+  }, [paso, vista]);
 
   const cargarLista = async () => {
     setCargando(true);
@@ -277,7 +305,7 @@ const ModuloBienestar = () => {
       puntaje: null,
       aplica: !(ind.soloConfinamiento && confinamientoNoAplica(tipoProd)),
       soporteDoc: '', observacion: '',
-      nEvaluados: sug?.nEvaluados ?? '', nHallazgo: sug?.nHallazgo ?? '',
+      nEvaluados: sug?.nEvaluados ?? '', nHallazgo: sug?.nHallazgo ?? '', zonas: ZONAS_VACIAS,
       info: sug?.info || null, pendientes: [],
     };
     v.puntaje = puntajeMuestreo(ind, v);
@@ -332,6 +360,7 @@ const ModuloBienestar = () => {
           aplica: x.aplica,
           soporteDoc: x.soporteDoc || '', observacion: x.observacion || '',
           nEvaluados: x.nEvaluados ?? '', nHallazgo: x.nHallazgo ?? '',
+          zonas: Object.fromEntries(Object.keys(ZONAS_VACIAS).map((k) => [k, x.zonas?.[k] ?? ''])),
           info: sug[ind.codigo]?.info || null, pendientes: [],
         } : valorVacio(ind, d.tipoProductor, sug[ind.codigo]);
       });
@@ -362,6 +391,14 @@ const ModuloBienestar = () => {
 
   const setConteo = (ind, campo, valor) => setValores((vs) => {
     const v = { ...vs[ind.idIndicador], [campo]: valor };
+    const p = puntajeMuestreo(ind, v);
+    if (p !== null) v.puntaje = p;
+    return { ...vs, [ind.idIndicador]: v };
+  });
+
+  const setConteoZona = (ind, campo, valor) => setValores((vs) => {
+    const zonas = { ...vs[ind.idIndicador].zonas, [campo]: valor };
+    const v = { ...vs[ind.idIndicador], zonas, ...sumaZonas(zonas) };
     const p = puntajeMuestreo(ind, v);
     if (p !== null) v.puntaje = p;
     return { ...vs, [ind.idIndicador]: v };
@@ -446,7 +483,8 @@ const ModuloBienestar = () => {
     }
     const conteoMal = catalogo.find((ind) => {
       const v = valores[ind.idIndicador];
-      return v.nEvaluados !== '' && v.nHallazgo !== '' && Number(v.nHallazgo) > Number(v.nEvaluados);
+      const pasado = (c) => c.nHallazgo !== '' && Number(c.nHallazgo) > Number(c.nEvaluados);
+      return (v.nEvaluados !== '' && pasado(v)) || (ind.porZona && ZONAS.some((z) => pasado(conteoZona(v.zonas, z.clave))));
     });
     if (conteoMal) { setError(`En «${conteoMal.nombre}» el conteo no puede superar el total revisado.`); return; }
 
@@ -480,6 +518,7 @@ const ModuloBienestar = () => {
             observacion: v.observacion || null,
             nEvaluados: v.nEvaluados === '' ? null : Number(v.nEvaluados),
             nHallazgo: v.nHallazgo === '' ? null : Number(v.nHallazgo),
+            zonas: ind.porZona ? Object.fromEntries(Object.entries(v.zonas).map(([k, n]) => [k, entero(n)])) : undefined,
           };
         }),
       };
@@ -543,13 +582,13 @@ const ModuloBienestar = () => {
           <Heart className="absolute -right-6 -bottom-10 w-48 h-48 text-white/10" aria-hidden="true" />
           <div className="relative flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center"><Heart className="w-7 h-7 text-white" /></div>
+              <div className="shrink-0 w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center"><Heart className="w-7 h-7 text-white" /></div>
               <div>
                 <h1 className="text-2xl sm:text-3xl font-bold leading-tight">Bienestar Animal</h1>
                 <p className="text-green-100 text-base">Evaluación de la granja con la guía MEBA del ICA (v3.0, 2026)</p>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <ControlLetra claro />
               <button onClick={iniciarNueva} className="flex items-center gap-2 px-5 py-3 bg-white text-green-700 hover:bg-green-50 rounded-xl text-base font-semibold transition-colors shadow-sm">
                 <Plus className="w-5 h-5" /> Nueva evaluación
@@ -584,7 +623,7 @@ const ModuloBienestar = () => {
                   <p className="text-sm text-gray-500 mt-1 flex items-center gap-3 flex-wrap">
                     <span>RSPP: <b>{ESTADOS_DOC.find((x) => x.valor === e.rspp?.estado)?.texto || '—'}</b></span>
                     <span>ASI: <b>{ESTADOS_DOC.find((x) => x.valor === e.asi?.estado)?.texto || '—'}</b></span>
-                    {e.evaluadores && <span className="flex items-center gap-1 truncate"><Users className="w-4 h-4" />{e.evaluadores}</span>}
+                    {e.evaluadores && <span className="flex items-center gap-1 min-w-0"><Users className="w-4 h-4" /><span className="min-w-0 break-words">{e.evaluadores}</span></span>}
                   </p>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
@@ -630,7 +669,7 @@ const ModuloBienestar = () => {
               <p className="text-base text-gray-600">{detalle.fechaEvaluacion?.slice(0, 10)} · {TIPOS_PRODUCTOR[detalle.tipoProductor]?.label || detalle.tipoProductor}</p>
               {detalle.evaluadores && <p className="text-base text-gray-600 mt-1 flex items-center gap-1"><Users className="w-4 h-4" /> {detalle.evaluadores}</p>}
             </div>
-            <div className="text-right text-base text-gray-700 space-y-1">
+            <div className="sm:text-right text-base text-gray-700 space-y-1">
               <p>Recursos (35 %): <b>{detalle.puntRecursos ?? '—'}</b></p>
               <p>Animal (55 %): <b>{detalle.puntAnimal ?? '—'}</b></p>
               <p>Gestión (10 %): <b>{detalle.puntGestion ?? '—'}</b></p>
@@ -740,6 +779,11 @@ const ModuloBienestar = () => {
                       {d.aplica && (pct !== null || d.observacion || d.soporteDoc || fotos.length > 0) && (
                         <div className="mt-2 space-y-2 text-sm text-gray-600">
                           {pct !== null && <p>Conteo: {d.nHallazgo} de {d.nEvaluados} {d.unidad || ''} {d.medicion === 'CUMPLE' ? 'están bien' : 'tienen el problema'} ({pct} %)</p>}
+                          {d.porZona && ZONAS.map((z) => {
+                            const c = conteoZona(d.zonas, z.clave);
+                            const p = porcentaje(c);
+                            return p !== null && <p key={z.clave}>{z.titulo}: {c.nHallazgo} de {c.nEvaluados} {d.medicion === 'CUMPLE' ? 'están bien' : 'tienen el problema'} ({p} %)</p>;
+                          })}
                           {d.observacion && <p className="text-gray-700">Observación: {d.observacion}</p>}
                           {d.soporteDoc && <p>Soporte: {d.soporteDoc}</p>}
                           {fotos.length > 0 && <GaleriaFotos guardadas={fotos} onVer={setVisor} />}
@@ -779,7 +823,7 @@ const ModuloBienestar = () => {
       <div className="space-y-4">
         <div className={`${tarjeta} flex items-start justify-between gap-3 flex-wrap`}>
           <div>
-            <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2"><Icono className="w-7 h-7 text-emerald-600" /> {g.titulo} <span className="text-lg font-semibold text-gray-500">· vale {g.peso} de la nota</span></h2>
+            <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2"><Icono className="w-7 h-7 text-emerald-600" /> {g.titulo} <span className="text-lg font-semibold text-gray-500">· {g.peso} de la nota</span></h2>
             <p className="text-base text-gray-600 mt-1">{g.ayuda}</p>
           </div>
           <div className="text-right">
@@ -802,7 +846,7 @@ const ModuloBienestar = () => {
           const abierto = abiertos[ind.idIndicador];
           const guardadas = fotosGuardadas.filter((f) => f.idIndicador === ind.idIndicador && !f.documento);
           return (
-            <div key={ind.idIndicador} className={`rounded-2xl border-2 p-5 bg-white ${v.aplica ? (v.puntaje == null ? 'border-amber-300' : 'border-emerald-200') : 'border-gray-200 bg-gray-50 opacity-75'}`}>
+            <div key={ind.idIndicador} className={`rounded-2xl border-2 p-4 sm:p-5 bg-white ${v.aplica ? (v.puntaje == null ? 'border-amber-300' : 'border-emerald-200') : 'border-gray-200 bg-gray-50 opacity-75'}`}>
               <div className="flex items-start gap-3">
                 <span className={`shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-base font-bold ${v.puntaje != null && v.aplica ? 'bg-emerald-600 text-white' : 'bg-gray-100 text-gray-600'}`}>{n + 1}</span>
                 <div className="flex-1 min-w-0">
@@ -837,15 +881,57 @@ const ModuloBienestar = () => {
 
               {v.aplica && (
                 <>
-                  {ind.medicion && (
+                  {ind.medicion && ind.porZona && (
+                    <div className="mt-4 space-y-3">
+                      <div className="grid md:grid-cols-2 gap-3">
+                        {ZONAS.map((z) => {
+                          const c = conteoZona(v.zonas, z.clave);
+                          const p = porcentaje(c);
+                          const animales = /animal/i.test(ind.unidad || '');
+                          const revisados = animales ? `¿Cuántos animales revisó en ${z.titulo.toLowerCase()}?` : `¿Cuántos ${z.titulo.toLowerCase()} revisó?`;
+                          const resultado = ind.codigo === 'SOMBRA' ? '¿Cuántos tienen sombra suficiente?'
+                            : ind.codigo === 'ENCHARCAMIENTO' ? '¿Cuántos están encharcados?'
+                            : ind.medicion === 'CUMPLE' ? '¿Cuántos están bien?' : '¿Cuántos tienen el problema?';
+                          return (
+                            <fieldset key={z.clave} className="min-w-0 bg-emerald-50/70 rounded-xl p-4 space-y-3">
+                              <legend className="sr-only">{z.titulo}</legend>
+                              <div>
+                                <p className="text-lg font-bold text-gray-800" aria-hidden="true">{z.titulo}</p>
+                                <p className="text-sm text-gray-600">{z.ayuda} {z.vacio}</p>
+                              </div>
+                              <label className="block text-base text-gray-700">{revisados}
+                                <input type="number" min="0" inputMode="numeric" className={`${inpSm} mt-1`} value={c.nEvaluados}
+                                  onChange={(e) => setConteoZona(ind, `eval${z.clave}`, e.target.value)} />
+                              </label>
+                              <label className="block text-base text-gray-700">{resultado}
+                                <input type="number" min="0" inputMode="numeric" className={`${inpSm} mt-1`} value={c.nHallazgo}
+                                  onChange={(e) => setConteoZona(ind, `hall${z.clave}`, e.target.value)} />
+                              </label>
+                              {p !== null && (p > 100
+                                ? <p className="text-base text-red-700 font-semibold">No pueden ser más que los revisados.</p>
+                                : <p className="text-base text-gray-800">= <b className="text-xl">{p} %</b> en {z.titulo.toLowerCase()}</p>)}
+                            </fieldset>
+                          );
+                        })}
+                      </div>
+                      <p className="text-base text-gray-700">
+                        {!hayZonas(v.zonas) && pct !== null
+                          ? `Antes se anotó ${v.nHallazgo} de ${v.nEvaluados} sin separar. Escriba los números de cada zona para reemplazarlo.`
+                          : sugerido !== null
+                            ? <>Las dos zonas juntas: <b>{v.nHallazgo} de {v.nEvaluados}</b> ({pct} %) → puntaje <b className="text-2xl">{sugerido}</b></>
+                            : 'Escriba los números de cada zona. El puntaje sale de las dos juntas, como pide la tabla del ICA.'}
+                      </p>
+                    </div>
+                  )}
+                  {ind.medicion && !ind.porZona && (
                     <div className="mt-4 grid sm:grid-cols-3 gap-3 items-end bg-emerald-50/70 rounded-xl p-4">
                       <label className="text-base text-gray-700">
-                        ¿Cuántos {ind.unidad} revisó?
+                        ¿{cuantos(ind.unidad)} {ind.unidad} revisó?
                         <input type="number" min="0" inputMode="numeric" className={`${inpSm} mt-1`} value={v.nEvaluados}
                           onChange={(e) => setConteo(ind, 'nEvaluados', e.target.value)} />
                       </label>
                       <label className="text-base text-gray-700">
-                        {ind.medicion === 'CUMPLE' ? '¿Cuántos están bien?' : '¿Cuántos tienen el problema?'}
+                        ¿{cuantos(ind.unidad)} {ind.unidad} {ind.medicion === 'CUMPLE' ? 'están bien' : 'tienen el problema'}?
                         <input type="number" min="0" inputMode="numeric" className={`${inpSm} mt-1`} value={v.nHallazgo}
                           onChange={(e) => setConteo(ind, 'nHallazgo', e.target.value)} />
                       </label>
@@ -999,7 +1085,7 @@ const ModuloBienestar = () => {
   const conSi = clasificar(resultado.total, true, true);
 
   return (
-    <div className="p-4 sm:p-6 max-w-6xl mx-auto pb-44">
+    <div className="p-4 sm:p-6 max-w-6xl mx-auto pb-28 sm:pb-44">
       <Visor src={visor} onCerrar={() => setVisor(null)} />
       <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
         <button onClick={() => setVista('lista')} className="flex items-center gap-2 text-gray-600 hover:text-gray-900 text-base"><ArrowLeft className="w-5 h-5" /> Salir sin guardar</button>
@@ -1008,7 +1094,7 @@ const ModuloBienestar = () => {
       <h1 className="text-2xl sm:text-3xl font-bold text-gray-800 mb-4">{idEditando ? 'Completar / editar evaluación' : 'Nueva evaluación de bienestar'}</h1>
 
       {/* Pasos */}
-      <nav aria-label="Pasos de la evaluación" className="mb-5 overflow-x-auto">
+      <nav ref={refPasos} aria-label="Pasos de la evaluación" className="mb-5 overflow-x-auto">
         <ol className="flex gap-2 min-w-max">
           {PASOS.map((p, k) => {
             const Icono = p.icono;
@@ -1235,36 +1321,36 @@ const ModuloBienestar = () => {
       </div>
 
       {/* Barra inferior: navegación + resultado + guardar */}
-      <div className="vidrio-claro fixed bottom-0 left-0 right-0 border-t border-gray-200 p-3 sm:p-4 shadow-lg z-40">
-        <div className="max-w-6xl mx-auto flex items-center justify-between gap-3 flex-wrap">
+      <div className="barra-inferior vidrio-claro fixed bottom-0 left-0 right-0 border-t border-gray-200 p-2.5 sm:p-4 shadow-lg z-40">
+        <div className="max-w-6xl mx-auto flex items-center justify-between gap-2 sm:gap-3 sm:flex-wrap">
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => setPaso((p) => Math.max(0, p - 1))} disabled={paso === 0}
-              className="flex items-center gap-1.5 px-4 py-3 rounded-xl border-2 border-gray-300 text-base font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-30">
-              <ArrowLeft className="w-5 h-5" /> Anterior
+            <button type="button" aria-label="Paso anterior" onClick={() => setPaso((p) => Math.max(0, p - 1))} disabled={paso === 0}
+              className="flex items-center gap-1.5 px-3 sm:px-4 py-3 rounded-xl border-2 border-gray-300 text-base font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-30">
+              <ArrowLeft className="w-5 h-5" /> <span className="hidden sm:inline">Anterior</span>
             </button>
             {paso < PASOS.length - 1 && (
               <button type="button" onClick={() => setPaso((p) => Math.min(PASOS.length - 1, p + 1))}
-                className="flex items-center gap-1.5 px-5 py-3 rounded-xl bg-gray-800 hover:bg-gray-900 text-white text-base font-semibold">
-                Siguiente: {PASOS[paso + 1].titulo} <ArrowRight className="w-5 h-5" />
+                className="flex items-center gap-1.5 px-4 sm:px-5 py-3 rounded-xl bg-gray-800 hover:bg-gray-900 text-white text-base font-semibold">
+                <span>Siguiente<span className="hidden sm:inline">: {PASOS[paso + 1].titulo}</span></span> <ArrowRight className="w-5 h-5" />
               </button>
             )}
           </div>
-          <div className="flex items-center gap-3">
-            <span className="text-2xl font-bold text-gray-800">{resultado.total}%</span>
-            <span className={`px-3 py-1 rounded-full text-sm font-bold border ${COLOR_CLASIF[resultado.clasificacion]}`}>{resultado.clasificacion}</span>
-            {resultado.sinCalificar > 0 && <span className="text-base text-amber-700 hidden md:inline">{resultado.sinCalificar} sin calificar</span>}
+          <div className="flex flex-col sm:flex-row items-center gap-0.5 sm:gap-3">
+            <span className="text-lg sm:text-2xl leading-none font-bold text-gray-800">{resultado.total}%</span>
+            <span className={`px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-xs sm:text-sm font-bold border ${COLOR_CLASIF[resultado.clasificacion]}`}>{resultado.clasificacion}</span>
+            {resultado.sinCalificar > 0 && <span className="text-base text-amber-700 hidden lg:inline">{resultado.sinCalificar} sin calificar</span>}
             {resultado.sinCalificar === 0 && resultado.pendientes.length === 0 && catalogo.length > 0 && <span className="text-base text-emerald-700 hidden md:flex items-center gap-1"><CheckCircle className="w-5 h-5" /> Todo en 100</span>}
           </div>
           <div className="flex items-center gap-2">
-            {guardando && <span className="text-base text-gray-600">{guardando}</span>}
-            <button onClick={() => guardar('BORRADOR')} disabled={!!guardando}
-              className="flex items-center gap-1.5 border-2 border-gray-300 text-gray-800 hover:bg-gray-50 disabled:opacity-50 px-4 py-3 rounded-xl text-base font-semibold">
-              <Save className="w-5 h-5" /> Borrador
+            {guardando && <span className="absolute bottom-full left-0 right-0 bg-white/95 text-center py-1 sm:static sm:bg-transparent sm:py-0 text-base text-gray-600">{guardando}</span>}
+            <button onClick={() => guardar('BORRADOR')} disabled={!!guardando} aria-label="Guardar borrador" title="Guardar borrador"
+              className="flex items-center gap-1.5 border-2 border-gray-300 text-gray-800 hover:bg-gray-50 disabled:opacity-50 px-3 sm:px-4 py-3 rounded-xl text-base font-semibold">
+              <Save className="w-5 h-5" /> <span className={pasoKey === 'CIERRE' ? 'hidden sm:inline' : 'hidden min-[420px]:inline'}>Borrador</span>
             </button>
             {pasoKey === 'CIERRE' && (
               <button onClick={() => guardar('FINALIZADA')} disabled={!!guardando}
-                className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white px-6 py-3 rounded-xl text-base font-bold flex items-center gap-1.5">
-                <FileText className="w-5 h-5" /> Finalizar evaluación
+                className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white px-4 sm:px-6 py-3 rounded-xl text-base font-bold flex items-center gap-1.5">
+                <FileText className="w-5 h-5" /> <span>Finalizar<span className="hidden sm:inline"> evaluación</span></span>
               </button>
             )}
           </div>

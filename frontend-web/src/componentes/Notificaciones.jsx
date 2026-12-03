@@ -270,7 +270,7 @@ const DetalleNotificacion = ({ notificacion, onCerrar, onMarcarLeida, colorPrior
       <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-sm border border-white/70 overflow-hidden">
         <div className={`${headerBg} px-6 py-5 flex items-center justify-between`}>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+            <div className="shrink-0 w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
               <Icono className="w-5 h-5 text-white" />
             </div>
             <div>

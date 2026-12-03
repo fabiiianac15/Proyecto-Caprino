@@ -134,14 +134,14 @@ export default function ModuloReproduccion() {
   return (
     <div className="max-w-7xl mx-auto px-4 py-6">
       {/* ── Hero ── */}
-      <div className="bg-gradient-to-br from-pink-600 to-pink-900 rounded-2xl shadow-lg p-7 text-white relative overflow-hidden mb-5">
+      <div className="bg-gradient-to-br from-pink-600 to-pink-900 rounded-2xl shadow-lg p-5 sm:p-7 text-white relative overflow-hidden mb-5">
         <div className="absolute inset-0 opacity-10 pointer-events-none select-none flex items-center justify-end pr-8">
           <Heart className="w-48 h-48 text-white" />
         </div>
         <div className="relative">
           <div className="flex items-center justify-between gap-3 mb-1">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center">
+              <div className="shrink-0 w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center">
                 <Heart className="w-6 h-6 text-white" />
               </div>
               <div>

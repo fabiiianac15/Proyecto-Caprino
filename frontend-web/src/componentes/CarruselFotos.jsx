@@ -8,6 +8,8 @@ import { ChevronLeft, ChevronRight, X, Maximize2, ImageOff, RefreshCw } from 'lu
  *   - protegida: la URL exige el token (fotos de evaluaciones); se descarga
  *     con fetch y se muestra como blob.
  *   - extra: nodo opcional que se pinta sobre la foto (botones de acción).
+ * compacto: para tarjetas; sin miniaturas, etiqueta ni botón de ampliar.
+ * Las fotos se ven siempre completas, sean verticales u horizontales.
  * Se maneja con flechas, puntos, miniaturas, teclado y arrastrando con el
  * dedo o el mouse. "Ampliar" abre la misma foto a pantalla completa.
  */
@@ -31,15 +33,23 @@ const useSrc = (url, protegida) => {
   return { src, error };
 };
 
-const Imagen = ({ item, className, contain = false }) => {
+const Imagen = ({ item, className, contain = false, fondo = true }) => {
   const { src, error } = useSrc(item.url, item.protegida);
   if (error) return <div className={`${className} flex items-center justify-center bg-gray-100 text-gray-300`}><ImageOff className="w-8 h-8" /></div>;
   if (!src) return <div className={`${className} flex items-center justify-center bg-gray-100`}><RefreshCw className="w-5 h-5 animate-spin text-gray-300" /></div>;
-  return <img src={src} alt={item.etiqueta || 'Foto'} draggable={false} className={`${className} ${contain ? 'object-contain' : 'object-cover'} select-none`} />;
+  if (!contain) return <img src={src} alt={item.etiqueta || 'Foto'} draggable={false} className={`${className} object-cover select-none`} />;
+  // Foto completa, sin recortar; lo que sobra a los lados se rellena con la misma foto desenfocada
+  return (
+    <div className={`${className} relative overflow-hidden`}>
+      {fondo && <img src={src} alt="" aria-hidden="true" draggable={false} className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl opacity-60" />}
+      <img src={src} alt={item.etiqueta || 'Foto'} loading="lazy" decoding="async" draggable={false} className="relative w-full h-full object-contain select-none" />
+    </div>
+  );
 };
 
-const CarruselFotos = ({ items = [], alto = 'h-72 sm:h-96', vacio = 'Sin fotos todavía', inicial = 0, onCambio }) => {
+const CarruselFotos = ({ items = [], alto = 'h-72 sm:h-96', vacio = 'Sin fotos todavía', inicial = 0, onCambio, compacto = false }) => {
   const [i, setI] = useState(Math.min(inicial, Math.max(0, items.length - 1)));
+  const [usado, setUsado] = useState(!compacto); // en las tarjetas las vecinas se cargan al empezar a deslizar
   const [ampliada, setAmpliada] = useState(false);
   const [arrastre, setArrastre] = useState(0);
   const inicio = useRef(null);
@@ -49,7 +59,7 @@ const CarruselFotos = ({ items = [], alto = 'h-72 sm:h-96', vacio = 'Sin fotos t
   useEffect(() => { if (i > n - 1) setI(Math.max(0, n - 1)); }, [n, i]);
   useEffect(() => { onCambio?.(i); }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const ir = useCallback((k) => setI(((k % n) + n) % n), [n]);
+  const ir = useCallback((k) => { setUsado(true); setI(((k % n) + n) % n); }, [n]);
 
   useEffect(() => {
     if (!ampliada) return undefined;
@@ -66,13 +76,13 @@ const CarruselFotos = ({ items = [], alto = 'h-72 sm:h-96', vacio = 'Sin fotos t
     return (
       <div className={`${alto} rounded-2xl border-2 border-dashed border-gray-200 bg-gray-50 flex flex-col items-center justify-center text-gray-400`}>
         <ImageOff className="w-10 h-10 mb-2" />
-        <p className="text-base">{vacio}</p>
+        <p className="text-base text-center px-4">{vacio}</p>
       </div>
     );
   }
 
   // Arrastre con dedo o mouse
-  const empezar = (x) => { inicio.current = x; };
+  const empezar = (x) => { setUsado(true); inicio.current = x; };
   const mover = (x) => { if (inicio.current !== null) setArrastre(x - inicio.current); };
   const soltar = () => {
     if (inicio.current === null) return;
@@ -95,19 +105,20 @@ const CarruselFotos = ({ items = [], alto = 'h-72 sm:h-96', vacio = 'Sin fotos t
       {items.map((it, k) => (
         <div key={it.key ?? k} className="w-full h-full shrink-0 relative">
           {/* Solo se cargan la actual y las vecinas */}
-          {Math.abs(k - i) <= 1 || (i === 0 && k === n - 1) || (i === n - 1 && k === 0)
-            ? <Imagen item={it} className={claseImg} contain={contain} />
+          {k === i || (usado && (Math.abs(k - i) <= 1 || (i === 0 && k === n - 1) || (i === n - 1 && k === 0)))
+            ? <Imagen item={it} className={claseImg} contain={contain} fondo={!compacto} />
             : <div className={`${claseImg} bg-gray-100`} />}
         </div>
       ))}
     </div>
   );
 
-  const Flecha = ({ lado }) => n > 1 && (
+  // Función y no componente: si fuera componente se recrearía en cada cambio y se perdería el toque
+  const flecha = (lado) => n > 1 && (
     <button type="button" aria-label={lado === 'izq' ? 'Foto anterior' : 'Foto siguiente'}
       onClick={(e) => { e.stopPropagation(); ir(lado === 'izq' ? i - 1 : i + 1); }}
-      className={`absolute top-1/2 -translate-y-1/2 ${lado === 'izq' ? 'left-3' : 'right-3'} w-12 h-12 rounded-full bg-white/85 hover:bg-white text-gray-800 shadow-lg flex items-center justify-center transition hover:scale-105 active:scale-95`}>
-      {lado === 'izq' ? <ChevronLeft className="w-7 h-7" /> : <ChevronRight className="w-7 h-7" />}
+      className={`absolute top-1/2 -translate-y-1/2 ${lado === 'izq' ? (compacto ? 'left-2' : 'left-3') : (compacto ? 'right-2' : 'right-3')} ${compacto ? 'w-9 h-9' : 'w-12 h-12'} rounded-full bg-white/85 hover:bg-white text-gray-800 shadow-lg flex items-center justify-center transition hover:scale-105 active:scale-95`}>
+      {lado === 'izq' ? <ChevronLeft className={compacto ? 'w-5 h-5' : 'w-7 h-7'} /> : <ChevronRight className={compacto ? 'w-5 h-5' : 'w-7 h-7'} />}
     </button>
   );
 
@@ -115,7 +126,7 @@ const CarruselFotos = ({ items = [], alto = 'h-72 sm:h-96', vacio = 'Sin fotos t
     <div className="select-none">
       <div
         ref={caja}
-        className={`relative ${alto} rounded-2xl overflow-hidden bg-gray-900 shadow-sm touch-pan-y cursor-grab active:cursor-grabbing`}
+        className={`relative ${alto} ${compacto ? '' : 'rounded-2xl shadow-sm'} overflow-hidden ${compacto ? 'bg-gray-100' : 'bg-gray-900'} touch-pan-y cursor-grab active:cursor-grabbing`}
         onTouchStart={(e) => empezar(e.touches[0].clientX)}
         onTouchMove={(e) => mover(e.touches[0].clientX)}
         onTouchEnd={soltar}
@@ -124,41 +135,41 @@ const CarruselFotos = ({ items = [], alto = 'h-72 sm:h-96', vacio = 'Sin fotos t
         onMouseUp={soltar}
         onMouseLeave={soltar}
       >
-        {pista('w-full h-full', false)}
+        {pista('w-full h-full', true)}
 
         {/* Etiqueta de la vista */}
-        {actual.etiqueta && (
+        {!compacto && actual.etiqueta && (
           <div key={`et-${i}`} className="absolute top-3 left-3 px-3 py-1.5 rounded-full bg-black/60 text-white text-sm font-semibold backdrop-blur-sm animate-[aparecer_.35s_ease-out]">
             {actual.etiqueta}
           </div>
         )}
-        <div className="absolute top-3 right-3 flex items-center gap-2">
+        {!compacto && <div className="absolute top-3 right-3 flex items-center gap-2">
           {actual.extra}
           <button type="button" onClick={() => setAmpliada(true)} aria-label="Ver en grande"
             className="w-10 h-10 rounded-full bg-black/55 hover:bg-black/75 text-white flex items-center justify-center">
             <Maximize2 className="w-5 h-5" />
           </button>
-        </div>
-        {actual.descripcion && (
+        </div>}
+        {!compacto && actual.descripcion && (
           <p className="absolute bottom-10 left-3 right-3 text-white text-sm drop-shadow">{actual.descripcion}</p>
         )}
 
-        <Flecha lado="izq" />
-        <Flecha lado="der" />
+        {flecha('izq')}
+        {flecha('der')}
 
         {/* Puntos */}
         {n > 1 && (
           <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5">
             {items.map((it, k) => (
               <button key={it.key ?? k} type="button" aria-label={`Foto ${k + 1}`} onClick={() => ir(k)}
-                className={`h-2.5 rounded-full transition-all duration-300 ${k === i ? 'w-7 bg-white' : 'w-2.5 bg-white/50 hover:bg-white/80'}`} />
+                className={`h-2.5 rounded-full transition-all duration-300 ${k === i ? 'w-7 bg-white shadow ring-1 ring-black/20' : 'w-2.5 bg-white/60 ring-1 ring-black/20 hover:bg-white/80'}`} />
             ))}
           </div>
         )}
       </div>
 
       {/* Miniaturas */}
-      {n > 1 && (
+      {!compacto && n > 1 && (
         <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
           {items.map((it, k) => (
             <button key={it.key ?? k} type="button" onClick={() => ir(k)}
@@ -180,8 +191,8 @@ const CarruselFotos = ({ items = [], alto = 'h-72 sm:h-96', vacio = 'Sin fotos t
           <div className="relative flex-1 overflow-hidden"
             onTouchStart={(e) => empezar(e.touches[0].clientX)} onTouchMove={(e) => mover(e.touches[0].clientX)} onTouchEnd={soltar}>
             {pista('w-full h-full', true)}
-            <Flecha lado="izq" />
-            <Flecha lado="der" />
+            {flecha('izq')}
+            {flecha('der')}
           </div>
         </div>
       )}
