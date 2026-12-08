@@ -543,7 +543,9 @@ def ranking(c: Contexto, base: int, limite: int = 10, solo_misma_raza: bool = Fa
             "dimensiones": {k: {"score": v["score"], "nivel": v["nivel"], "confianza": v["confianza"]}
                             for k, v in niveles.items()},
         })
-    filas.sort(key=lambda x: (-x["score"], x["coi"]))
+    # Empates: primero el de menor consanguinidad, luego el de mejor
+    # probabilidad de parto y al final el id, para que el orden sea siempre el mismo.
+    filas.sort(key=lambda x: (-x["score"], x["coi"], -(x["probParto"] or 0), x["candidato"]["id"]))
     return {
         "base": {"id": base, "nombre": info.get("nombre"), "codigo": info.get("codigo"),
                  "sexo": sexo, "raza": info.get("raza")},
