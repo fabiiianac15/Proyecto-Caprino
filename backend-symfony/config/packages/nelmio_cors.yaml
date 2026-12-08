@@ -1,15 +1,14 @@
-# Configuración de CORS para Nelmio CORS Bundle
+# CORS: qué sitios pueden llamar a la API desde el navegador.
+# La web en producción se sirve desde el mismo dominio que /api, así que no lo necesita.
+# La app móvil (Capacitor) llama desde http://localhost, por eso se permite.
+# Se configura con CORS_ALLOW_ORIGIN (expresión regular) en .env.local del servidor.
 nelmio_cors:
     defaults:
         origin_regex: true
-        allow_origin: ['*']  # En producción, especificar dominios exactos
+        allow_origin: ['%env(CORS_ALLOW_ORIGIN)%']
         allow_methods: ['GET', 'OPTIONS', 'POST', 'PUT', 'PATCH', 'DELETE']
         allow_headers: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'Origin']
-        expose_headers: ['Link', 'X-Total-Count']
+        expose_headers: ['Link', 'X-Total-Count', 'Content-Disposition']
         max_age: 3600
     paths:
-        '^/api/':
-            allow_origin: ['*']
-            allow_headers: ['*']
-            allow_methods: ['POST', 'PUT', 'GET', 'DELETE', 'OPTIONS', 'PATCH']
-            max_age: 3600
+        '^/api/': ~

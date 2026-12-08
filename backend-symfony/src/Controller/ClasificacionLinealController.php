@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\User;
 use App\Service\AuditoriaService;
+use App\Service\Imagen;
 use App\Service\ClasificacionLinealService;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -11,7 +12,7 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/api/clasificacion-lineal')]
 class ClasificacionLinealController extends AbstractController
@@ -505,8 +506,8 @@ class ClasificacionLinealController extends AbstractController
         if (!$file) {
             return $this->json(['error' => 'No se recibió el archivo'], Response::HTTP_BAD_REQUEST);
         }
-        if (!str_starts_with($file->getMimeType() ?? '', 'image/')) {
-            return $this->json(['error' => 'El archivo debe ser una imagen'], Response::HTTP_BAD_REQUEST);
+        if (!($ext = Imagen::extensionDeArchivo($file->getPathname()))) {
+            return $this->json(['error' => 'El archivo debe ser una foto (JPG, PNG, WebP o HEIC)'], Response::HTTP_BAD_REQUEST);
         }
 
         $dirRel = 'lineal/' . $id;
@@ -515,7 +516,6 @@ class ClasificacionLinealController extends AbstractController
             return $this->json(['error' => 'No se pudo crear el directorio de subidas'], Response::HTTP_INTERNAL_SERVER_ERROR);
         }
 
-        $ext = $file->guessExtension() ?: 'jpg';
         $nombre = uniqid($tipoVista . '_', true) . '.' . $ext;
         try {
             $file->move($dirAbs, $nombre);

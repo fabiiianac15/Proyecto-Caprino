@@ -5,13 +5,14 @@ namespace App\Controller;
 use App\Entity\User;
 use App\Doctrine\TextoLargo;
 use App\Service\AuditoriaService;
+use App\Service\Imagen;
 use App\Service\Miniatura;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/api/animales')]
 class AnimalController extends AbstractController
@@ -561,10 +562,10 @@ class AnimalController extends AbstractController
 
         $file = $request->files->get('file');
         if ($file) {
-            if (!str_starts_with($file->getMimeType() ?? '', 'image/')) {
-                return $this->json(['error' => 'El archivo debe ser una imagen'], Response::HTTP_BAD_REQUEST);
+            if (!($ext = Imagen::extensionDeArchivo($file->getPathname()))) {
+                return $this->json(['error' => 'El archivo debe ser una foto (JPG, PNG, WebP o HEIC)'], Response::HTTP_BAD_REQUEST);
             }
-            $nombre = uniqid(strtolower($vista) . '_', true) . '.' . ($file->guessExtension() ?: 'jpg');
+            $nombre = uniqid(strtolower($vista) . '_', true) . '.' . $ext;
             try {
                 $file->move($dirAbs, $nombre);
             } catch (\Throwable) {
@@ -575,7 +576,10 @@ class AnimalController extends AbstractController
             if (!preg_match('/^data:image\/(jpeg|jpg|png|webp);base64,(.+)$/i', $b64, $m) || ($bin = base64_decode($m[2], true)) === false) {
                 return $this->json(['error' => 'No se recibió la imagen'], Response::HTTP_BAD_REQUEST);
             }
-            $nombre = uniqid(strtolower($vista) . '_', true) . '.' . (strtolower($m[1]) === 'jpeg' ? 'jpg' : strtolower($m[1]));
+            if (!($ext = Imagen::extension($bin))) {
+                return $this->json(['error' => 'El archivo debe ser una foto (JPG, PNG, WebP o HEIC)'], Response::HTTP_BAD_REQUEST);
+            }
+            $nombre = uniqid(strtolower($vista) . '_', true) . '.' . $ext;
             file_put_contents($dirAbs . '/' . $nombre, $bin);
         }
         Miniatura::crear($dirAbs . '/' . $nombre);
@@ -884,9 +888,8 @@ class AnimalController extends AbstractController
             return null;
         }
 
-        $ext      = strtolower($m[1] === 'jpeg' ? 'jpg' : $m[1]);
-        $binData  = base64_decode($m[2]);
-        if ($binData === false) {
+        $binData  = base64_decode($m[2], true);
+        if ($binData === false || !($ext = Imagen::extension($binData))) {
             return null;
         }
 
