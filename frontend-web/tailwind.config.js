@@ -49,20 +49,20 @@ export default {
           800: '#262626',
           900: '#171717',
         },
-      },
-      // Grises neutros del sistema. El 400 y el 500 se oscurecieron para que el
-      // texto secundario pequeño cumpla 4,5:1 sobre blanco (#76767C da 4,5:1).
-      gray: {
-        50: '#f9f9fb',
-        100: '#f2f2f7',
-        200: '#e5e5ea',
-        300: '#d1d1d6',
-        400: '#76767c',
-        500: '#636366',
-        600: '#48484a',
-        700: '#3a3a3c',
-        800: '#2c2c2e',
-        900: '#1d1d1f',
+        // Grises neutros del sistema. El 400 y el 500 se oscurecieron para que el
+        // texto secundario pequeño cumpla 4,5:1 sobre blanco y sobre el gris del fondo.
+        gray: {
+          50: '#f9f9fb',
+          100: '#f2f2f7',
+          200: '#e5e5ea',
+          300: '#d1d1d6',
+          400: '#6e6e73',
+          500: '#636366',
+          600: '#48484a',
+          700: '#3a3a3c',
+          800: '#2c2c2e',
+          900: '#1d1d1f',
+        },
       },
       fontFamily: {
         // Tipografía del sistema: San Francisco en Apple, Segoe en Windows, Roboto en Android

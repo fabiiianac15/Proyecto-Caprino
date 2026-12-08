@@ -6,7 +6,7 @@ import {
 import { corralesAPI } from '../servicios/caprino-api';
 import { ESTADOS_PRODUCTIVOS } from '../utilidades/formateo';
 
-const inp = 'w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent bg-white';
+const inp = 'w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-hidden focus:ring-2 focus:ring-teal-500 focus:border-transparent bg-white';
 const lbl = 'block text-sm font-medium text-gray-600 mb-1.5';
 
 const TIPOS = [
@@ -80,7 +80,7 @@ const ModuloCorrales = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       {/* Hero */}
-      <div className="bg-gradient-to-br from-teal-600 to-emerald-700 rounded-2xl shadow-lg p-5 sm:p-7 text-white mb-5">
+      <div className="bg-linear-to-br from-teal-600 to-emerald-700 rounded-2xl shadow-lg p-5 sm:p-7 text-white mb-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="shrink-0 w-11 h-11 bg-white/20 rounded-xl flex items-center justify-center">
@@ -107,7 +107,7 @@ const ModuloCorrales = () => {
             { icon: <Users className="w-4 h-4" />,  val: totalOcupacion, label: 'Animales ubicados' },
             { icon: <Mountain className="w-4 h-4" />, val: totalCapacidad || '—', label: 'Capacidad total' },
           ].map(s => (
-            <div key={s.label} className="bg-white/15 backdrop-blur-sm rounded-xl px-4 py-2.5 flex items-center gap-2.5">
+            <div key={s.label} className="bg-white/15 backdrop-blur-xs rounded-xl px-4 py-2.5 flex items-center gap-2.5">
               <span className="text-teal-100">{s.icon}</span>
               <div>
                 <p className="text-xl font-black leading-none">{s.val}</p>
@@ -133,7 +133,7 @@ const ModuloCorrales = () => {
         <div className="bg-white rounded-xl border border-red-100 shadow-sm p-10 text-center">
           <AlertCircle className="w-10 h-10 text-red-400 mx-auto mb-3" />
           <p className="text-gray-700 mb-4">{error}</p>
-          <button onClick={cargar} className="px-5 py-2 bg-teal-600 text-white rounded-lg hover:bg-teal-700 text-sm font-medium">Reintentar</button>
+          <button onClick={cargar} className="px-5 py-2 bg-teal-700 text-white rounded-lg hover:bg-teal-800 text-sm font-medium">Reintentar</button>
         </div>
       ) : corrales.length === 0 ? (
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-14 text-center">
@@ -141,7 +141,7 @@ const ModuloCorrales = () => {
           <p className="text-gray-600 font-medium mb-1">Sin corrales</p>
           <p className="text-gray-400 text-sm mb-5">Crea el primer corral para empezar a ubicar el rebaño.</p>
           <button onClick={() => setModal({ abierto: true, corral: null })}
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-teal-600 text-white rounded-lg hover:bg-teal-700 text-sm font-medium">
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-teal-700 text-white rounded-lg hover:bg-teal-800 text-sm font-medium">
             <Plus className="w-4 h-4" /> Nuevo corral
           </button>
         </div>
@@ -199,7 +199,7 @@ const ModuloCorrales = () => {
                     className="flex-1 py-2 bg-blue-50 text-blue-600 text-sm font-medium rounded-lg hover:bg-blue-100 transition-colors flex items-center justify-center gap-1.5">
                     <Edit className="w-3.5 h-3.5" /> Editar
                   </button>
-                  <button onClick={() => setConfirmar({ abierto: true, corral: c })}
+                  <button onClick={() => setConfirmar({ abierto: true, corral: c })} aria-label={`Eliminar ${c.nombre ?? 'corral'}`} title="Eliminar corral"
                     className="py-2 px-3 bg-red-50 text-red-500 rounded-lg hover:bg-red-100 transition-colors">
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -217,7 +217,7 @@ const ModuloCorrales = () => {
       )}
 
       {confirmar.abierto && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6 text-center">
             <Trash2 className="w-10 h-10 text-red-400 mx-auto mb-3" />
             <h3 className="text-lg font-bold text-gray-800 mb-1">¿Eliminar corral?</h3>
@@ -266,11 +266,11 @@ const FormCorral = ({ corral, sugerido, onCerrar, onGuardado }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+    <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-2xl shadow-xl w-full max-w-lg max-h-[90dvh] overflow-y-auto">
         <div className="bg-teal-600 px-6 py-4 flex items-center justify-between">
           <h3 className="text-lg font-bold text-white">{corral ? 'Editar corral' : 'Nuevo corral'}</h3>
-          <button onClick={onCerrar} className="text-white/80 hover:text-white"><X className="w-5 h-5" /></button>
+          <button aria-label="Cerrar" onClick={onCerrar} className="text-white/80 hover:text-white"><X className="w-5 h-5" /></button>
         </div>
         <form onSubmit={enviar} className="p-6 space-y-4">
           <p className="text-sm text-gray-500">Solo el nombre es obligatorio. La etapa de cada cabra se pone en su ficha, no en el corral.</p>
@@ -321,7 +321,7 @@ const FormCorral = ({ corral, sugerido, onCerrar, onGuardado }) => {
               Cancelar
             </button>
             <button type="submit" disabled={guardando}
-              className="flex-1 px-5 py-3 bg-teal-600 text-white text-sm font-semibold rounded-xl hover:bg-teal-700 transition-colors flex items-center justify-center gap-2 disabled:opacity-50">
+              className="flex-1 px-5 py-3 bg-teal-700 text-white text-sm font-semibold rounded-xl hover:bg-teal-800 transition-colors flex items-center justify-center gap-2 disabled:opacity-50">
               {guardando ? <><div className="w-4 h-4 border-2 border-white/50 border-t-white rounded-full animate-spin" />Guardando...</> : <><Save className="w-4 h-4" /> Guardar</>}
             </button>
           </div>

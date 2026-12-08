@@ -15,7 +15,7 @@ import { nombreValido } from '../utilidades/formateo';
 
 // ── Estilos base ─────────────────────────────────────────────────────────────
 
-const inp = 'w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent bg-white disabled:bg-gray-50';
+const inp = 'w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-hidden focus:ring-2 focus:ring-green-500 focus:border-transparent bg-white disabled:bg-gray-50';
 const lbl = 'block text-sm font-medium text-gray-600 mb-1.5';
 
 const TIPO_CORRAL_LABEL = {
@@ -157,8 +157,8 @@ const RegistroCabra = ({ cabraEditar, onGuardar, onCancelar }) => {
     { value: 'Marrón',     label: 'Marrón',     icono: <Palette />, colorFondo: 'bg-amber-700',   colorIcono: 'text-white'    },
     { value: 'Beige',      label: 'Beige',      icono: <Palette />, colorFondo: 'bg-amber-100',   colorIcono: 'text-amber-700'},
     { value: 'Gris',       label: 'Gris',       icono: <Palette />, colorFondo: 'bg-gray-300',    colorIcono: 'text-gray-700' },
-    { value: 'Manchado',   label: 'Manchado',   icono: <Palette />, colorFondo: 'bg-gradient-to-r from-white to-gray-800', colorIcono: 'text-gray-600' },
-    { value: 'Multicolor', label: 'Multicolor', icono: <Palette />, colorFondo: 'bg-gradient-to-r from-red-200 via-yellow-200 to-blue-200', colorIcono: 'text-gray-700' },
+    { value: 'Manchado',   label: 'Manchado',   icono: <Palette />, colorFondo: 'bg-linear-to-r from-white to-gray-800', colorIcono: 'text-gray-600' },
+    { value: 'Multicolor', label: 'Multicolor', icono: <Palette />, colorFondo: 'bg-linear-to-r from-red-200 via-yellow-200 to-blue-200', colorIcono: 'text-gray-700' },
   ];
 
   const opcionesProposito = [
@@ -304,7 +304,7 @@ const RegistroCabra = ({ cabraEditar, onGuardar, onCancelar }) => {
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       {/* Header */}
-      <div className="bg-gradient-to-r from-green-600 to-emerald-700 rounded-2xl shadow-lg px-5 py-5 sm:px-7 sm:py-6 mb-6 flex items-center justify-between gap-3">
+      <div className="bg-linear-to-r from-green-600 to-emerald-700 rounded-2xl shadow-lg px-5 py-5 sm:px-7 sm:py-6 mb-6 flex items-center justify-between gap-3">
         <div className="flex items-center gap-4">
           <div className="shrink-0 w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center">
             <Tag className="w-6 h-6 text-white" />
@@ -316,7 +316,7 @@ const RegistroCabra = ({ cabraEditar, onGuardar, onCancelar }) => {
             <p className="text-green-200 text-sm">Completa las secciones. Los campos marcados con * son obligatorios.</p>
           </div>
         </div>
-        <button type="button" onClick={onCancelar} className="text-white/70 hover:text-white transition-colors">
+        <button aria-label="Cerrar" type="button" onClick={onCancelar} className="text-white/70 hover:text-white transition-colors">
           <X className="w-6 h-6" />
         </button>
       </div>
@@ -509,9 +509,9 @@ const RegistroCabra = ({ cabraEditar, onGuardar, onCancelar }) => {
                       <input id="nuevo-corral" value={nuevoCorral} autoFocus maxLength={100} placeholder="Ej: Corral 6"
                         onChange={e => setNuevoCorral(e.target.value)}
                         onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); crearCorral(); } }}
-                        className={`${inp} flex-1 !w-auto min-w-[10rem]`} />
+                        className={`${inp} flex-1 w-auto! min-w-40`} />
                       <button type="button" onClick={crearCorral} disabled={!nuevoCorral.trim() || creandoCorral}
-                        className="min-h-[44px] px-4 bg-teal-600 text-white text-sm font-semibold rounded-xl hover:bg-teal-700 disabled:opacity-50">
+                        className="min-h-[44px] px-4 bg-teal-700 text-white text-sm font-semibold rounded-xl hover:bg-teal-800 disabled:opacity-50">
                         {creandoCorral ? 'Creando...' : 'Crear'}
                       </button>
                       <button type="button" onClick={() => { setNuevoCorral(null); setErrorCorral(''); }}
@@ -654,7 +654,7 @@ const RegistroCabra = ({ cabraEditar, onGuardar, onCancelar }) => {
                 <X className="w-4 h-4" /> Cancelar
               </button>
               <button type="submit" disabled={guardando}
-                className="flex-1 px-6 py-3 bg-green-600 text-white text-sm font-semibold rounded-xl hover:bg-green-700 transition-colors flex items-center justify-center gap-2 shadow-sm disabled:opacity-50">
+                className="flex-1 px-6 py-3 bg-green-700 text-white text-sm font-semibold rounded-xl hover:bg-green-800 transition-colors flex items-center justify-center gap-2 shadow-sm disabled:opacity-50">
                 {guardando
                   ? <><div className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" /> Guardando...</>
                   : <><Save className="w-4 h-4" /> {cabraEditar ? 'Guardar cambios' : 'Registrar cabra'}</>}

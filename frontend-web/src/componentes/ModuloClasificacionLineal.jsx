@@ -14,7 +14,7 @@ import {
 } from '../utilidades/morfometria';
 import { CriteriosUso, EstandaresRaza, DatosPublicados, FichaTecnica, Bibliografia } from './ReferenciasPublicadas';
 
-const inp = 'w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent bg-white';
+const inp = 'w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-hidden focus:ring-2 focus:ring-rose-500 focus:border-transparent bg-white';
 const lbl = 'block text-base font-semibold text-gray-700 mb-2';
 const tarjeta = 'bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 shadow-sm';
 
@@ -436,7 +436,7 @@ const ModuloClasificacionLineal = () => {
     const cuenta = (s) => evaluaciones.filter((e) => (e.sexo || 'HEMBRA') === s).length;
     return (
       <div className="p-4 sm:p-6 max-w-6xl mx-auto">
-        <div className="bg-gradient-to-br from-rose-500 to-rose-700 rounded-2xl shadow-lg p-6 sm:p-7 text-white mb-6 relative overflow-hidden">
+        <div className="bg-linear-to-br from-rose-500 to-rose-700 rounded-2xl shadow-lg p-6 sm:p-7 text-white mb-6 relative overflow-hidden">
           <Ruler className="absolute -right-6 -bottom-10 w-48 h-48 text-white/10" aria-hidden="true" />
           <div className="relative flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-3">
@@ -456,7 +456,7 @@ const ModuloClasificacionLineal = () => {
             const c = SEXOS[s];
             return (
               <button key={s} type="button" onClick={() => irSeccion(s === 'MACHO' ? 'machos' : 'hembras')}
-                className={`group text-left rounded-3xl p-7 border-2 transition hover:-translate-y-1 hover:shadow-xl ${s === 'MACHO' ? 'border-indigo-200 bg-gradient-to-br from-indigo-50 to-white hover:border-indigo-400' : 'border-rose-200 bg-gradient-to-br from-rose-50 to-white hover:border-rose-400'}`}>
+                className={`group text-left rounded-3xl p-7 border-2 transition hover:-translate-y-1 hover:shadow-xl ${s === 'MACHO' ? 'border-indigo-200 bg-linear-to-br from-indigo-50 to-white hover:border-indigo-400' : 'border-rose-200 bg-linear-to-br from-rose-50 to-white hover:border-rose-400'}`}>
                 <div className="flex items-center justify-between">
                   <span className={`text-5xl font-black ${s === 'MACHO' ? 'text-indigo-600' : 'text-rose-600'}`}>{s === 'MACHO' ? '♂' : '♀'}</span>
                   <span className="text-base text-gray-500">{cuenta(s)} evaluacion(es)</span>
@@ -579,7 +579,7 @@ const ModuloClasificacionLineal = () => {
     return (
       <div className="p-4 sm:p-6 max-w-6xl mx-auto">
         <button onClick={() => irSeccion(null)} className="flex items-center gap-2 text-gray-600 hover:text-gray-900 text-base mb-3"><ArrowLeft className="w-5 h-5" /> Hembras / Machos</button>
-        <div className={`rounded-2xl shadow-lg p-6 sm:p-7 text-white mb-5 relative overflow-hidden bg-gradient-to-br ${macho ? 'from-indigo-500 to-indigo-800' : 'from-rose-500 to-rose-700'}`}>
+        <div className={`rounded-2xl shadow-lg p-6 sm:p-7 text-white mb-5 relative overflow-hidden bg-linear-to-br ${macho ? 'from-indigo-500 to-indigo-800' : 'from-rose-500 to-rose-700'}`}>
           <span className="absolute right-4 -bottom-8 text-[10rem] leading-none font-black text-white/10" aria-hidden="true">{macho ? '♂' : '♀'}</span>
           <div className="relative flex items-center justify-between gap-3 flex-wrap">
             <div>
@@ -908,7 +908,7 @@ const ModuloClasificacionLineal = () => {
                             </label>
                             <div className="flex items-center gap-1.5 shrink-0">
                               <input id={`med-${m.codigo}`} type="text" inputMode="decimal" placeholder="—"
-                                className={`w-24 border-2 border-gray-200 rounded-xl px-3 py-2.5 text-xl font-bold text-right tabular-nums focus:outline-none focus:ring-2 focus:ring-${acento}-500`}
+                                className={`w-24 border-2 border-gray-200 rounded-xl px-3 py-2.5 text-xl font-bold text-right tabular-nums focus:outline-hidden focus:ring-2 focus:ring-${acento}-500`}
                                 value={val} onChange={(e) => { setMedidas((x) => ({ ...x, [m.codigo]: e.target.value.replace(/[^0-9.,]/g, '') })); setMetodos((x) => ({ ...x, [m.codigo]: 'INSTRUMENTO' })); }} />
                               <span className="text-base text-gray-500 w-6">{m.unidad}</span>
                             </div>

@@ -134,7 +134,7 @@ export default function ModuloReproduccion() {
   return (
     <div className="max-w-7xl mx-auto px-4 py-6">
       {/* ── Hero ── */}
-      <div className="bg-gradient-to-br from-pink-600 to-pink-900 rounded-2xl shadow-lg p-5 sm:p-7 text-white relative overflow-hidden mb-5">
+      <div className="bg-linear-to-br from-pink-600 to-pink-900 rounded-2xl shadow-lg p-5 sm:p-7 text-white relative overflow-hidden mb-5">
         <div className="absolute inset-0 opacity-10 pointer-events-none select-none flex items-center justify-end pr-8">
           <Heart className="w-48 h-48 text-white" />
         </div>
@@ -160,7 +160,7 @@ export default function ModuloReproduccion() {
               { icon: <Heart className="w-4 h-4" />,        val: stats.exitoso,   label: 'Gestantes' },
               { icon: <Baby className="w-4 h-4" />,         val: stats.parto,     label: 'Partos' },
             ].map(s => (
-              <div key={s.label} className="bg-white/15 backdrop-blur-sm rounded-xl px-4 py-2.5 flex items-center gap-2.5">
+              <div key={s.label} className="bg-white/15 backdrop-blur-xs rounded-xl px-4 py-2.5 flex items-center gap-2.5">
                 <span className="text-pink-200">{s.icon}</span>
                 <div>
                   <p className="text-xl font-black leading-none">{s.val}</p>
@@ -178,10 +178,10 @@ export default function ModuloReproduccion() {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
           <input value={busqueda} onChange={e => setBusqueda(e.target.value)}
             placeholder="Buscar por hembra o macho..."
-            className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-pink-400 bg-gray-50" />
+            className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-pink-400 bg-gray-50" />
         </div>
-        <select value={filtroRes} onChange={e => setFiltroRes(e.target.value)}
-          className="border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400 bg-white">
+        <select aria-label="Filtrar por resultado" value={filtroRes} onChange={e => setFiltroRes(e.target.value)}
+          className="border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-hidden focus:ring-2 focus:ring-pink-400 bg-white">
           <option value="">Todos los estados</option>
           {RESULTADO_OPTS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
@@ -402,7 +402,7 @@ export function FormMonta({ hembras, machos, onGuardar, onCancelar, animalPresel
 
           <Campo label="Tipo de servicio" requerido>
             <select value={form.tipoServicio} onChange={e => set('tipoServicio', e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400">
+              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-hidden focus:ring-2 focus:ring-pink-400">
               {TIPO_SERVICIO_OPTS.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
             </select>
             <p className="text-xs text-gray-400 mt-1">{TIPO_SERVICIO_OPTS.find(o => o.value === form.tipoServicio)?.ayuda}</p>
@@ -411,14 +411,14 @@ export function FormMonta({ hembras, machos, onGuardar, onCancelar, animalPresel
           <Campo label="Fecha de servicio" requerido>
             <input type="date" value={form.fechaServicio} onChange={e => set('fechaServicio', e.target.value)}
               max={hoy()}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400" />
+              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-hidden focus:ring-2 focus:ring-pink-400" />
           </Campo>
         </div>
 
         <Campo label="Observaciones">
           <textarea value={form.observaciones} onChange={e => set('observaciones', e.target.value)}
             rows={3} placeholder="Notas sobre el servicio..."
-            className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-pink-400 resize-none" />
+            className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-hidden focus:ring-2 focus:ring-pink-400 resize-none" />
         </Campo>
 
         <BotonesForm guardando={guardando} onCancelar={onCancelar} colorBtn="bg-pink-600 hover:bg-pink-700" />
@@ -486,7 +486,7 @@ function FormDiagnostico({ pendientes, onGuardar, onCancelar, editando }) {
 
           <Campo label="Monta a diagnosticar" requerido>
             <select value={idReg} onChange={e => setIdReg(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400">
+              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-400">
               <option value="">— Seleccionar monta pendiente —</option>
               {pendientes.map(r => (
                 <option key={r.id} value={r.id}>
@@ -526,7 +526,7 @@ function FormDiagnostico({ pendientes, onGuardar, onCancelar, editando }) {
             {resultado === 'exitoso' && (
               <Campo label="Fecha estimada de parto" requerido>
                 <input type="date" value={fechaEst} onChange={e => setFechaEst(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400" />
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-400" />
                 <p className="text-xs text-gray-400 mt-1">Auto-calculada: fecha servicio + 150 días (gestación caprina)</p>
               </Campo>
             )}
@@ -535,7 +535,7 @@ function FormDiagnostico({ pendientes, onGuardar, onCancelar, editando }) {
           <Campo label="Observaciones del diagnóstico">
             <textarea value={obs} onChange={e => setObs(e.target.value)} rows={3}
               placeholder="Método utilizado, notas del veterinario..."
-              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none" />
+              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-400 resize-none" />
           </Campo>
 
           <BotonesForm guardando={guardando} onCancelar={onCancelar} colorBtn="bg-blue-600 hover:bg-blue-700" />
@@ -610,7 +610,7 @@ function FormParto({ gestantes, onGuardar, onCancelar, editando }) {
 
           <Campo label="Hembra gestante" requerido>
             <select value={idReg} onChange={e => setIdReg(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-400">
+              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-hidden focus:ring-2 focus:ring-green-400">
               <option value="">— Seleccionar hembra gestante —</option>
               {gestantes.map(r => (
                 <option key={r.id} value={r.id}>
@@ -633,7 +633,7 @@ function FormParto({ gestantes, onGuardar, onCancelar, editando }) {
             <Campo label="Fecha real del parto" requerido>
               <input type="date" value={fechaReal} onChange={e => setFechaReal(e.target.value)}
                 max={hoy()}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-400" />
+                className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-hidden focus:ring-2 focus:ring-green-400" />
             </Campo>
 
             <Campo label="Dificultad del parto">
@@ -706,7 +706,7 @@ function FormParto({ gestantes, onGuardar, onCancelar, editando }) {
                     <label className="block text-xs font-medium text-gray-500 mb-1">Nombre (opcional)</label>
                     <input value={c.nombre} onChange={e => actualizarCria(i, 'nombre', e.target.value)}
                       placeholder="Ej: Lucero"
-                      className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-400 bg-white" />
+                      className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-green-400 bg-white" />
                   </div>
                 </div>
               </div>
@@ -722,10 +722,10 @@ function FormParto({ gestantes, onGuardar, onCancelar, editando }) {
           <Campo label="Observaciones del parto">
             <textarea value={obs} onChange={e => setObs(e.target.value)} rows={3}
               placeholder="Complicaciones, medicamentos usados, condición de las crías..."
-              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-400 resize-none" />
+              className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-hidden focus:ring-2 focus:ring-green-400 resize-none" />
           </Campo>
 
-          <BotonesForm guardando={guardando} onCancelar={onCancelar} colorBtn="bg-green-600 hover:bg-green-700" />
+          <BotonesForm guardando={guardando} onCancelar={onCancelar} colorBtn="bg-green-700 hover:bg-green-800" />
         </form>
       )}
     </FormWrapper>
@@ -743,7 +743,7 @@ function FormWrapper({ titulo, color, icono, onCancelar, children }) {
             <div className={`p-2 rounded-lg ${colores[color]}`}>{icono}</div>
             <h2 className="text-xl font-bold text-gray-800">{titulo}</h2>
           </div>
-          <button onClick={onCancelar} className="p-2 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors">
+          <button aria-label="Cerrar" onClick={onCancelar} className="p-2 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -767,7 +767,7 @@ function Campo({ label, requerido, children }) {
 function SelectAnimal({ opciones, valor, onChange, placeholder }) {
   return (
     <select value={valor} onChange={e => onChange(e.target.value)}
-      className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-current">
+      className="w-full border border-gray-300 rounded-lg px-3 py-2.5 text-sm focus:outline-hidden focus:ring-2 focus:ring-current">
       <option value="">{placeholder}</option>
       {opciones.map(a => (
         <option key={a.id} value={a.id}>

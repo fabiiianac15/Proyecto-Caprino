@@ -1,6 +1,78 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
+
+@config '../tailwind.config.js';
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+
+  /* Tailwind 4 deja los botones con la flecha normal; se recupera la mano */
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+}
+
+@utility btn-primary {
+  @apply px-4 py-2 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 disabled:opacity-50 transition-colors;
+}
+
+@utility btn-secondary {
+  @apply px-4 py-2 bg-gray-100 rounded-lg text-gray-800 font-medium hover:bg-gray-200 disabled:opacity-50 transition-colors;
+}
+
+@utility input-field {
+  @apply w-full px-3 py-2 border border-gray-300 rounded-lg bg-white focus:outline-hidden focus:ring-2 focus:ring-green-500 disabled:bg-gray-100;
+}
+
+@utility card {
+  @apply bg-white rounded-2xl shadow-sm p-6;
+}
+
+@utility vidrio-verde {
+  /* Vidrio: solo para capas flotantes (barra superior, menús), nunca en contenido */
+  background: linear-gradient(
+    90deg,
+    rgb(21 128 61 / 0.94),
+    rgb(22 163 74 / 0.92)
+  );
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+}
+
+@utility vidrio-claro {
+  background: rgb(255 255 255 / 0.82);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
+}
+
+@utility animate-fade-in {
+  animation: fadeIn 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@utility animate-fadeIn {
+  /* Transición de formularios */
+  animation: fadeInSlide 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@utility animate-emerger {
+  /* Aparición de menús y hojas */
+  animation: emerger 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-origin: top;
+}
 
 /*
  * Capa de diseño de Capriva.
@@ -75,54 +147,16 @@
   .grid > * { min-width: 0; }
 }
 
-@layer components {
-  .btn-primary {
-    @apply px-4 py-2 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 disabled:opacity-50 transition-colors;
-  }
-
-  .btn-secondary {
-    @apply px-4 py-2 bg-gray-100 rounded-lg text-gray-800 font-medium hover:bg-gray-200 disabled:opacity-50 transition-colors;
-  }
-
-  .input-field {
-    @apply w-full px-3 py-2 border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-green-500 disabled:bg-gray-100;
-  }
-
-  .card {
-    @apply bg-white rounded-2xl shadow-sm p-6;
-  }
-
-  /* Vidrio: solo para capas flotantes (barra superior, menús), nunca en contenido */
-  .vidrio-verde {
-    background: linear-gradient(90deg, rgb(21 128 61 / 0.94), rgb(22 163 74 / 0.92));
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    backdrop-filter: saturate(180%) blur(20px);
-  }
-  .vidrio-claro {
-    background: rgb(255 255 255 / 0.82);
-    -webkit-backdrop-filter: saturate(180%) blur(24px);
-    backdrop-filter: saturate(180%) blur(24px);
-  }
-}
-
 @layer utilities {
-  .animate-fade-in { animation: fadeIn 0.25s cubic-bezier(0.2, 0.8, 0.2, 1); }
-
   @keyframes fadeIn {
     from { opacity: 0; transform: translateY(-6px); }
     to { opacity: 1; transform: translateY(0); }
   }
 
-  /* Transición de formularios */
-  .animate-fadeIn { animation: fadeInSlide 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
-
   @keyframes fadeInSlide {
     from { opacity: 0; transform: translateX(12px); }
     to { opacity: 1; transform: translateX(0); }
   }
-
-  /* Aparición de menús y hojas */
-  .animate-emerger { animation: emerger 0.18s cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: top; }
 
   @keyframes emerger {
     from { opacity: 0; transform: scale(0.97) translateY(-4px); }

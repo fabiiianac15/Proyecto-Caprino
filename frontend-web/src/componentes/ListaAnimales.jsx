@@ -143,7 +143,7 @@ const ListaAnimales = ({ onEditar, onNuevo }) => {
               <Download className="w-4 h-4" /> CSV
             </button>
             <button onClick={onNuevo}
-              className="flex items-center gap-2 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors text-sm font-medium shadow-sm">
+              className="flex items-center gap-2 px-4 py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg transition-colors text-sm font-medium shadow-sm">
               <Plus className="w-4 h-4" /> Nuevo animal
             </button>
           </div>
@@ -162,7 +162,7 @@ const ListaAnimales = ({ onEditar, onNuevo }) => {
         <div className="bg-white rounded-xl border border-red-100 shadow-sm p-10 text-center">
           <AlertCircle className="w-10 h-10 text-red-400 mx-auto mb-3" />
           <p className="text-gray-700 mb-4">{error}</p>
-          <button onClick={cargarAnimales} className="px-5 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm font-medium">Reintentar</button>
+          <button onClick={cargarAnimales} className="px-5 py-2 bg-green-700 text-white rounded-lg hover:bg-green-800 text-sm font-medium">Reintentar</button>
         </div>
       ) : animales.length === 0 ? (
         <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-14 text-center">
@@ -175,7 +175,7 @@ const ListaAnimales = ({ onEditar, onNuevo }) => {
             <div className="flex flex-wrap justify-center gap-2">
               {resultado.otrosEstados > 0 && (
                 <button onClick={() => setFiltros(p => ({ ...p, estado: '' }))}
-                  className="min-h-[44px] px-5 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm font-medium">Ver en todos los estados</button>
+                  className="min-h-[44px] px-5 bg-green-700 text-white rounded-lg hover:bg-green-800 text-sm font-medium">Ver en todos los estados</button>
               )}
               <button onClick={() => setFiltros(FILTROS_VACIOS)}
                 className="min-h-[44px] px-5 border border-gray-200 text-gray-600 rounded-lg hover:bg-gray-50 text-sm font-medium">Limpiar filtros</button>
@@ -183,7 +183,7 @@ const ListaAnimales = ({ onEditar, onNuevo }) => {
           </> : <>
             <p className="text-gray-600 font-medium mb-5">Todavía no hay animales</p>
             <button onClick={onNuevo}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors text-sm font-medium">
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-green-700 text-white rounded-lg hover:bg-green-800 transition-colors text-sm font-medium">
               <Plus className="w-4 h-4" /> Registrar primer animal
             </button>
           </>}
@@ -302,7 +302,7 @@ const ListaAnimales = ({ onEditar, onNuevo }) => {
 
             <div className="flex gap-3">
               <button onClick={() => { setModalDetalles({ mostrar: false, animal: null }); onEditar(modalDetalles.animal); }}
-                className="flex-1 py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-lg text-sm font-medium flex items-center justify-center gap-2">
+                className="flex-1 py-2.5 bg-green-700 hover:bg-green-800 text-white rounded-lg text-sm font-medium flex items-center justify-center gap-2">
                 <Edit2 className="w-4 h-4" /> Editar
               </button>
               <button onClick={() => setModalDetalles({ mostrar: false, animal: null })}
@@ -324,7 +324,7 @@ function TarjetaAnimal({ animal, calcularEdad, onEditar, onVer, onEliminar, onPe
   return (
     <div className="bg-white rounded-xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow overflow-hidden group">
       {/* Foto */}
-      <div className="h-64 bg-gradient-to-br from-green-50 to-emerald-50 relative overflow-hidden">
+      <div className="h-64 bg-linear-to-br from-green-50 to-emerald-50 relative overflow-hidden">
         {fotos.length ? (
           <CarruselFotos compacto alto="h-64" items={fotos} />
         ) : (
@@ -334,16 +334,16 @@ function TarjetaAnimal({ animal, calcularEdad, onEditar, onVer, onEliminar, onPe
         )}
         {/* Badges sobre la foto */}
         <div className="absolute top-2 left-2 right-2 flex items-center justify-between gap-1 pointer-events-none">
-          <span className={`text-xs font-semibold px-2 py-0.5 rounded-full backdrop-blur-sm ${animal.sexo === 'macho' ? 'bg-blue-100/90 text-blue-700' : 'bg-pink-100/90 text-pink-700'}`}>
+          <span className={`text-xs font-semibold px-2 py-0.5 rounded-full backdrop-blur-xs ${animal.sexo === 'macho' ? 'bg-blue-100/90 text-blue-700' : 'bg-pink-100/90 text-pink-700'}`}>
             {animal.sexo === 'macho' ? '♂' : '♀'} {animal.sexo === 'macho' ? 'Macho' : 'Hembra'}
           </span>
           <div className="flex items-center gap-1">
             {ESTADOS_PRODUCTIVOS[animal.estadoProductivo] && (
-              <span className={`text-xs font-semibold px-2 py-0.5 rounded-full backdrop-blur-sm ${ESTADOS_PRODUCTIVOS[animal.estadoProductivo].clase}`}>
+              <span className={`text-xs font-semibold px-2 py-0.5 rounded-full backdrop-blur-xs ${ESTADOS_PRODUCTIVOS[animal.estadoProductivo].clase}`}>
                 {ESTADOS_PRODUCTIVOS[animal.estadoProductivo].texto}
               </span>
             )}
-            <span className={`text-xs font-semibold px-2 py-0.5 rounded-full backdrop-blur-sm capitalize ${estadoBadgeClase(animal.estado)}`}>
+            <span className={`text-xs font-semibold px-2 py-0.5 rounded-full backdrop-blur-xs capitalize ${estadoBadgeClase(animal.estado)}`}>
               {animal.estado}
             </span>
           </div>
@@ -389,7 +389,7 @@ function TarjetaAnimal({ animal, calcularEdad, onEditar, onVer, onEliminar, onPe
         {/* Botones */}
         <div className="pt-3 border-t border-gray-100 space-y-1.5">
           <button onClick={onExpediente}
-            className="w-full py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm">
+            className="w-full py-2 bg-green-700 hover:bg-green-800 text-white rounded-lg transition-colors text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm">
             <FileText className="w-3.5 h-3.5" /> Ver Expediente
           </button>
           <div className="flex gap-1.5">
@@ -402,10 +402,10 @@ function TarjetaAnimal({ animal, calcularEdad, onEditar, onVer, onEliminar, onPe
               <Eye className="w-3.5 h-3.5" /> Ver
             </button>
             <button onClick={onPesaje}
-              className="py-1.5 px-2.5 bg-violet-50 text-violet-500 hover:bg-violet-100 rounded-lg transition-colors" title="Registrar pesaje">
+              className="py-1.5 px-2.5 bg-violet-50 text-violet-500 hover:bg-violet-100 rounded-lg transition-colors" title="Registrar pesaje" aria-label="Registrar pesaje">
               <Weight className="w-3.5 h-3.5" />
             </button>
-            <button onClick={onEliminar}
+            <button onClick={onEliminar} aria-label="Eliminar animal" title="Eliminar animal"
               className="py-1.5 px-2.5 bg-red-50 text-red-500 hover:bg-red-100 rounded-lg transition-colors">
               <Trash2 className="w-3.5 h-3.5" />
             </button>
@@ -428,9 +428,9 @@ function InfoRow({ icon, label, value }) {
 
 function Modal({ children, onCerrar, ancho = 'max-w-md' }) {
   return (
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-3 sm:p-4">
+    <div className="fixed inset-0 bg-black/40 backdrop-blur-xs flex items-center justify-center z-50 p-3 sm:p-4">
       <div className={`bg-white rounded-2xl shadow-xl w-full ${ancho} p-4 sm:p-6 relative max-h-[90dvh] overflow-y-auto`}>
-        <button onClick={onCerrar} className="absolute top-3 right-3 z-10 p-2 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors">
+        <button aria-label="Cerrar" onClick={onCerrar} className="absolute top-3 right-3 z-10 p-2 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-colors">
           <X className="w-4 h-4" />
         </button>
         {children}

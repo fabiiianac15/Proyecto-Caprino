@@ -57,7 +57,7 @@ const SlotAnimal = ({ sexo, animal, fijo, opciones, onElegir }) => {
           <div className="relative mb-2">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-gray-400" />
             <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar por código, nombre o raza..."
-              className="w-full pl-8 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              className="w-full pl-8 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-hidden focus:ring-2 focus:ring-teal-500" />
           </div>
           <div className="max-h-64 overflow-y-auto space-y-1">
             {filtrados.length === 0 && <p className="text-xs text-gray-400 text-center py-4">No hay {esMacho ? 'machos' : 'hembras'} activos</p>}
@@ -159,8 +159,8 @@ const Factores = ({ factores }) => {
         );
       })}
       <div className="flex justify-between text-[10px] text-gray-400 pt-1">
-        <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-sm" style={{ background: CONTRA }} /> Baja la probabilidad</span>
-        <span className="flex items-center gap-1">Sube la probabilidad <span className="w-2 h-2 rounded-sm" style={{ background: FAVOR }} /></span>
+        <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-xs" style={{ background: CONTRA }} /> Baja la probabilidad</span>
+        <span className="flex items-center gap-1">Sube la probabilidad <span className="w-2 h-2 rounded-xs" style={{ background: FAVOR }} /></span>
       </div>
     </div>
   );
@@ -208,7 +208,7 @@ const ArbolCria = ({ arbol }) => {
   const renderNodo = (n, { nivel, rol }) => {
     if (nivel === 0) {
       return (
-        <div className="w-48 rounded-2xl p-4 text-white shadow-lg bg-gradient-to-br from-teal-500 to-teal-700">
+        <div className="w-48 rounded-2xl p-4 text-white shadow-lg bg-linear-to-br from-teal-500 to-teal-700">
           <p className="text-[10px] font-bold uppercase tracking-widest text-teal-100 flex items-center gap-1"><Baby className="w-3.5 h-3.5" /> Futura cría</p>
           <p className="text-3xl font-black mt-1">{pct(n.consanguinidad, 2)}</p>
           <p className="text-[11px] text-teal-100">consanguinidad</p>
@@ -430,10 +430,10 @@ const VistaCruce = ({ animal1, parejaInicial, allAnimals, onVolver }) => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
-      <div className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-sm border border-gray-100 p-5">
+      <div className="bg-white/90 backdrop-blur-xs rounded-2xl shadow-sm border border-gray-100 p-5">
         <div className="flex items-center gap-3 mb-4">
-          <button onClick={onVolver} className="p-2 rounded-xl hover:bg-gray-100 text-gray-500"><ChevronLeft className="w-5 h-5" /></button>
-          <div className="w-11 h-11 bg-teal-500 rounded-xl flex items-center justify-center"><Scale className="w-5 h-5 text-white" /></div>
+          <button aria-label="Volver" onClick={onVolver} className="p-2 rounded-xl hover:bg-gray-100 text-gray-500"><ChevronLeft className="w-5 h-5" /></button>
+          <div className="w-11 h-11 bg-teal-700 rounded-xl flex items-center justify-center"><Scale className="w-5 h-5 text-white" /></div>
           <div>
             <h2 className="text-xl font-bold text-gray-800">Evaluar un cruce</h2>
             <p className="text-sm text-gray-500">Consanguinidad exacta · valor genético (BLUP) · modelo entrenado con la granja · IA</p>
@@ -446,7 +446,7 @@ const VistaCruce = ({ animal1, parejaInicial, allAnimals, onVolver }) => {
           <SlotAnimal sexo="hembra" animal={hembra} fijo={!esMacho} opciones={opciones}
             onElegir={(a) => { setPareja(a); setResultado(null); }} />
           <button onClick={() => evaluar()} disabled={!pareja || cargando}
-            className="md:w-48 px-5 py-4 bg-teal-600 hover:bg-teal-700 disabled:bg-gray-200 disabled:text-gray-400 text-white font-bold rounded-2xl flex items-center justify-center gap-2 shadow-sm transition-colors">
+            className="md:w-48 px-5 py-4 bg-teal-700 hover:bg-teal-800 disabled:bg-gray-200 disabled:text-gray-400 text-white font-bold rounded-2xl flex items-center justify-center gap-2 shadow-sm transition-colors">
             {cargando ? <><Loader2 className="w-5 h-5 animate-spin" /> Evaluando…</> : <><Brain className="w-5 h-5" /> Evaluar cruce</>}
           </button>
         </div>

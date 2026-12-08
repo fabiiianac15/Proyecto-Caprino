@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import { Routes, Route, useNavigate, useLocation, useSearchParams, Link } from 'react-router-dom';
 import {
   LogOut,
@@ -12,7 +12,8 @@ import {
   Shield,
   LayoutGrid,
   ChevronDown,
-  Check
+  Check,
+  UserCog
 } from 'lucide-react';
 import { useAuth } from './contextos/AuthContext';
 
@@ -20,24 +21,28 @@ import { useAuth } from './contextos/AuthContext';
 import LoginRegistro from './componentes/LoginRegistro';
 import RutaProtegida from './componentes/RutaProtegida';
 import Dashboard, { MODULOS } from './componentes/Dashboard';
-import ListaAnimales from './componentes/ListaAnimales';
-import RegistroCabra from './componentes/RegistroCabra';
-import ModuloProduccion from './componentes/ModuloProduccion';
-import ModuloReproduccion from './componentes/ModuloReproduccion';
-import ModuloSalud from './componentes/ModuloSalud';
-import ModuloPeso from './componentes/ModuloPeso';
-import ModuloGenealogia from './componentes/ModuloGenealogia';
-import ModuloCorrales from './componentes/ModuloCorrales';
-import ModuloBienestar from './componentes/ModuloBienestar';
-import ModuloClasificacionLineal from './componentes/ModuloClasificacionLineal';
-import ModuloReportes from './componentes/ModuloReportes';
-import ModuloAuditoria from './componentes/ModuloAuditoria';
-import Notificaciones from './componentes/Notificaciones';
-import PerfilUsuario from './componentes/PerfilUsuario';
 import ControlLetra from './componentes/ControlLetra';
 import { animalesAPI } from './servicios/caprino-api';
 import { sinLeer } from './utilidades/alertas';
-import ExpedienteAnimal from './componentes/ExpedienteAnimal';
+
+// Cada módulo se descarga solo cuando alguien lo abre: el login y el inicio
+// cargan rápido aunque la app tenga gráficas, árbol genealógico y reportes.
+const ListaAnimales = lazy(() => import('./componentes/ListaAnimales'));
+const RegistroCabra = lazy(() => import('./componentes/RegistroCabra'));
+const ModuloProduccion = lazy(() => import('./componentes/ModuloProduccion'));
+const ModuloReproduccion = lazy(() => import('./componentes/ModuloReproduccion'));
+const ModuloSalud = lazy(() => import('./componentes/ModuloSalud'));
+const ModuloPeso = lazy(() => import('./componentes/ModuloPeso'));
+const ModuloGenealogia = lazy(() => import('./componentes/ModuloGenealogia'));
+const ModuloCorrales = lazy(() => import('./componentes/ModuloCorrales'));
+const ModuloBienestar = lazy(() => import('./componentes/ModuloBienestar'));
+const ModuloClasificacionLineal = lazy(() => import('./componentes/ModuloClasificacionLineal'));
+const ModuloReportes = lazy(() => import('./componentes/ModuloReportes'));
+const ModuloAuditoria = lazy(() => import('./componentes/ModuloAuditoria'));
+const ModuloUsuarios = lazy(() => import('./componentes/ModuloUsuarios'));
+const Notificaciones = lazy(() => import('./componentes/Notificaciones'));
+const PerfilUsuario = lazy(() => import('./componentes/PerfilUsuario'));
+const ExpedienteAnimal = lazy(() => import('./componentes/ExpedienteAnimal'));
 
 function App() {
   const { estaAutenticado, usuario, cerrarSesion, cargando } = useAuth();
@@ -180,13 +185,13 @@ function App() {
     <div className="min-h-screen relative">
       {/* Fondo fijo: la foto del rebaño bajo un velo claro */}
       <div className="fixed inset-0 -z-10 pointer-events-none">
-        <img src="/img/AtrasCabra.jpeg" alt="" className="w-full h-full object-cover object-center" />
-        <div className="absolute inset-0 bg-gray-100/[0.93]" />
+        <img src="/img/AtrasCabra.webp" alt="" className="w-full h-full object-cover object-center" />
+        <div className="absolute inset-0 bg-gray-100/93" />
       </div>
 
       {/* Barra superior: capa flotante con desenfoque, en el verde de la marca */}
       <nav className="barra-superior vidrio-verde fixed w-full top-0 z-50 border-b border-white/10 shadow-sm" aria-label="Principal">
-        <div className="max-w-[96rem] mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-384 mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center h-14 gap-2 sm:gap-3">
             {/* Marca */}
             <button
@@ -195,7 +200,7 @@ function App() {
               className="flex items-center gap-2.5 rounded-xl sm:pr-2 hover:opacity-85 transition-opacity shrink-0"
               aria-label="Capriva, ir al inicio"
             >
-              <img src="/img/LogoCabra.jpg" alt="" className="w-9 h-9 rounded-[10px] object-cover ring-1 ring-white/30" />
+              <img src="/img/LogoCabra.webp" alt="" className="w-9 h-9 rounded-lg object-cover ring-1 ring-white/30" />
               <span className="text-[19px] font-bold text-white tracking-tight">Capriva</span>
             </button>
 
@@ -210,7 +215,7 @@ function App() {
                             ${menuModulos ? 'bg-white/25' : 'bg-white/10 hover:bg-white/20'}`}
               >
                 <LayoutGrid className="w-4 h-4" />
-                <span className="hidden lg:inline whitespace-nowrap truncate max-w-[11rem]">{moduloActual ? moduloActual.titulo : 'Módulos'}</span>
+                <span className="hidden lg:inline whitespace-nowrap truncate max-w-44">{moduloActual ? moduloActual.titulo : 'Módulos'}</span>
                 <ChevronDown className={`w-3.5 h-3.5 transition-transform ${menuModulos ? 'rotate-180' : ''}`} />
               </button>
 
@@ -223,7 +228,7 @@ function App() {
                         key={m.id}
                         role="menuitem"
                         onClick={() => { setMenuModulos(false); navigate(m.ruta); }}
-                        className={`flex items-center gap-3 px-2.5 py-2 rounded-xl text-left transition-colors ${activo ? 'bg-gray-900/[0.07]' : 'hover:bg-gray-900/[0.05]'}`}
+                        className={`flex items-center gap-3 px-2.5 py-2 rounded-xl text-left transition-colors ${activo ? 'bg-gray-900/[0.07]' : 'hover:bg-gray-900/5'}`}
                       >
                         <span className={`w-8 h-8 rounded-lg ${m.color} flex items-center justify-center shrink-0`}>
                           <m.Icono className="w-[18px] h-[18px] text-white" />
@@ -268,16 +273,16 @@ function App() {
               <ControlLetra claro className="hidden sm:inline-flex mr-1 shrink-0" />
               <button
                 onClick={() => setMostrarPerfil(true)}
-                aria-label="Ver mi perfil"
                 className="flex items-center gap-2.5 h-10 px-1.5 lg:pr-3 rounded-lg bg-white/10 hover:bg-white/20 transition-colors"
                 title="Ver mi perfil"
               >
                 <span className="flex items-center justify-center w-7 h-7 bg-white rounded-full">
-                  <User className="w-4 h-4 text-green-700" />
+                  <User className="w-4 h-4 text-green-700" aria-hidden="true" />
                 </span>
+                <span className="sr-only lg:hidden">Mi perfil</span>
                 <span className="hidden lg:block text-left leading-none min-w-0">
-                  <span className="block text-sm font-semibold text-white whitespace-nowrap truncate max-w-[9rem]">{usuario?.nombre || usuario?.nombre_completo}</span>
-                  <span className="block text-[11px] text-white/75 mt-0.5 capitalize whitespace-nowrap truncate max-w-[9rem]">
+                  <span className="block text-sm font-semibold text-white whitespace-nowrap truncate max-w-36">{usuario?.nombre || usuario?.nombre_completo}</span>
+                  <span className="block text-[11px] text-white/75 mt-0.5 capitalize whitespace-nowrap truncate max-w-36">
                     {usuario?.rol === 'administrador' || usuario?.rol === 'administrador_granja' ? 'Administrador de granja' :
                      usuario?.rol === 'pasante'       ? 'Pasante' :
                      usuario?.rol === 'veterinario'   ? 'Veterinario' :
@@ -289,7 +294,20 @@ function App() {
 
               {usuario?.rol === 'administrador' && (
                 <button
+                  onClick={() => navigate('/usuarios')}
+                  aria-label="Usuarios"
+                  className="flex items-center gap-2 h-10 px-3 bg-white/10 hover:bg-white/20 rounded-lg transition-colors text-white"
+                  title="Cuentas de usuario"
+                >
+                  <UserCog className="w-4 h-4" />
+                  <span className="hidden lg:inline text-sm font-medium">Usuarios</span>
+                </button>
+              )}
+
+              {usuario?.rol === 'administrador' && (
+                <button
                   onClick={() => navigate('/auditoria')}
+                  aria-label="Auditoría"
                   className="flex items-center gap-2 h-10 px-3 bg-white/10 hover:bg-white/20 rounded-lg transition-colors text-white"
                   title="Auditoría del sistema"
                 >
@@ -316,6 +334,13 @@ function App() {
 
       {/* Contenido principal */}
       <main className="pt-[72px] pb-10">
+        <Suspense
+          fallback={
+            <div role="status" className="flex justify-center py-24 text-gray-500 text-sm">
+              Cargando…
+            </div>
+          }
+        >
         <Routes>
           <Route path="/" element={<Dashboard />} />
           
@@ -373,6 +398,8 @@ function App() {
 
           <Route path="/auditoria" element={<RutaProtegida><ModuloAuditoria /></RutaProtegida>} />
 
+          <Route path="/usuarios" element={<RutaProtegida><ModuloUsuarios /></RutaProtegida>} />
+
           <Route
             path="*"
             element={
@@ -390,6 +417,7 @@ function App() {
             }
           />
         </Routes>
+        </Suspense>
       </main>
 
       {/* Modal de Perfil */}

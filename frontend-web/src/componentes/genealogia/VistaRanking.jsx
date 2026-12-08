@@ -34,7 +34,7 @@ const Podio = ({ fila, puesto, onVer }) => {
   return (
     <button onClick={onVer} className={`text-left bg-white rounded-2xl border ${puesto === 0 ? 'border-emerald-300 ring-2 ring-emerald-100' : 'border-gray-100'} p-5 shadow-sm hover:shadow-md transition-all hover:-translate-y-0.5`}>
       <div className="flex items-start justify-between gap-2">
-        <div className={`w-9 h-9 rounded-full bg-gradient-to-br ${colores[puesto]} text-white font-black flex items-center justify-center`}>{puesto + 1}</div>
+        <div className={`w-9 h-9 rounded-full bg-linear-to-br ${colores[puesto]} text-white font-black flex items-center justify-center`}>{puesto + 1}</div>
         <div className="text-right">
           <span className={`text-3xl font-black ${colorScore(fila.score)}`}>{fila.score}</span>
           <span className="text-xs text-gray-400">/100</span>
@@ -96,9 +96,9 @@ const VistaRanking = ({ animal1, onVolver, onVerCruce }) => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
-      <div className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-sm border border-gray-100 p-5">
+      <div className="bg-white/90 backdrop-blur-xs rounded-2xl shadow-sm border border-gray-100 p-5">
         <div className="flex items-center gap-3">
-          <button onClick={onVolver} className="p-2 rounded-xl hover:bg-gray-100 text-gray-500"><ChevronLeft className="w-5 h-5" /></button>
+          <button aria-label="Volver" onClick={onVolver} className="p-2 rounded-xl hover:bg-gray-100 text-gray-500"><ChevronLeft className="w-5 h-5" /></button>
           <div className="w-11 h-11 bg-violet-600 rounded-xl flex items-center justify-center"><TrendingUp className="w-5 h-5 text-white" /></div>
           <div>
             <h2 className="text-xl font-bold text-gray-800">Mejor pareja para {animal1.nombre || animal1.codigo}</h2>
@@ -119,14 +119,14 @@ const VistaRanking = ({ animal1, onVolver, onVerCruce }) => {
           <div>
             <p className="text-[11px] text-gray-500 mb-1">Consanguinidad máxima de la cría</p>
             <select value={filtros.maxConsanguinidad} onChange={(e) => set('maxConsanguinidad', e.target.value)}
-              className="border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+              className="border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-hidden focus:ring-2 focus:ring-violet-500">
               {FILTRO_F.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}
             </select>
           </div>
           <div>
             <p className="text-[11px] text-gray-500 mb-1">Mostrar</p>
             <select value={filtros.limite} onChange={(e) => set('limite', Number(e.target.value))}
-              className="border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-violet-500">
+              className="border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-hidden focus:ring-2 focus:ring-violet-500">
               {[10, 20, 50].map((n) => <option key={n} value={n}>Los {n} mejores</option>)}
             </select>
           </div>
@@ -179,7 +179,7 @@ const VistaRanking = ({ animal1, onVolver, onVerCruce }) => {
                         className={`border-b border-gray-50 cursor-pointer hover:bg-violet-50/50 ${i === 0 ? 'bg-emerald-50/40' : ''}`}>
                         <td className="px-5 py-2.5 text-gray-400 tabular-nums">{i + 1}</td>
                         <td className="py-2.5">
-                          <p className="font-semibold text-gray-800 truncate max-w-[14rem]">{f.candidato.nombre || 'Sin nombre'} <span className="font-mono text-xs text-gray-400">{f.candidato.codigo}</span></p>
+                          <p className="font-semibold text-gray-800 truncate max-w-56">{f.candidato.nombre || 'Sin nombre'} <span className="font-mono text-xs text-gray-400">{f.candidato.codigo}</span></p>
                           <p className="text-[11px] text-gray-400 flex items-center gap-1.5">
                             {f.candidato.raza || 'raza ?'}
                             {f.disponible ? <CheckCircle2 className="w-3 h-3 text-emerald-500" /> : <span className="text-amber-600 flex items-center gap-0.5"><AlertTriangle className="w-3 h-3" /> no disponible</span>}

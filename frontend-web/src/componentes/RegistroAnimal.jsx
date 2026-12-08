@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { animalesAPI, razasAPI } from '../servicios/caprino-api';
 
-const inp = 'w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent bg-white disabled:bg-gray-50 disabled:text-gray-400';
+const inp = 'w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm focus:outline-hidden focus:ring-2 focus:ring-green-500 focus:border-transparent bg-white disabled:bg-gray-50 disabled:text-gray-400';
 const lbl = 'block text-sm font-medium text-gray-600 mb-1.5';
 
 const ErrorMsg = ({ msg }) => msg ? (
@@ -143,7 +143,7 @@ const RegistroAnimal = ({ animalEditar = null, onGuardar, onCancelar }) => {
   return (
     <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
       {/* Header */}
-      <div className="bg-gradient-to-r from-green-600 to-emerald-700 px-6 py-5 flex items-center justify-between">
+      <div className="bg-linear-to-r from-green-600 to-emerald-700 px-6 py-5 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="shrink-0 w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
             <Tag className="w-5 h-5 text-white" />
@@ -156,7 +156,7 @@ const RegistroAnimal = ({ animalEditar = null, onGuardar, onCancelar }) => {
           </div>
         </div>
         {onCancelar && (
-          <button type="button" onClick={onCancelar} className="text-white/70 hover:text-white transition-colors">
+          <button aria-label="Cerrar" type="button" onClick={onCancelar} className="text-white/70 hover:text-white transition-colors">
             <X className="w-5 h-5" />
           </button>
         )}
@@ -336,7 +336,7 @@ const RegistroAnimal = ({ animalEditar = null, onGuardar, onCancelar }) => {
             </button>
           )}
           <button type="submit" disabled={cargando}
-            className="flex-1 px-5 py-3 bg-green-600 text-white text-sm font-semibold rounded-xl hover:bg-green-700 transition-colors disabled:opacity-50 flex items-center justify-center gap-2 shadow-sm">
+            className="flex-1 px-5 py-3 bg-green-700 text-white text-sm font-semibold rounded-xl hover:bg-green-800 transition-colors disabled:opacity-50 flex items-center justify-center gap-2 shadow-sm">
             <Save className="w-4 h-4" />
             {cargando ? 'Guardando...' : animalEditar ? 'Guardar cambios' : 'Registrar animal'}
           </button>

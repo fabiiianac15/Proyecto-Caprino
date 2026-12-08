@@ -12,8 +12,8 @@ import {
 } from '../utilidades/meba';
 
 // Campos y textos con letra cómoda de leer en el campo
-const inp = 'w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-white';
-const inpSm = 'w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-white';
+const inp = 'w-full border-2 border-gray-200 rounded-xl px-4 py-3 text-base focus:outline-hidden focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-white';
+const inpSm = 'w-full border-2 border-gray-200 rounded-xl px-3 py-2.5 text-base focus:outline-hidden focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-white';
 const lbl = 'block text-base font-semibold text-gray-700 mb-2';
 const tarjeta = 'bg-white rounded-2xl border border-gray-200 p-4 sm:p-6 shadow-sm';
 
@@ -68,7 +68,7 @@ const COLOR_PUNTAJE = {
   20: 'bg-amber-100 text-amber-800', 0: 'bg-red-100 text-red-800',
 };
 const COLOR_ESTADO = {
-  emerald: 'bg-emerald-600 text-white border-emerald-600',
+  emerald: 'bg-emerald-700 text-white border-emerald-600',
   amber: 'bg-amber-500 text-white border-amber-500',
   red: 'bg-red-600 text-white border-red-600',
   gray: 'bg-gray-600 text-white border-gray-600',
@@ -220,7 +220,7 @@ const GaleriaFotos = ({ guardadas = [], pendientes = [], onAgregar, onQuitarPend
 const Visor = ({ src, onCerrar }) => src ? (
   <div className="fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4" onClick={onCerrar}>
     <img src={src} alt="Evidencia" className="max-w-full max-h-full rounded-lg" />
-    <button onClick={onCerrar} className="absolute top-4 right-4 text-white"><X className="w-8 h-8" /></button>
+    <button aria-label="Cerrar" onClick={onCerrar} className="absolute top-4 right-4 text-white"><X className="w-8 h-8" /></button>
   </div>
 ) : null;
 
@@ -578,7 +578,7 @@ const ModuloBienestar = () => {
   if (vista === 'lista') {
     return (
       <div className="p-4 sm:p-6 max-w-6xl mx-auto">
-        <div className="bg-gradient-to-br from-green-600 to-emerald-800 rounded-2xl shadow-lg p-6 sm:p-7 text-white mb-5 relative overflow-hidden">
+        <div className="bg-linear-to-br from-green-600 to-emerald-800 rounded-2xl shadow-lg p-6 sm:p-7 text-white mb-5 relative overflow-hidden">
           <Heart className="absolute -right-6 -bottom-10 w-48 h-48 text-white/10" aria-hidden="true" />
           <div className="relative flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-3">
@@ -623,7 +623,7 @@ const ModuloBienestar = () => {
                   <p className="text-sm text-gray-500 mt-1 flex items-center gap-3 flex-wrap">
                     <span>RSPP: <b>{ESTADOS_DOC.find((x) => x.valor === e.rspp?.estado)?.texto || '—'}</b></span>
                     <span>ASI: <b>{ESTADOS_DOC.find((x) => x.valor === e.asi?.estado)?.texto || '—'}</b></span>
-                    {e.evaluadores && <span className="flex items-center gap-1 min-w-0"><Users className="w-4 h-4" /><span className="min-w-0 break-words">{e.evaluadores}</span></span>}
+                    {e.evaluadores && <span className="flex items-center gap-1 min-w-0"><Users className="w-4 h-4" /><span className="min-w-0 wrap-break-word">{e.evaluadores}</span></span>}
                   </p>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
@@ -834,7 +834,7 @@ const ModuloBienestar = () => {
         {gKey === 'ANIMAL' && Number(cab.tamanoMuestra) > 0 && (
           <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-center justify-between gap-3 flex-wrap text-base text-emerald-900">
             <span>Muestra de esta visita: <b>{cab.tamanoMuestra} cabras</b>. Úselo como "¿cuántas revisó?" en los conteos que estén vacíos.</span>
-            <button type="button" onClick={usarMuestraEnConteos} className="px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold hover:bg-emerald-700">Usar {cab.tamanoMuestra} en los conteos</button>
+            <button type="button" onClick={usarMuestraEnConteos} className="px-4 py-2.5 rounded-xl bg-emerald-700 text-white font-semibold hover:bg-emerald-800">Usar {cab.tamanoMuestra} en los conteos</button>
           </div>
         )}
         {items.map((ind, n) => {
@@ -848,7 +848,7 @@ const ModuloBienestar = () => {
           return (
             <div key={ind.idIndicador} className={`rounded-2xl border-2 p-4 sm:p-5 bg-white ${v.aplica ? (v.puntaje == null ? 'border-amber-300' : 'border-emerald-200') : 'border-gray-200 bg-gray-50 opacity-75'}`}>
               <div className="flex items-start gap-3">
-                <span className={`shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-base font-bold ${v.puntaje != null && v.aplica ? 'bg-emerald-600 text-white' : 'bg-gray-100 text-gray-600'}`}>{n + 1}</span>
+                <span className={`shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-base font-bold ${v.puntaje != null && v.aplica ? 'bg-emerald-700 text-white' : 'bg-gray-100 text-gray-600'}`}>{n + 1}</span>
                 <div className="flex-1 min-w-0">
                   <p className="text-lg font-bold text-gray-800">{ind.nombre}</p>
                   <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
@@ -868,7 +868,7 @@ const ModuloBienestar = () => {
                 {niveles.map((p) => (
                   <button key={p} type="button" disabled={!v.aplica} onClick={() => setValor(ind.idIndicador, { puntaje: p })}
                     title={ind.criterios?.[p] || ''}
-                    className={`min-w-[5.5rem] px-3 py-2 rounded-xl border-2 transition text-center ${v.puntaje === p && v.aplica ? 'bg-emerald-600 text-white border-emerald-600 shadow' : 'bg-white text-gray-700 border-gray-200 hover:border-emerald-400'} ${!v.aplica ? 'opacity-40 cursor-not-allowed' : ''}`}>
+                    className={`min-w-22 px-3 py-2 rounded-xl border-2 transition text-center ${v.puntaje === p && v.aplica ? 'bg-emerald-700 text-white border-emerald-600 shadow' : 'bg-white text-gray-700 border-gray-200 hover:border-emerald-400'} ${!v.aplica ? 'opacity-40 cursor-not-allowed' : ''}`}>
                     <span className="block text-xl font-bold leading-tight">{p}</span>
                     <span className="block text-sm leading-tight">{SIGNIFICADO_PUNTAJE[p]}</span>
                   </button>
@@ -1103,8 +1103,8 @@ const ModuloBienestar = () => {
             return (
               <li key={p.key}>
                 <button type="button" onClick={() => setPaso(k)} aria-current={actual ? 'step' : undefined}
-                  className={`flex items-center gap-2 pl-2 pr-4 py-2 rounded-2xl border-2 transition text-base font-semibold ${actual ? 'bg-emerald-600 border-emerald-600 text-white shadow' : hecho ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-white border-gray-200 text-gray-600 hover:border-gray-400'}`}>
-                  <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${actual ? 'bg-white/20' : hecho ? 'bg-emerald-600 text-white' : 'bg-gray-100'}`}>
+                  className={`flex items-center gap-2 pl-2 pr-4 py-2 rounded-2xl border-2 transition text-base font-semibold ${actual ? 'bg-emerald-700 border-emerald-600 text-white shadow' : hecho ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-white border-gray-200 text-gray-600 hover:border-gray-400'}`}>
+                  <span className={`w-9 h-9 rounded-xl flex items-center justify-center ${actual ? 'bg-white/20' : hecho ? 'bg-emerald-700 text-white' : 'bg-gray-100'}`}>
                     {hecho && !actual ? <CheckCircle className="w-5 h-5" /> : <Icono className="w-5 h-5" />}
                   </span>
                   <span className="whitespace-nowrap"><span className="opacity-70 mr-1">{k + 1}.</span>{p.titulo}</span>
@@ -1175,7 +1175,7 @@ const ModuloBienestar = () => {
                     <input id="bien-total" type="number" min="0" inputMode="numeric" className={`${inp} text-2xl font-bold`} value={cab.numAnimales} onChange={(e) => onNumAnimales(e.target.value)} />
                     {inventarioSis && <p className="text-sm text-gray-500 mt-1">El sistema tiene registradas {inventarioSis.totalAnimales} cabras activas.</p>}
                   </div>
-                  <div className="rounded-2xl bg-emerald-600 text-white p-5">
+                  <div className="rounded-2xl bg-emerald-700 text-white p-5">
                     <p className="text-base text-emerald-100">2. Cabras a revisar (muestra mínima del ICA)</p>
                     <p className="text-5xl font-extrabold mt-1">{muestraMinima(cab.numAnimales) || '—'}</p>
                     {filaTabla(cab.numAnimales) >= 0 && <p className="text-base text-emerald-50 mt-1">Porque la granja está en la fila «{TABLA_MUESTRA[filaTabla(cab.numAnimales)].texto}» de la tabla.</p>}
@@ -1226,7 +1226,7 @@ const ModuloBienestar = () => {
                   <p className="text-base text-gray-600 mt-1">El sistema puede sortear las cabras al azar, respetando cuántas van de cada grupo. Así nadie escoge solo las más bonitas.</p>
                 </div>
                 <button type="button" onClick={sortear} disabled={!inventarioSis?.animales?.length || !sumaPorGrupo}
-                  className="flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white text-base font-semibold">
+                  className="flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 text-white text-base font-semibold">
                   <Shuffle className="w-5 h-5" /> {cab.animalesMuestra.length ? 'Sortear de nuevo' : 'Sortear cabras'}
                 </button>
               </div>
@@ -1234,7 +1234,7 @@ const ModuloBienestar = () => {
                 <div className="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
                   {cab.animalesMuestra.map((id, k) => (
                     <div key={id} className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-emerald-50 border border-emerald-100 text-base">
-                      <span className="w-7 h-7 rounded-full bg-emerald-600 text-white text-sm font-bold flex items-center justify-center">{k + 1}</span>
+                      <span className="w-7 h-7 rounded-full bg-emerald-700 text-white text-sm font-bold flex items-center justify-center">{k + 1}</span>
                       <span className="font-semibold text-gray-800">{animalesPorId[id] ? <NombreAnimal a={animalesPorId[id]} /> : `#${id}`}</span>
                     </div>
                   ))}
@@ -1349,7 +1349,7 @@ const ModuloBienestar = () => {
             </button>
             {pasoKey === 'CIERRE' && (
               <button onClick={() => guardar('FINALIZADA')} disabled={!!guardando}
-                className="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white px-4 sm:px-6 py-3 rounded-xl text-base font-bold flex items-center gap-1.5">
+                className="bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white px-4 sm:px-6 py-3 rounded-xl text-base font-bold flex items-center gap-1.5">
                 <FileText className="w-5 h-5" /> <span>Finalizar<span className="hidden sm:inline"> evaluación</span></span>
               </button>
             )}

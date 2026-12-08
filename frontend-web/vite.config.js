@@ -7,13 +7,13 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
-      '@componentes': path.resolve(__dirname, './src/componentes'),
-      '@paginas': path.resolve(__dirname, './src/paginas'),
-      '@servicios': path.resolve(__dirname, './src/servicios'),
-      '@utilidades': path.resolve(__dirname, './src/utilidades'),
-      '@contextos': path.resolve(__dirname, './src/contextos'),
-      '@hooks': path.resolve(__dirname, './src/hooks'),
+      '@': path.resolve(import.meta.dirname, './src'),
+      '@componentes': path.resolve(import.meta.dirname, './src/componentes'),
+      '@paginas': path.resolve(import.meta.dirname, './src/paginas'),
+      '@servicios': path.resolve(import.meta.dirname, './src/servicios'),
+      '@utilidades': path.resolve(import.meta.dirname, './src/utilidades'),
+      '@contextos': path.resolve(import.meta.dirname, './src/contextos'),
+      '@hooks': path.resolve(import.meta.dirname, './src/hooks'),
     },
   },
   server: {
@@ -30,12 +30,15 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks: {
-          vendor: ['react', 'react-dom', 'react-router-dom'],
-          query: ['@tanstack/react-query'],
-          charts: ['recharts'],
+        // Librerías grandes en archivos aparte: el navegador las guarda en caché
+        // y no las vuelve a descargar cuando solo cambia el código de Capriva.
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined;
+          if (/node_modules\/(react|react-dom|react-router|react-router-dom|scheduler)\//.test(id)) return 'vendor';
+          if (id.includes('@tanstack')) return 'query';
+          return undefined;
         },
       },
     },

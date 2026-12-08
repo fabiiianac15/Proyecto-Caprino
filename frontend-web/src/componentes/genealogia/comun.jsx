@@ -94,7 +94,7 @@ export const MarkdownLigero = ({ texto }) => (
 
 // ── Panel del análisis generado por la IA local ─────────────────────────────
 export const AnalisisIA = ({ texto, cargando, error, onRegenerar, titulo = 'Análisis del asistente de IA' }) => (
-  <div className="rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50/80 to-white p-6 shadow-sm">
+  <div className="rounded-2xl border border-violet-200 bg-linear-to-br from-violet-50/80 to-white p-6 shadow-sm">
     <div className="flex items-center justify-between mb-4 gap-3">
       <div className="flex items-center gap-2.5">
         <div className="w-9 h-9 rounded-xl bg-violet-100 flex items-center justify-center">
@@ -126,7 +126,7 @@ export const AnalisisIA = ({ texto, cargando, error, onRegenerar, titulo = 'Aná
 
 // ── Tarjeta contenedora con el estilo del módulo ─────────────────────────────
 export const Tarjeta = ({ titulo, icono: Icono, accion, children, className = '', subtitulo }) => (
-  <div className={`bg-white/90 backdrop-blur-sm rounded-2xl shadow-sm border border-gray-100 p-5 ${className}`}>
+  <div className={`bg-white/90 backdrop-blur-xs rounded-2xl shadow-sm border border-gray-100 p-5 ${className}`}>
     {(titulo || accion) && (
       <div className="flex items-start justify-between gap-3 mb-4">
         <div>

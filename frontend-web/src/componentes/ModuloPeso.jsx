@@ -12,7 +12,7 @@ import ConfirmarEliminar from './ConfirmarEliminar';
 import { pesajeAPI, animalesAPI } from '../servicios/caprino-api';
 import { nombreValido, chapetaPrincipal, etiquetaAnimal, hoy, formatearFecha, leerExtras, soloNumero } from '../utilidades/formateo';
 
-const inp = 'w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent bg-white';
+const inp = 'w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-hidden focus:ring-2 focus:ring-violet-500 focus:border-transparent bg-white';
 const lbl = 'block text-sm font-medium text-gray-600 mb-1.5';
 const colorTend = (v) => v > 0 ? 'text-emerald-600' : v < 0 ? 'text-red-600' : 'text-gray-600';
 
@@ -107,7 +107,7 @@ const ModuloPeso = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       {/* ── Hero ── */}
-      <div className="bg-gradient-to-br from-violet-600 to-violet-900 rounded-2xl shadow-lg p-5 sm:p-7 text-white relative overflow-hidden mb-5">
+      <div className="bg-linear-to-br from-violet-600 to-violet-900 rounded-2xl shadow-lg p-5 sm:p-7 text-white relative overflow-hidden mb-5">
         <div className="absolute inset-0 opacity-10 pointer-events-none select-none flex items-center justify-end pr-8">
           <Scale className="w-48 h-48 text-white" />
         </div>
@@ -133,7 +133,7 @@ const ModuloPeso = () => {
               { icon: <TrendingUp className="w-4 h-4" />, val: registros.filter(r => r.tipoPesaje === 'periodico').length, label: 'Periódicos' },
               { icon: <Baby className="w-4 h-4" />,       val: registros.filter(r => r.tipoPesaje === 'nacimiento').length, label: 'Nacimiento' },
             ].map(s => (
-              <div key={s.label} className="bg-white/15 backdrop-blur-sm rounded-xl px-4 py-2.5 flex items-center gap-2.5">
+              <div key={s.label} className="bg-white/15 backdrop-blur-xs rounded-xl px-4 py-2.5 flex items-center gap-2.5">
                 <span className="text-violet-200">{s.icon}</span>
                 <div>
                   <p className="text-xl font-black leading-none">{s.val}</p>
@@ -151,10 +151,10 @@ const ModuloPeso = () => {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
           <input type="text" placeholder="Buscar por animal..." value={filtros.busqueda}
             onChange={e => setFiltros({ ...filtros, busqueda: e.target.value })}
-            className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent bg-gray-50" />
+            className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-violet-500 focus:border-transparent bg-gray-50" />
         </div>
-        <select value={filtros.tipoPesaje} onChange={e => setFiltros({ ...filtros, tipoPesaje: e.target.value })}
-          className="px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent bg-white">
+        <select aria-label="Filtrar por tipo de pesaje" value={filtros.tipoPesaje} onChange={e => setFiltros({ ...filtros, tipoPesaje: e.target.value })}
+          className="px-3 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-violet-500 focus:border-transparent bg-white">
           <option value="">Todos los tipos</option>
           <option value="nacimiento">Nacimiento</option>
           <option value="destete">Destete</option>
@@ -234,7 +234,7 @@ const ModuloPeso = () => {
       </div>
 
       {registrosFiltrados.length === 0 && !cargando && (
-        <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-sm border border-white/70 p-16 text-center">
+        <div className="bg-white/80 backdrop-blur-xs rounded-2xl shadow-sm border border-white/70 p-16 text-center">
           <div className="w-20 h-20 bg-violet-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <Weight className="w-10 h-10 text-violet-300" />
           </div>
@@ -389,13 +389,13 @@ export const FormularioPeso = ({ registroEditar, onGuardar, onCancelar, animalPr
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-      <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-sm border border-white/70 overflow-hidden">
+      <div className="bg-white/80 backdrop-blur-xs rounded-2xl shadow-sm border border-white/70 overflow-hidden">
         <div className="bg-violet-500 px-6 py-5 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Weight className="w-6 h-6 text-white" />
             <h2 className="text-xl font-bold text-white">{registroEditar ? 'Editar Registro de Peso' : 'Registrar Pesaje'}</h2>
           </div>
-          <button onClick={onCancelar} className="text-white/80 hover:text-white"><X className="w-5 h-5" /></button>
+          <button aria-label="Cerrar" onClick={onCancelar} className="text-white/80 hover:text-white"><X className="w-5 h-5" /></button>
         </div>
 
         <form onSubmit={manejarEnvio} className="p-6 space-y-5">
@@ -565,7 +565,7 @@ const DetalleRegistro = ({ registro, onCerrar, onEditar }) => {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-      <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-sm border border-white/70 overflow-hidden">
+      <div className="bg-white/80 backdrop-blur-xs rounded-2xl shadow-sm border border-white/70 overflow-hidden">
         <div className="bg-violet-500 px-6 py-5 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Weight className="w-6 h-6 text-white" />
@@ -574,7 +574,7 @@ const DetalleRegistro = ({ registro, onCerrar, onEditar }) => {
               <p className="text-white/80 text-sm">ID #{registro.id}</p>
             </div>
           </div>
-          <button onClick={onCerrar} className="text-white/80 hover:text-white"><X className="w-5 h-5" /></button>
+          <button aria-label="Cerrar" onClick={onCerrar} className="text-white/80 hover:text-white"><X className="w-5 h-5" /></button>
         </div>
 
         <div className="p-6 space-y-4">

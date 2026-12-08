@@ -11,7 +11,7 @@ import ConfirmarEliminar from './ConfirmarEliminar';
 import { saludAPI, animalesAPI, famachaAPI } from '../servicios/caprino-api';
 import { nombreValido, chapetaPrincipal, etiquetaAnimal, hoy, formatearFecha, leerExtras } from '../utilidades/formateo';
 
-const inp = 'w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white';
+const inp = 'w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white';
 const lbl = 'block text-sm font-medium text-gray-600 mb-1.5';
 
 const EXTRAS_SALUD = {
@@ -128,7 +128,7 @@ const ModuloSalud = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
       {/* ── Hero ── */}
-      <div className="bg-gradient-to-br from-blue-600 to-blue-900 rounded-2xl shadow-lg p-5 sm:p-7 text-white relative overflow-hidden mb-5">
+      <div className="bg-linear-to-br from-blue-600 to-blue-900 rounded-2xl shadow-lg p-5 sm:p-7 text-white relative overflow-hidden mb-5">
         <div className="absolute inset-0 opacity-10 pointer-events-none select-none flex items-center justify-end pr-8">
           <Syringe className="w-48 h-48 text-white" />
         </div>
@@ -154,7 +154,7 @@ const ModuloSalud = () => {
               { icon: <AlertTriangle className="w-4 h-4" />, val: stats.enfermedades,  label: 'Enfermedades' },
               { icon: <Pill className="w-4 h-4" />,          val: stats.tratamientos,  label: 'Tratamientos' },
             ].map(s => (
-              <div key={s.label} className="bg-white/15 backdrop-blur-sm rounded-xl px-4 py-2.5 flex items-center gap-2.5">
+              <div key={s.label} className="bg-white/15 backdrop-blur-xs rounded-xl px-4 py-2.5 flex items-center gap-2.5">
                 <span className="text-blue-200">{s.icon}</span>
                 <div>
                   <p className="text-xl font-black leading-none">{s.val}</p>
@@ -172,7 +172,7 @@ const ModuloSalud = () => {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
           <input type="text" placeholder="Buscar por animal..." value={filtros.busqueda}
             onChange={e => setFiltros({ ...filtros, busqueda: e.target.value })}
-            className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-gray-50" />
+            className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-gray-50" />
         </div>
         <div className="flex flex-wrap gap-2">
           {[['', 'Todos'], ['vacuna', 'Vacunas'], ['enfermedad', 'Enfermedades'], ['tratamiento', 'Tratamientos']].map(([v, l]) => (
@@ -242,7 +242,7 @@ const ModuloSalud = () => {
       </div>
 
       {eventosFiltrados.length === 0 && !cargando && (
-        <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-sm border border-white/70 p-16 text-center">
+        <div className="bg-white/80 backdrop-blur-xs rounded-2xl shadow-sm border border-white/70 p-16 text-center">
           <div className="w-20 h-20 bg-blue-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
             <Activity className="w-10 h-10 text-blue-300" />
           </div>
@@ -476,7 +476,7 @@ export const FormularioSalud = ({ tipo, eventoEditar, onGuardar, onCancelar, ani
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-      <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-sm border border-white/70 overflow-hidden">
+      <div className="bg-white/80 backdrop-blur-xs rounded-2xl shadow-sm border border-white/70 overflow-hidden">
         {/* Header */}
         <div className={`${colorHeader} px-6 py-5 flex items-center justify-between`}>
           <div className="flex items-center gap-3">
@@ -485,7 +485,7 @@ export const FormularioSalud = ({ tipo, eventoEditar, onGuardar, onCancelar, ani
             {tipo === 'tratamiento' && <Pill className="w-6 h-6 text-white" />}
             <h2 className="text-xl font-bold text-white">{tituloForm}</h2>
           </div>
-          <button onClick={onCancelar} className="text-white/80 hover:text-white p-1 rounded-lg transition-colors">
+          <button aria-label="Cerrar" onClick={onCancelar} className="text-white/80 hover:text-white p-1 rounded-lg transition-colors">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -712,7 +712,7 @@ const DetalleEvento = ({ evento, onCerrar, onEditar }) => {
 
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-      <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-sm border border-white/70 overflow-hidden">
+      <div className="bg-white/80 backdrop-blur-xs rounded-2xl shadow-sm border border-white/70 overflow-hidden">
         <div className={`${colorHeader} px-6 py-5 flex items-center justify-between`}>
           <div className="flex items-center gap-3">
             {evento.tipo === 'vacuna' && <Syringe className="w-6 h-6 text-white" />}
@@ -725,7 +725,7 @@ const DetalleEvento = ({ evento, onCerrar, onEditar }) => {
               <p className="text-white/80 text-sm">ID #{evento.id}</p>
             </div>
           </div>
-          <button onClick={onCerrar} className="text-white/80 hover:text-white p-1 rounded-lg"><X className="w-5 h-5" /></button>
+          <button aria-label="Cerrar" onClick={onCerrar} className="text-white/80 hover:text-white p-1 rounded-lg"><X className="w-5 h-5" /></button>
         </div>
 
         <div className="p-6 space-y-4">

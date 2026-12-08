@@ -38,7 +38,7 @@ const SelectorPariente = ({ titulo, rol, animal, rebano, onElegir, onCerrar }) =
     : animal?.fechaNacimiento && imposible.fechaNacimiento >= animal.fechaNacimiento ? 'nació después' : 'es descendiente de este animal');
 
   return createPortal(
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-[70] flex items-end sm:items-center justify-center sm:p-4" onClick={onCerrar}
+    <div className="fixed inset-0 bg-black/40 backdrop-blur-xs z-70 flex items-end sm:items-center justify-center sm:p-4" onClick={onCerrar}
       onKeyDown={(e) => e.key === 'Escape' && onCerrar()}>
       <div role="dialog" aria-modal="true" aria-label={titulo} onClick={(e) => e.stopPropagation()}
         className="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl w-full max-w-lg h-[85dvh] sm:h-[75vh] flex flex-col">
@@ -52,7 +52,7 @@ const SelectorPariente = ({ titulo, rol, animal, rebano, onElegir, onCerrar }) =
             <input autoFocus value={busqueda} onChange={(e) => setBusqueda(e.target.value)} maxLength={50}
               onKeyDown={(e) => e.key === 'Enter' && exacto && onElegir(exacto.a)}
               placeholder="Chapeta, nombre o raza" aria-label="Buscar por chapeta, nombre o raza"
-              className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-hidden focus:ring-2 focus:ring-teal-500" />
           </div>
         </div>
         <div className="flex-1 overflow-y-auto p-4">
@@ -68,7 +68,7 @@ const SelectorPariente = ({ titulo, rol, animal, rebano, onElegir, onCerrar }) =
           <div className="grid grid-cols-3 gap-3">
             {visibles.map(({ a, hijos }) => (
               <button key={a.id} type="button" onClick={() => onElegir(a)}
-                className="text-center rounded-xl border border-gray-200 hover:border-teal-400 hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 transition-shadow overflow-hidden pb-2">
+                className="text-center rounded-xl border border-gray-200 hover:border-teal-400 hover:shadow-md focus:outline-hidden focus-visible:ring-2 focus-visible:ring-teal-500 transition-shadow overflow-hidden pb-2">
                 <FotoAnimal animal={a} className="w-full aspect-square" />
                 <span className="block text-sm font-bold text-gray-800 truncate px-1 mt-1.5">{chapetaPrincipal(a)}</span>
                 <span className="block text-xs text-gray-500 truncate px-1">{nombreValido(a.nombre) || a.nombreRaza}</span>

@@ -301,7 +301,7 @@ const RegistroProduccion = ({ onGuardar, onCancelar }) => {
               name="animalId"
               value={formulario.animalId}
               onChange={manejarCambio}
-              className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 
+              className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-hidden focus:ring-2 
                 ${errores.animalId 
                   ? 'border-red-300 focus:ring-red-500' 
                   : 'border-gray-300 focus:ring-blue-500'
@@ -335,7 +335,7 @@ const RegistroProduccion = ({ onGuardar, onCancelar }) => {
               value={formulario.fecha}
               onChange={manejarCambio}
               max={new Date().toISOString().split('T')[0]}
-              className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 
+              className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-hidden focus:ring-2 
                 ${errores.fecha 
                   ? 'border-red-300 focus:ring-red-500' 
                   : 'border-gray-300 focus:ring-blue-500'
@@ -360,7 +360,7 @@ const RegistroProduccion = ({ onGuardar, onCancelar }) => {
               name="numeroOrdenio"
               value={formulario.numeroOrdenio}
               onChange={manejarCambio}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
               disabled={cargando}
             >
               <option value="1">1 - Mañana</option>
@@ -383,7 +383,7 @@ const RegistroProduccion = ({ onGuardar, onCancelar }) => {
               step="0.1"
               min="0"
               placeholder="Ej: 3.5"
-              className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 
+              className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-hidden focus:ring-2 
                 ${errores.cantidadLitros 
                   ? 'border-red-300 focus:ring-red-500' 
                   : 'border-gray-300 focus:ring-blue-500'
@@ -412,7 +412,7 @@ const RegistroProduccion = ({ onGuardar, onCancelar }) => {
               min="0"
               max="100"
               placeholder="Ej: 3.8"
-              className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 
+              className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-hidden focus:ring-2 
                 ${errores.porcentajeGrasa 
                   ? 'border-red-300 focus:ring-red-500' 
                   : 'border-gray-300 focus:ring-blue-500'
@@ -441,7 +441,7 @@ const RegistroProduccion = ({ onGuardar, onCancelar }) => {
               min="0"
               max="100"
               placeholder="Ej: 3.2"
-              className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 
+              className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-hidden focus:ring-2 
                 ${errores.porcentajeProteina 
                   ? 'border-red-300 focus:ring-red-500' 
                   : 'border-gray-300 focus:ring-blue-500'
@@ -465,7 +465,7 @@ const RegistroProduccion = ({ onGuardar, onCancelar }) => {
               name="calidadLeche"
               value={formulario.calidadLeche}
               onChange={manejarCambio}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
               disabled={cargando}
             >
               <option value="excelente">Excelente</option>
@@ -485,7 +485,7 @@ const RegistroProduccion = ({ onGuardar, onCancelar }) => {
               value={formulario.observaciones}
               onChange={manejarCambio}
               rows="3"
-              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
               placeholder="Notas adicionales sobre el ordeño..."
               disabled={cargando}
             />
@@ -498,7 +498,7 @@ const RegistroProduccion = ({ onGuardar, onCancelar }) => {
             type="button"
             onClick={onCancelar}
             disabled={cargando}
-            className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-500 disabled:opacity-50 flex items-center"
+            className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 focus:outline-hidden focus:ring-2 focus:ring-gray-500 disabled:opacity-50 flex items-center"
           >
             <X className="w-4 h-4 mr-2" />
             Cancelar
@@ -506,7 +506,7 @@ const RegistroProduccion = ({ onGuardar, onCancelar }) => {
           <button
             type="submit"
             disabled={cargando}
-            className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 disabled:opacity-50 flex items-center"
+            className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-hidden focus:ring-2 focus:ring-blue-500 disabled:opacity-50 flex items-center"
           >
             <Save className="w-4 h-4 mr-2" />
             {cargando ? 'Guardando...' : 'Guardar Producción'}

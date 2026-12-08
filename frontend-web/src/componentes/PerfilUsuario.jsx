@@ -175,7 +175,7 @@ const PerfilUsuario = ({ onCerrar }) => {
 
   const renderSeccionPersonal = () => (
     <div className="space-y-6">
-      <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-4 sm:p-6 border border-green-200">
+      <div className="bg-linear-to-br from-green-50 to-green-100 rounded-lg p-4 sm:p-6 border border-green-200">
         <h3 className="text-lg font-bold text-gray-800 mb-4 flex items-center">
           <Camera className="w-5 h-5 mr-2 text-green-600" />
           Foto de Perfil
@@ -186,7 +186,7 @@ const PerfilUsuario = ({ onCerrar }) => {
               {imagenPreview ? (
                 <img src={imagenPreview} alt="Perfil" className="w-full h-full object-cover" />
               ) : (
-                <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-green-400 to-green-600">
+                <div className="w-full h-full flex items-center justify-center bg-linear-to-br from-green-400 to-green-600">
                   <User className="w-16 h-16 text-white" />
                 </div>
               )}
@@ -194,14 +194,14 @@ const PerfilUsuario = ({ onCerrar }) => {
             {modoEdicion && (
               <button
                 onClick={() => fileInputRef.current?.click()}
-                className="absolute bottom-0 right-0 w-10 h-10 bg-green-600 rounded-full flex items-center justify-center text-white hover:bg-green-700 transition-colors shadow-lg"
+                className="absolute bottom-0 right-0 w-10 h-10 bg-green-700 rounded-full flex items-center justify-center text-white hover:bg-green-800 transition-colors shadow-lg"
               >
                 <Camera className="w-5 h-5" />
               </button>
             )}
             <input ref={fileInputRef} type="file" accept="image/*" onChange={manejarCambioFoto} className="hidden" />
           </div>
-          <div className="flex-1 min-w-0 break-words">
+          <div className="flex-1 min-w-0 wrap-break-word">
             <h4 className="text-xl font-bold text-gray-800">{datosUsuario.nombre}</h4>
             <p className="text-green-600 font-medium">{datosUsuario.rol}</p>
             <p className="text-sm text-gray-500 mt-1">{datosUsuario.email}</p>
@@ -229,7 +229,7 @@ const PerfilUsuario = ({ onCerrar }) => {
 
   const renderSeccionGranja = () => (
     <div className="space-y-6">
-      <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-6 border border-blue-200">
+      <div className="bg-linear-to-br from-blue-50 to-blue-100 rounded-lg p-6 border border-blue-200">
         <div className="flex items-center gap-4">
           <div className="w-16 h-16 bg-blue-600 rounded-lg flex items-center justify-center">
             <Building className="w-8 h-8 text-white" />
@@ -326,7 +326,7 @@ const PerfilUsuario = ({ onCerrar }) => {
           <button
             type="submit"
             disabled={pwGuardando || !pwForm.actual || !pwForm.nueva || !pwForm.confirmar}
-            className="w-full py-2.5 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium disabled:opacity-50 flex items-center justify-center"
+            className="w-full py-2.5 bg-green-700 text-white rounded-lg hover:bg-green-800 transition-colors font-medium disabled:opacity-50 flex items-center justify-center"
           >
             {pwGuardando ? (
               <><div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />Actualizando...</>
@@ -384,11 +384,11 @@ const PerfilUsuario = ({ onCerrar }) => {
 
   // ─── Render principal ────────────────────────────────────────────────────────
   return (
-    <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 bg-black/40 backdrop-blur-xs z-50 flex items-center justify-center p-4">
       <div className="bg-white rounded-lg shadow-2xl w-full max-w-6xl max-h-[90dvh] overflow-hidden flex flex-col">
 
         {/* Header */}
-        <div className="px-6 py-4 border-b bg-gradient-to-r from-green-600 to-green-700 flex items-center justify-between">
+        <div className="px-6 py-4 border-b bg-linear-to-r from-green-600 to-green-700 flex items-center justify-between">
           <div className="flex items-center">
             <User className="w-6 h-6 text-white mr-3" />
             <div>
@@ -396,7 +396,7 @@ const PerfilUsuario = ({ onCerrar }) => {
               <p className="text-sm text-green-100">Gestiona tu información personal y de granja</p>
             </div>
           </div>
-          <button onClick={onCerrar} className="text-white hover:text-green-100 transition-colors">
+          <button aria-label="Cerrar" onClick={onCerrar} className="text-white hover:text-green-100 transition-colors">
             <X className="w-6 h-6" />
           </button>
         </div>
@@ -420,7 +420,7 @@ const PerfilUsuario = ({ onCerrar }) => {
                   <button
                     key={sec.id}
                     onClick={() => setSeccionActiva(sec.id)}
-                    className={`shrink-0 md:w-full flex items-center px-3 md:px-4 py-2.5 md:py-3 rounded-lg text-left whitespace-nowrap transition-colors ${activo ? 'bg-green-600 text-white shadow-md' : 'text-gray-700 hover:bg-gray-100'}`}
+                    className={`shrink-0 md:w-full flex items-center px-3 md:px-4 py-2.5 md:py-3 rounded-lg text-left whitespace-nowrap transition-colors ${activo ? 'bg-green-700 text-white shadow-md' : 'text-gray-700 hover:bg-gray-100'}`}
                   >
                     <Ico className="w-5 h-5 mr-3" />
                     <span className="font-medium text-sm">{sec.nombre}</span>
@@ -461,7 +461,7 @@ const PerfilUsuario = ({ onCerrar }) => {
                   <button
                     onClick={manejarGuardar}
                     disabled={guardando}
-                    className="px-4 sm:px-6 py-2 whitespace-nowrap bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium flex items-center disabled:opacity-50"
+                    className="px-4 sm:px-6 py-2 whitespace-nowrap bg-green-700 text-white rounded-lg hover:bg-green-800 transition-colors font-medium flex items-center disabled:opacity-50"
                   >
                     {guardando ? (
                       <><div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />Guardando...</>
@@ -473,7 +473,7 @@ const PerfilUsuario = ({ onCerrar }) => {
               ) : (
                 <button
                   onClick={() => setModoEdicion(true)}
-                  className="px-4 sm:px-6 py-2 whitespace-nowrap bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors font-medium flex items-center"
+                  className="px-4 sm:px-6 py-2 whitespace-nowrap bg-green-700 text-white rounded-lg hover:bg-green-800 transition-colors font-medium flex items-center"
                 >
                   <Edit className="w-4 h-4 mr-2" />
                   Editar Perfil
@@ -502,7 +502,7 @@ const Campo = ({ icono: Ico, label, campo, valor, tipo = 'text', editable, onCha
         <select
           value={valor || ''}
           onChange={e => onChange(campo, e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 bg-white"
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-green-500 bg-white"
         >
           <option value="">Seleccionar...</option>
           {opciones.map(o => <option key={o} value={o}>{o}</option>)}
@@ -512,7 +512,7 @@ const Campo = ({ icono: Ico, label, campo, valor, tipo = 'text', editable, onCha
           type={tipo}
           value={valor || ''}
           onChange={e => onChange(campo, e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+          className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-green-500"
           required={required}
         />
       )
@@ -533,7 +533,7 @@ const CampoPassword = ({ label, value, mostrar, onChange, onToggleMostrar }) => 
         type={mostrar ? 'text' : 'password'}
         value={value}
         onChange={e => onChange(e.target.value)}
-        className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+        className="w-full px-3 py-2 pr-10 border border-gray-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-green-500"
         required
       />
       <button

@@ -30,7 +30,7 @@ const SelectorAnimal = ({ animales, cargando, onSeleccionar }) => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
-      <div className="bg-gradient-to-br from-teal-600 to-teal-800 rounded-2xl shadow-lg p-5 sm:p-7 text-white relative overflow-hidden">
+      <div className="bg-linear-to-br from-teal-600 to-teal-800 rounded-2xl shadow-lg p-5 sm:p-7 text-white relative overflow-hidden">
         <div className="absolute inset-0 opacity-10 pointer-events-none flex items-center justify-end pr-8"><Dna className="w-48 h-48" /></div>
         <div className="relative">
           <div className="flex items-center gap-3">
@@ -47,7 +47,7 @@ const SelectorAnimal = ({ animales, cargando, onSeleccionar }) => {
               { icon: Heart, val: activos.filter((a) => a.sexo === 'hembra').length, label: 'Hembras ♀' },
               { icon: GitBranch, val: animales.length, label: 'En el pedigrí (incl. históricos)' },
             ].map((s) => (
-              <div key={s.label} className="bg-white/15 backdrop-blur-sm rounded-xl px-4 py-2.5 flex items-center gap-2.5">
+              <div key={s.label} className="bg-white/15 backdrop-blur-xs rounded-xl px-4 py-2.5 flex items-center gap-2.5">
                 <s.icon className="w-4 h-4 text-teal-100" />
                 <div>
                   <p className="text-xl font-black leading-none">{s.val}</p>
@@ -64,7 +64,7 @@ const SelectorAnimal = ({ animales, cargando, onSeleccionar }) => {
           <div key={p.titulo} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex gap-4 items-start">
             <div className="w-9 h-9 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center shrink-0 text-teal-600"><p.icon className="w-5 h-5" /></div>
             <div>
-              <p className="text-[10px] font-bold text-teal-500 uppercase tracking-widest">Paso {i + 1}</p>
+              <p className="text-[10px] font-bold text-teal-700 uppercase tracking-widest">Paso {i + 1}</p>
               <p className="text-sm font-bold text-gray-800">{p.titulo}</p>
               <p className="text-xs text-gray-500 leading-relaxed">{p.desc}</p>
             </div>
@@ -78,13 +78,13 @@ const SelectorAnimal = ({ animales, cargando, onSeleccionar }) => {
         <div className="relative flex-1 w-full">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
           <input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar por código, nombre o raza..."
-            className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 bg-gray-50" />
+            className="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-hidden focus:ring-2 focus:ring-teal-500 bg-gray-50" />
         </div>
         <div className="flex gap-2 shrink-0">
           {[['', 'Todos'], ['macho', '♂ Machos'], ['hembra', '♀ Hembras']].map(([v, l]) => (
             <button key={v} onClick={() => setFiltroSexo(v)}
               className={`px-3 py-2 rounded-xl text-xs font-semibold border transition-colors ${filtroSexo === v
-                ? v === '' ? 'bg-teal-600 text-white border-teal-600' : v === 'macho' ? 'bg-blue-600 text-white border-blue-600' : 'bg-pink-600 text-white border-pink-600'
+                ? v === '' ? 'bg-teal-700 text-white border-teal-600' : v === 'macho' ? 'bg-blue-600 text-white border-blue-600' : 'bg-pink-600 text-white border-pink-600'
                 : 'border-gray-200 text-gray-500 hover:bg-gray-50'}`}>
               {l}
             </button>
@@ -110,7 +110,7 @@ const SelectorAnimal = ({ animales, cargando, onSeleccionar }) => {
             return (
               <button key={a.id} onClick={() => onSeleccionar(a)}
                 className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-200 text-left overflow-hidden group">
-                <div className={`h-1.5 ${esMacho ? 'bg-gradient-to-r from-blue-400 to-blue-600' : 'bg-gradient-to-r from-pink-400 to-pink-600'}`} />
+                <div className={`h-1.5 ${esMacho ? 'bg-linear-to-r from-blue-400 to-blue-600' : 'bg-linear-to-r from-pink-400 to-pink-600'}`} />
                 <div className="p-5">
                   <div className="flex items-start justify-between mb-3">
                     <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${esMacho ? 'bg-blue-50 border border-blue-100' : 'bg-pink-50 border border-pink-100'}`}>
@@ -125,7 +125,7 @@ const SelectorAnimal = ({ animales, cargando, onSeleccionar }) => {
                   <p className="text-xs text-gray-500 mt-2 truncate">
                     {[a.nombreRaza, edadTexto(edadMeses(a.fechaNacimiento))].filter(Boolean).join(' · ') || 'Sin raza ni edad registradas'}
                   </p>
-                  <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-teal-600 group-hover:text-teal-700">
+                  <div className="mt-4 pt-3 border-t border-gray-100 flex items-center justify-between text-teal-700 group-hover:text-teal-800">
                     <span className="text-xs font-semibold flex items-center gap-1.5"><GitBranch className="w-3.5 h-3.5" /> Árbol y mejores cruces</span>
                     <span className="text-lg group-hover:translate-x-0.5 transition-transform">→</span>
                   </div>

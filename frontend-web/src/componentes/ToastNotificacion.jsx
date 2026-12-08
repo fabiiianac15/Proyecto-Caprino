@@ -84,7 +84,7 @@ function ToastItem({ toast, onClose }) {
               {/* Cabrita */}
               <div className="shrink-0 w-8 h-8 rounded-full overflow-hidden ring-2 ring-gray-100 shadow-sm">
                 <img
-                  src="/img/LogoCabra.jpg"
+                  src="/img/LogoCabra.webp"
                   alt="cabrita"
                   className="w-full h-full object-cover"
                 />
@@ -94,7 +94,7 @@ function ToastItem({ toast, onClose }) {
                 <p className={`text-xs mt-0.5 leading-snug ${e.text}`}>{mensaje}</p>
               </div>
             </div>
-            <button
+            <button aria-label="Cerrar"
               onClick={cerrar}
               className="shrink-0 text-gray-300 hover:text-gray-500 transition-colors mt-0.5"
             >
@@ -118,7 +118,7 @@ function ToastItem({ toast, onClose }) {
 /* ─── Contenedor de toasts ─── */
 export default function ToastNotificacion({ toasts, onClose }) {
   return (
-    <div className="fixed top-4 right-4 z-[9999] flex flex-col gap-2.5 pointer-events-none">
+    <div className="fixed top-4 right-4 z-9999 flex flex-col gap-2.5 pointer-events-none">
       {toasts.map(t => (
         <ToastItem key={t.id} toast={t} onClose={onClose} />
       ))}

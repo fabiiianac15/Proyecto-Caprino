@@ -135,7 +135,7 @@ const GaleriaAnimal = forwardRef(({ idAnimal, sexo, editable = true, alto = 'h-7
           <p className="text-base font-semibold text-gray-700 mt-3 mb-2">2. Tómela o elíjala</p>
           <div className="grid grid-cols-2 gap-2">
             <button type="button" disabled={!!subiendo} onClick={() => cam.current?.click()}
-              className="flex items-center justify-center gap-2 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-base font-semibold">
+              className="flex items-center justify-center gap-2 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white text-base font-semibold">
               {subiendo ? <RefreshCw className="w-5 h-5 animate-spin" /> : <Camera className="w-5 h-5" />} Cámara
             </button>
             <button type="button" disabled={!!subiendo} onClick={() => gal.current?.click()}

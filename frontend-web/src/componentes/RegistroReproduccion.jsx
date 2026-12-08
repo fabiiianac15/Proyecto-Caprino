@@ -347,7 +347,7 @@ const RegistroReproduccion = ({ onGuardar, onCancelar }) => {
                 name="hembraId"
                 value={formulario.hembraId}
                 onChange={manejarCambio}
-                className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 
+                className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-hidden focus:ring-2 
                   ${errores.hembraId 
                     ? 'border-red-300 focus:ring-red-500' 
                     : 'border-gray-300 focus:ring-blue-500'
@@ -379,7 +379,7 @@ const RegistroReproduccion = ({ onGuardar, onCancelar }) => {
                 name="machoId"
                 value={formulario.machoId}
                 onChange={manejarCambio}
-                className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 
+                className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-hidden focus:ring-2 
                   ${errores.machoId 
                     ? 'border-red-300 focus:ring-red-500' 
                     : 'border-gray-300 focus:ring-blue-500'
@@ -413,7 +413,7 @@ const RegistroReproduccion = ({ onGuardar, onCancelar }) => {
                 value={formulario.fechaServicio}
                 onChange={manejarCambio}
                 max={new Date().toISOString().split('T')[0]}
-                className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 
+                className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-hidden focus:ring-2 
                   ${errores.fechaServicio 
                     ? 'border-red-300 focus:ring-red-500' 
                     : 'border-gray-300 focus:ring-blue-500'
@@ -437,7 +437,7 @@ const RegistroReproduccion = ({ onGuardar, onCancelar }) => {
                 name="tipoServicio"
                 value={formulario.tipoServicio}
                 onChange={manejarCambio}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                 disabled={cargando}
               >
                 <option value="monta_natural">Monta Natural</option>
@@ -458,7 +458,7 @@ const RegistroReproduccion = ({ onGuardar, onCancelar }) => {
                 name="servicioId"
                 value={formulario.servicioId || ''}
                 onChange={manejarCambio}
-                className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 
+                className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-hidden focus:ring-2 
                   ${errores.servicioId 
                     ? 'border-red-300 focus:ring-red-500' 
                     : 'border-gray-300 focus:ring-blue-500'
@@ -493,7 +493,7 @@ const RegistroReproduccion = ({ onGuardar, onCancelar }) => {
                 value={formulario.fechaDiagnostico}
                 onChange={manejarCambio}
                 max={new Date().toISOString().split('T')[0]}
-                className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 
+                className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-hidden focus:ring-2 
                   ${errores.fechaDiagnostico 
                     ? 'border-red-300 focus:ring-red-500' 
                     : 'border-gray-300 focus:ring-blue-500'
@@ -517,7 +517,7 @@ const RegistroReproduccion = ({ onGuardar, onCancelar }) => {
                 name="resultadoDiagnostico"
                 value={formulario.resultadoDiagnostico}
                 onChange={manejarCambio}
-                className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 
+                className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-hidden focus:ring-2 
                   ${errores.resultadoDiagnostico 
                     ? 'border-red-300 focus:ring-red-500' 
                     : 'border-gray-300 focus:ring-blue-500'
@@ -549,7 +549,7 @@ const RegistroReproduccion = ({ onGuardar, onCancelar }) => {
                 name="servicioId"
                 value={formulario.servicioId || ''}
                 onChange={manejarCambio}
-                className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 
+                className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-hidden focus:ring-2 
                   ${errores.servicioId 
                     ? 'border-red-300 focus:ring-red-500' 
                     : 'border-gray-300 focus:ring-blue-500'
@@ -586,7 +586,7 @@ const RegistroReproduccion = ({ onGuardar, onCancelar }) => {
                 value={formulario.fechaParto}
                 onChange={manejarCambio}
                 max={new Date().toISOString().split('T')[0]}
-                className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 
+                className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-hidden focus:ring-2 
                   ${errores.fechaParto 
                     ? 'border-red-300 focus:ring-red-500' 
                     : 'border-gray-300 focus:ring-blue-500'
@@ -613,7 +613,7 @@ const RegistroReproduccion = ({ onGuardar, onCancelar }) => {
                 value={formulario.numeroCrias}
                 onChange={manejarCambio}
                 min="1"
-                className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 
+                className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-hidden focus:ring-2 
                   ${errores.numeroCrias 
                     ? 'border-red-300 focus:ring-red-500' 
                     : 'border-gray-300 focus:ring-blue-500'
@@ -640,7 +640,7 @@ const RegistroReproduccion = ({ onGuardar, onCancelar }) => {
                 onChange={manejarCambio}
                 min="0"
                 max={formulario.numeroCrias}
-                className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-2 
+                className={`w-full px-3 py-2 border rounded-md shadow-sm focus:outline-hidden focus:ring-2 
                   ${errores.criasVivas 
                     ? 'border-red-300 focus:ring-red-500' 
                     : 'border-gray-300 focus:ring-blue-500'
@@ -667,7 +667,7 @@ const RegistroReproduccion = ({ onGuardar, onCancelar }) => {
             value={formulario.observaciones}
             onChange={manejarCambio}
             rows="3"
-            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
             placeholder="Información adicional sobre el evento..."
             disabled={cargando}
           />
@@ -679,7 +679,7 @@ const RegistroReproduccion = ({ onGuardar, onCancelar }) => {
             type="button"
             onClick={onCancelar}
             disabled={cargando}
-            className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-500 disabled:opacity-50 flex items-center"
+            className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 focus:outline-hidden focus:ring-2 focus:ring-gray-500 disabled:opacity-50 flex items-center"
           >
             <X className="w-4 h-4 mr-2" />
             Cancelar
@@ -687,7 +687,7 @@ const RegistroReproduccion = ({ onGuardar, onCancelar }) => {
           <button
             type="submit"
             disabled={cargando}
-            className="px-4 py-2 bg-pink-600 text-white rounded-md hover:bg-pink-700 focus:outline-none focus:ring-2 focus:ring-pink-500 disabled:opacity-50 flex items-center"
+            className="px-4 py-2 bg-pink-600 text-white rounded-md hover:bg-pink-700 focus:outline-hidden focus:ring-2 focus:ring-pink-500 disabled:opacity-50 flex items-center"
           >
             <Save className="w-4 h-4 mr-2" />
             {cargando ? 'Guardando...' : `Registrar ${tipoEvento}`}

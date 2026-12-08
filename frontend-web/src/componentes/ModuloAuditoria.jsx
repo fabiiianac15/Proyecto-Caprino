@@ -148,13 +148,13 @@ export default function ModuloAuditoria() {
           <Filter className="w-4 h-4" /> Filtros
         </div>
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-          <select value={filtros.tabla} onChange={e => setFiltros(p => ({ ...p, tabla: e.target.value }))}
-            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-400 focus:outline-none">
+          <select aria-label="Filtrar por módulo" value={filtros.tabla} onChange={e => setFiltros(p => ({ ...p, tabla: e.target.value }))}
+            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-400 focus:outline-hidden">
             <option value="">Todos los módulos</option>
             {Object.entries(TABLA_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
-          <select value={filtros.operacion} onChange={e => setFiltros(p => ({ ...p, operacion: e.target.value }))}
-            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-400 focus:outline-none">
+          <select aria-label="Filtrar por operación" value={filtros.operacion} onChange={e => setFiltros(p => ({ ...p, operacion: e.target.value }))}
+            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-400 focus:outline-hidden">
             <option value="">Todas las acciones</option>
             <option value="INSERT">Creaciones</option>
             <option value="UPDATE">Modificaciones</option>
@@ -162,11 +162,11 @@ export default function ModuloAuditoria() {
           </select>
           <input value={filtros.usuario} onChange={e => setFiltros(p => ({ ...p, usuario: e.target.value }))}
             placeholder="Buscar usuario..." type="text"
-            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-400 focus:outline-none" />
-          <input value={filtros.desde} onChange={e => setFiltros(p => ({ ...p, desde: e.target.value }))}
-            type="date" className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-400 focus:outline-none" />
-          <input value={filtros.hasta} onChange={e => setFiltros(p => ({ ...p, hasta: e.target.value }))}
-            type="date" className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-400 focus:outline-none" />
+            className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-400 focus:outline-hidden" />
+          <input aria-label="Desde" value={filtros.desde} onChange={e => setFiltros(p => ({ ...p, desde: e.target.value }))}
+            type="date" className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-400 focus:outline-hidden" />
+          <input aria-label="Hasta" value={filtros.hasta} onChange={e => setFiltros(p => ({ ...p, hasta: e.target.value }))}
+            type="date" className="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-indigo-400 focus:outline-hidden" />
         </div>
       </div>
 

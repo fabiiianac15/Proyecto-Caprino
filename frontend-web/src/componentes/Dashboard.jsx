@@ -40,7 +40,7 @@ const Abrir = ({ m, className = '' }) => (
    La descripción aparece cuando hay ancho para leerla. */
 const TarjetaModulo = ({ m }) => (
   <Link to={m.ruta} className={`${TARJETA} flex flex-col rounded-xl md:rounded-2xl`}>
-    <IlustracionModulo modulo={m.id} className="w-full aspect-[8/5] sm:aspect-auto sm:h-[124px]" />
+    <IlustracionModulo modulo={m.id} className="w-full aspect-8/5 sm:aspect-auto sm:h-[124px]" />
     <div className="flex-1 flex flex-col items-center justify-center text-center px-1 py-2 md:items-start md:justify-start md:text-left md:px-4 lg:px-5 md:py-3.5">
       <h3 className="text-[min(0.8rem,3.6vw)] leading-tight sm:text-base md:text-lg font-bold text-gray-900 tracking-tight">{m.titulo}</h3>
       <p className="hidden md:block text-sm text-gray-500 leading-normal mt-1 mb-2">{m.descripcion}</p>

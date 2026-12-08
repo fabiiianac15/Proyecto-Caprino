@@ -100,11 +100,11 @@ const VistaArbol = ({ arbol, allAnimals, cargando, onVolver, onComparar, onRanke
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
-      <div className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-sm border border-gray-100 p-5">
+      <div className="bg-white/90 backdrop-blur-xs rounded-2xl shadow-sm border border-gray-100 p-5">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div className="flex items-center gap-3">
-            <button onClick={onVolver} className="p-2 rounded-xl hover:bg-gray-100 text-gray-500"><ChevronLeft className="w-5 h-5" /></button>
-            <div className="w-11 h-11 bg-teal-500 rounded-xl flex items-center justify-center"><GitBranch className="w-5 h-5 text-white" /></div>
+            <button aria-label="Volver" onClick={onVolver} className="p-2 rounded-xl hover:bg-gray-100 text-gray-500"><ChevronLeft className="w-5 h-5" /></button>
+            <div className="w-11 h-11 bg-teal-700 rounded-xl flex items-center justify-center"><GitBranch className="w-5 h-5 text-white" /></div>
             <div>
               <h2 className="text-xl font-bold text-gray-800">{[chapetaPrincipal(animalBase), nombreValido(animalBase?.nombre)].filter(Boolean).join(' · ')}</h2>
               <p className="text-sm text-gray-500">Árbol genealógico · 4 generaciones</p>
@@ -120,21 +120,21 @@ const VistaArbol = ({ arbol, allAnimals, cargando, onVolver, onComparar, onRanke
             <button onClick={onRankear} className="px-4 py-2 bg-violet-600 text-white text-sm font-semibold rounded-xl hover:bg-violet-700 flex items-center gap-1.5 shadow-sm">
               <TrendingUp className="w-4 h-4" /> Buscar la mejor pareja
             </button>
-            <button onClick={onComparar} className="px-4 py-2 bg-teal-600 text-white text-sm font-semibold rounded-xl hover:bg-teal-700 flex items-center gap-1.5 shadow-sm">
+            <button onClick={onComparar} className="px-4 py-2 bg-teal-700 text-white text-sm font-semibold rounded-xl hover:bg-teal-800 flex items-center gap-1.5 shadow-sm">
               <Scale className="w-4 h-4" /> Evaluar un cruce
             </button>
           </div>
         </div>
       </div>
 
-      <div className="bg-white/90 backdrop-blur-sm rounded-xl border border-gray-100 px-5 py-3 flex flex-wrap gap-x-5 gap-y-2 items-center text-xs text-gray-500">
+      <div className="bg-white/90 backdrop-blur-xs rounded-xl border border-gray-100 px-5 py-3 flex flex-wrap gap-x-5 gap-y-2 items-center text-xs text-gray-500">
         <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded border-2 border-blue-300 bg-blue-50" /> Línea paterna (arriba)</span>
         <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded border-2 border-pink-300 bg-pink-50" /> Línea materna (abajo)</span>
         <span className="flex items-center gap-1.5"><Plus className="w-3 h-3" /> Toque un recuadro vacío para vincular</span>
         <span className="flex items-center gap-1.5"><X className="w-3 h-3" /> Quita el vínculo, no borra al animal</span>
       </div>
 
-      <div className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-sm border border-gray-100 p-6">
+      <div className="bg-white/90 backdrop-blur-xs rounded-2xl shadow-sm border border-gray-100 p-6">
         {(guardando || error) && (
           <div className={`flex items-center gap-2 text-sm mb-4 ${error ? 'text-red-600' : 'text-teal-600'}`}>
             {guardando ? <><Loader2 className="w-4 h-4 animate-spin" /> Guardando vínculo...</> : error}

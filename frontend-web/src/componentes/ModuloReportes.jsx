@@ -111,7 +111,7 @@ const Grafico = ({ grafico }) => {
                 {grafico.datos.map((d, i) => <Cell key={d.nombre} fill={PALETA[i % PALETA.length]} stroke="#fff" strokeWidth={2} />)}
               </Pie>
               <Tooltip formatter={(v) => formatear(v, 'decimal')} />
-              <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} formatter={(valor, entrada) => `${valor}: ${formatear(entrada.payload.value, 'decimal')}`} />
+              <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} formatter={(valor) => `${valor}: ${formatear(grafico.datos.find(d => d.nombre === valor)?.[grafico.series[0].clave], 'decimal')}`} />
             </PieChart>
           ) : grafico.tipo === 'linea' ? (
             <LineChart data={grafico.datos} margin={{ top: 8, right: 12, left: -8, bottom: 0 }}>
@@ -215,7 +215,7 @@ const Tabla = ({ tabla }) => {
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" aria-hidden="true" />
           <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Buscar en la tabla" aria-label="Buscar en la tabla"
-            className="h-9 w-64 max-w-full pl-9 pr-3 rounded-lg bg-gray-100 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40 focus:bg-white" />
+            className="h-9 w-64 max-w-full pl-9 pr-3 rounded-lg bg-gray-100 text-sm focus:outline-hidden focus:ring-2 focus:ring-indigo-500/40 focus:bg-white" />
         </div>
       </div>
 
@@ -320,7 +320,7 @@ const VistaInforme = ({ meta, desde, hasta, alVolver }) => {
           </div>
           <div className="flex gap-2 shrink-0">
             <button onClick={() => exportar('excel')} disabled={!informe || !!exportando}
-              className="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white text-sm font-semibold">
+              className="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-40 text-white text-sm font-semibold">
               <FileSpreadsheet className="w-4 h-4" /> {exportando === 'excel' ? 'Creando…' : 'Excel'}
             </button>
             <button onClick={() => exportar('pdf')} disabled={!informe || !!exportando}
@@ -401,7 +401,7 @@ const ModuloReportes = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
       {/* Cabecera con el periodo, que aplica al panel y a todos los informes */}
-      <div className="bg-gradient-to-br from-indigo-500 to-indigo-700 rounded-2xl shadow-lg p-5 sm:p-7 text-white relative overflow-hidden">
+      <div className="bg-linear-to-br from-indigo-500 to-indigo-700 rounded-2xl shadow-lg p-5 sm:p-7 text-white relative overflow-hidden">
         <BarChart3 className="absolute -right-6 -bottom-10 w-48 h-48 text-white/10" aria-hidden="true" />
         <div className="relative flex items-end justify-between gap-5 flex-wrap">
           <div className="flex items-center gap-3">
@@ -415,17 +415,17 @@ const ModuloReportes = () => {
             <div className="flex flex-wrap p-[3px] rounded-xl bg-white/15" role="radiogroup" aria-label="Periodo">
               {PRESETS.map((p) => (
                 <button key={p.clave} role="radio" aria-checked={preset === p.clave} onClick={() => elegirPreset(p)}
-                  className={`h-8 px-3 whitespace-nowrap rounded-[10px] text-sm transition-colors ${preset === p.clave ? 'bg-white text-indigo-700 font-semibold shadow-sm' : 'text-white font-medium hover:bg-white/10'}`}>
+                  className={`h-8 px-3 whitespace-nowrap rounded-lg text-sm transition-colors ${preset === p.clave ? 'bg-white text-indigo-700 font-semibold shadow-sm' : 'text-white font-medium hover:bg-white/10'}`}>
                   {p.etiqueta}
                 </button>
               ))}
             </div>
             <div className="flex flex-wrap items-center gap-2 text-sm w-full sm:w-auto">
               <input type="date" value={desde} max={hasta} onChange={(e) => cambiarFecha('desde', e.target.value)} aria-label="Desde"
-                className="flex-1 min-w-[8.5rem] h-9 px-2.5 rounded-lg bg-white text-gray-900 text-sm" />
+                className="flex-1 min-w-34 h-9 px-2.5 rounded-lg bg-white text-gray-900 text-sm" />
               <span className="text-indigo-100 hidden sm:inline">a</span>
               <input type="date" value={hasta} min={desde} onChange={(e) => cambiarFecha('hasta', e.target.value)} aria-label="Hasta"
-                className="flex-1 min-w-[8.5rem] h-9 px-2.5 rounded-lg bg-white text-gray-900 text-sm" />
+                className="flex-1 min-w-34 h-9 px-2.5 rounded-lg bg-white text-gray-900 text-sm" />
             </div>
           </div>
         </div>
@@ -450,7 +450,7 @@ const ModuloReportes = () => {
                     {g.informes.map((i) => (
                       <li key={i.clave} className="border-t border-gray-100 first:border-t-0">
                         <button onClick={() => abrir(i.clave)} className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-gray-50 transition-colors group">
-                          <span className={`w-9 h-9 rounded-[10px] ${g.color} flex items-center justify-center shrink-0`}><i.Icono className="w-5 h-5 text-white" /></span>
+                          <span className={`w-9 h-9 rounded-lg ${g.color} flex items-center justify-center shrink-0`}><i.Icono className="w-5 h-5 text-white" /></span>
                           <span className="flex-1 min-w-0">
                             <span className="block text-sm font-medium text-gray-900">{i.nombre}</span>
                             <span className="block text-xs text-gray-500">{i.ayuda}</span>

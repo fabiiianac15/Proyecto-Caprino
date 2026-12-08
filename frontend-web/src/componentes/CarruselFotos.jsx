@@ -140,7 +140,7 @@ const CarruselFotos = ({ items = [], alto = 'h-72 sm:h-96', vacio = 'Sin fotos t
 
         {/* Etiqueta de la vista */}
         {!compacto && actual.etiqueta && (
-          <div key={`et-${i}`} className="absolute top-3 left-3 px-3 py-1.5 rounded-full bg-black/60 text-white text-sm font-semibold backdrop-blur-sm animate-[aparecer_.35s_ease-out]">
+          <div key={`et-${i}`} className="absolute top-3 left-3 px-3 py-1.5 rounded-full bg-black/60 text-white text-sm font-semibold backdrop-blur-xs animate-[aparecer_.35s_ease-out]">
             {actual.etiqueta}
           </div>
         )}
@@ -152,7 +152,7 @@ const CarruselFotos = ({ items = [], alto = 'h-72 sm:h-96', vacio = 'Sin fotos t
           </button>
         </div>}
         {!compacto && actual.descripcion && (
-          <p className="absolute bottom-10 left-3 right-3 text-white text-sm drop-shadow">{actual.descripcion}</p>
+          <p className="absolute bottom-10 left-3 right-3 text-white text-sm drop-shadow-sm">{actual.descripcion}</p>
         )}
 
         {flecha('izq')}
@@ -160,10 +160,12 @@ const CarruselFotos = ({ items = [], alto = 'h-72 sm:h-96', vacio = 'Sin fotos t
 
         {/* Puntos */}
         {n > 1 && (
-          <div className="absolute bottom-3 left-0 right-0 flex justify-center gap-1.5">
+          <div className="absolute bottom-1.5 left-0 right-0 flex justify-center">
             {items.map((it, k) => (
-              <button key={it.key ?? k} type="button" aria-label={`Foto ${k + 1}`} onClick={() => ir(k)}
-                className={`h-2.5 rounded-full transition-all duration-300 ${k === i ? 'w-7 bg-white shadow ring-1 ring-black/20' : 'w-2.5 bg-white/60 ring-1 ring-black/20 hover:bg-white/80'}`} />
+              <button key={it.key ?? k} type="button" aria-label={`Foto ${k + 1}`} aria-current={k === i ? 'true' : undefined} onClick={() => ir(k)}
+                className="h-6 min-w-6 flex items-center justify-center">
+                <span className={`block h-2.5 rounded-full transition-all duration-300 ${k === i ? 'w-7 bg-white shadow ring-1 ring-black/20' : 'w-2.5 bg-white/60 ring-1 ring-black/20 hover:bg-white/80'}`} />
+              </button>
             ))}
           </div>
         )}
@@ -184,7 +186,7 @@ const CarruselFotos = ({ items = [], alto = 'h-72 sm:h-96', vacio = 'Sin fotos t
 
       {/* Pantalla completa */}
       {ampliada && (
-        <div className="fixed inset-0 z-[60] bg-black/95 flex flex-col animate-[aparecer_.25s_ease-out]" role="dialog" aria-label="Foto ampliada">
+        <div className="fixed inset-0 z-60 bg-black/95 flex flex-col animate-[aparecer_.25s_ease-out]" role="dialog" aria-label="Foto ampliada">
           <div className="flex items-center justify-between p-4 text-white">
             <p className="text-lg font-semibold">{actual.etiqueta} <span className="text-white/50 text-base font-normal">· {i + 1} de {n}</span></p>
             <button type="button" onClick={() => setAmpliada(false)} aria-label="Cerrar" className="w-12 h-12 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center"><X className="w-7 h-7" /></button>

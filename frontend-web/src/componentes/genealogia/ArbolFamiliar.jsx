@@ -15,7 +15,7 @@ const Retrato = ({ rol, animal, codigo, grande, onClick, onQuitar }) => {
   return (
     <div className="flex flex-col items-center min-w-0 w-full relative">
       <Caja {...(onClick ? { type: 'button', onClick, 'aria-label': `${rol}: ${texto || 'elegir'}` } : {})}
-        className={`${medida} rounded-full shrink-0 flex items-center justify-center overflow-hidden transition-transform ${onClick ? 'hover:scale-105 active:scale-95 focus:outline-none focus-visible:outline-2 focus-visible:outline-teal-600' : ''} ${
+        className={`${medida} rounded-full shrink-0 flex items-center justify-center overflow-hidden transition-transform ${onClick ? 'hover:scale-105 active:scale-95 focus:outline-hidden focus-visible:outline-2 focus-visible:outline-teal-600' : ''} ${
           animal ? `ring-4 ${ARO[animal.sexo] || 'ring-teal-400'} bg-white`
             : codigo ? 'border-2 border-dashed border-amber-400 bg-amber-50 text-amber-600'
               : `border-2 border-dashed ${onClick ? 'border-teal-400 bg-teal-50 text-teal-600' : 'border-gray-300 text-gray-400'}`}`}>

@@ -65,7 +65,7 @@ const SelectPersonalizado = ({
           {opcionSeleccionada ? (
             <>
               {opcionSeleccionada.icono && (
-                <div className={`flex-shrink-0 w-8 h-8 rounded-lg ${opcionSeleccionada.colorFondo} flex items-center justify-center`}>
+                <div className={`shrink-0 w-8 h-8 rounded-lg ${opcionSeleccionada.colorFondo} flex items-center justify-center`}>
                   {React.cloneElement(opcionSeleccionada.icono, { 
                     className: `w-5 h-5 ${opcionSeleccionada.colorIcono}` 
                   })}
@@ -78,7 +78,7 @@ const SelectPersonalizado = ({
           )}
         </div>
         <ChevronDown 
-          className={`w-5 h-5 text-gray-400 flex-shrink-0 transition-transform ${
+          className={`w-5 h-5 text-gray-400 shrink-0 transition-transform ${
             abierto ? 'transform rotate-180' : ''
           }`} 
         />
@@ -97,7 +97,7 @@ const SelectPersonalizado = ({
                   value={busqueda}
                   onChange={(e) => setBusqueda(e.target.value)}
                   placeholder="Buscar..."
-                  className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                  className="w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-hidden focus:ring-2 focus:ring-green-500"
                   onClick={(e) => e.stopPropagation()}
                 />
               </div>
@@ -118,7 +118,7 @@ const SelectPersonalizado = ({
                 >
                   {/* Icono */}
                   {opcion.icono && (
-                    <div className={`flex-shrink-0 w-8 h-8 rounded-lg ${opcion.colorFondo} flex items-center justify-center`}>
+                    <div className={`shrink-0 w-8 h-8 rounded-lg ${opcion.colorFondo} flex items-center justify-center`}>
                       {React.cloneElement(opcion.icono, { 
                         className: `w-5 h-5 ${opcion.colorIcono}` 
                       })}
@@ -134,7 +134,7 @@ const SelectPersonalizado = ({
 
                   {/* Check cuando está seleccionado */}
                   {valor === opcion.value && (
-                    <Check className="w-5 h-5 text-green-600 flex-shrink-0" />
+                    <Check className="w-5 h-5 text-green-600 shrink-0" />
                   )}
                 </button>
               ))

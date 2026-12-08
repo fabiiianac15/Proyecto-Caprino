@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Search, ChevronDown, CheckCircle } from 'lucide-react';
 import { nombreValido } from '../utilidades/formateo';
 
-const inp = 'w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:border-transparent bg-white';
+const inp = 'w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-hidden focus:ring-2 focus:border-transparent bg-white';
 
 const SelectAnimal = ({ animales = [], value, onChange, busqueda = '', onBusqueda, colorFocus = 'focus:ring-blue-500' }) => {
   const [abierto, setAbierto] = useState(false);
@@ -47,7 +47,7 @@ const SelectAnimal = ({ animales = [], value, onChange, busqueda = '', onBusqued
                 value={busqueda}
                 onChange={e => onBusqueda(e.target.value)}
                 placeholder="Buscar por chapeta o nombre..."
-                className="w-full pl-7 pr-3 py-1.5 text-sm border border-gray-200 rounded focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="w-full pl-7 pr-3 py-1.5 text-sm border border-gray-200 rounded focus:outline-hidden focus:ring-1 focus:ring-blue-500"
               />
             </div>
           </div>

@@ -91,11 +91,11 @@ const EstadoPanel = ({ cargando, error, vacio, iconoVacio, mensajeVacio, onReint
 };
 
 const ModalForm = ({ titulo, onCerrar, children }) => (
-  <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-start justify-center p-4 overflow-y-auto">
+  <div className="fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-start justify-center p-4 overflow-y-auto">
     <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl my-6 relative">
       <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
         <h3 className="font-bold text-gray-800">{titulo}</h3>
-        <button onClick={onCerrar} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600">
+        <button aria-label="Cerrar" onClick={onCerrar} className="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 hover:text-gray-600">
           <X className="w-5 h-5" />
         </button>
       </div>
@@ -144,12 +144,12 @@ const TabProduccion = ({ animal }) => {
           <span className="text-gray-500"><span className="font-bold text-cyan-700 text-lg">{totalL.toFixed(1)}</span> L totales</span>
         </div>
         <div className="flex gap-2">
-          <button onClick={cargar} className="p-2 border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-500">
+          <button aria-label="Actualizar" onClick={cargar} className="p-2 border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-500">
             <RefreshCw className="w-4 h-4" />
           </button>
           {animal.sexo?.toLowerCase() === 'hembra' && (
             <button onClick={() => setMostrarForm(true)}
-              className="flex items-center gap-1.5 px-3 py-2 bg-cyan-600 text-white text-sm font-semibold rounded-lg hover:bg-cyan-700 shadow-sm">
+              className="flex items-center gap-1.5 px-3 py-2 bg-cyan-700 text-white text-sm font-semibold rounded-lg hover:bg-cyan-800 shadow-sm">
               <Plus className="w-4 h-4" /> Nuevo ordeño
             </button>
           )}
@@ -246,7 +246,7 @@ const TabSalud = ({ animal }) => {
       <div className="flex items-center justify-between mb-4">
         <span className="text-gray-500 text-sm"><span className="font-bold text-blue-700 text-lg">{datos.length}</span> eventos</span>
         <div className="flex gap-2">
-          <button onClick={cargar} className="p-2 border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-500">
+          <button aria-label="Actualizar" onClick={cargar} className="p-2 border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-500">
             <RefreshCw className="w-4 h-4" />
           </button>
           <button onClick={() => abrirForm('vacuna')}
@@ -254,7 +254,7 @@ const TabSalud = ({ animal }) => {
             <Plus className="w-4 h-4" /> Vacuna
           </button>
           <button onClick={() => abrirForm('tratamiento')}
-            className="flex items-center gap-1.5 px-3 py-2 bg-emerald-600 text-white text-sm font-semibold rounded-lg hover:bg-emerald-700 shadow-sm">
+            className="flex items-center gap-1.5 px-3 py-2 bg-emerald-700 text-white text-sm font-semibold rounded-lg hover:bg-emerald-800 shadow-sm">
             <Plus className="w-4 h-4" /> Tratamiento
           </button>
           <button onClick={() => abrirForm('enfermedad')}
@@ -363,7 +363,7 @@ const TabPesaje = ({ animal, onActualizado }) => {
           )}
         </div>
         <div className="flex gap-2">
-          <button onClick={cargar} className="p-2 border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-500">
+          <button aria-label="Actualizar" onClick={cargar} className="p-2 border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-500">
             <RefreshCw className="w-4 h-4" />
           </button>
           <button onClick={() => setMostrarForm(true)}
@@ -458,7 +458,7 @@ const TabReproduccion = ({ animal }) => {
       <div className="flex items-center justify-between mb-4">
         <span className="text-gray-500 text-sm"><span className="font-bold text-pink-700 text-lg">{datos.length}</span> servicios</span>
         <div className="flex gap-2">
-          <button onClick={cargar} className="p-2 border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-500">
+          <button aria-label="Actualizar" onClick={cargar} className="p-2 border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-500">
             <RefreshCw className="w-4 h-4" />
           </button>
           {animal.sexo === 'hembra' && (
@@ -547,7 +547,7 @@ const TabGenealogia = ({ animal, onActualizado }) => {
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <span className="text-gray-500 text-sm">Toque un círculo para elegir o cambiar al padre o a la madre.</span>
         <button onClick={() => navigate(`/genealogia?animal=${animal.id}`)}
-          className="flex items-center gap-1.5 px-3 py-2 bg-teal-600 text-white text-sm font-semibold rounded-lg hover:bg-teal-700 shadow-sm">
+          className="flex items-center gap-1.5 px-3 py-2 bg-teal-700 text-white text-sm font-semibold rounded-lg hover:bg-teal-800 shadow-sm">
           <GitBranch className="w-4 h-4" /> Árbol completo y cruces
         </button>
       </div>
@@ -632,7 +632,7 @@ const FormFamacha = ({ animal, onGuardar, onCancelar }) => {
     } finally { setGuardando(false); }
   };
 
-  const inp2 = 'w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-orange-400 focus:border-transparent bg-white';
+  const inp2 = 'w-full border border-gray-200 rounded-lg px-3 py-2.5 text-sm focus:outline-hidden focus:ring-2 focus:ring-orange-400 focus:border-transparent bg-white';
   const lbl2 = 'block text-sm font-semibold text-gray-700 mb-1.5';
 
   return (
@@ -656,7 +656,7 @@ const FormFamacha = ({ animal, onGuardar, onCancelar }) => {
               }`}>
               <div className={`w-full h-12 rounded-xl ${f.bg} flex items-center justify-center shadow-sm border border-black/8`}>
                 {form.puntuacion === f.score
-                  ? <Check className={`w-5 h-5 drop-shadow-sm ${f.score >= 4 ? 'text-gray-800' : 'text-white'}`} />
+                  ? <Check className={`w-5 h-5 drop-shadow-xs ${f.score >= 4 ? 'text-gray-800' : 'text-white'}`} />
                   : <span className={`text-lg font-black ${f.text} opacity-40`}>{f.score}</span>}
               </div>
               <div className="text-center">
@@ -731,7 +731,7 @@ const FormFamacha = ({ animal, onGuardar, onCancelar }) => {
           <input type="text" value={form.medicamento}
             placeholder="Ej: Ivermectina 1%, Albendazol..."
             onChange={e => setForm(p => ({ ...p, medicamento: e.target.value }))}
-            className="w-full border border-emerald-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:border-transparent bg-white" />
+            className="w-full border border-emerald-300 rounded-lg px-3 py-2.5 text-sm focus:outline-hidden focus:ring-2 focus:ring-emerald-400 focus:border-transparent bg-white" />
         </div>
       )}
 
@@ -759,7 +759,7 @@ const FormFamacha = ({ animal, onGuardar, onCancelar }) => {
           Cancelar
         </button>
         <button type="submit" disabled={guardando}
-          className="flex-1 px-4 py-2.5 bg-orange-500 text-white text-sm font-semibold rounded-xl hover:bg-orange-600 transition-colors disabled:opacity-50 shadow-sm shadow-orange-200">
+          className="flex-1 px-4 py-2.5 bg-orange-700 text-white text-sm font-semibold rounded-xl hover:bg-orange-800 transition-colors disabled:opacity-50 shadow-sm shadow-orange-200">
           {guardando ? 'Guardando...' : 'Registrar evaluación'}
         </button>
       </div>
@@ -827,11 +827,11 @@ const TabFamacha = ({ animal }) => {
           ) : null}
         </div>
         <div className="flex gap-2">
-          <button onClick={cargar} className="p-2 border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-500">
+          <button aria-label="Actualizar" onClick={cargar} className="p-2 border border-gray-200 rounded-lg hover:bg-gray-50 text-gray-500">
             <RefreshCw className="w-4 h-4" />
           </button>
           <button onClick={() => setMostrarForm(true)}
-            className="flex items-center gap-1.5 px-3 py-2 bg-orange-500 text-white text-sm font-semibold rounded-lg hover:bg-orange-600 shadow-sm">
+            className="flex items-center gap-1.5 px-3 py-2 bg-orange-700 text-white text-sm font-semibold rounded-lg hover:bg-orange-800 shadow-sm">
             <Plus className="w-4 h-4" /> Nueva evaluación
           </button>
         </div>
@@ -936,7 +936,7 @@ const ExpedienteAnimal = () => {
     <div className="max-w-3xl mx-auto px-4 py-12 text-center">
       <AlertCircle className="w-12 h-12 text-red-400 mx-auto mb-4" />
       <p className="text-gray-700 mb-4">{errorAnimal || 'Animal no encontrado.'}</p>
-      <button onClick={volver} className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 text-sm">Volver</button>
+      <button onClick={volver} className="px-4 py-2 bg-green-700 text-white rounded-lg hover:bg-green-800 text-sm">Volver</button>
     </div>
   );
 
@@ -950,14 +950,14 @@ const ExpedienteAnimal = () => {
 
         <div className="p-4 sm:p-6 flex flex-col md:flex-row gap-4 sm:gap-6">
           {/* Foto */}
-          <div onClick={() => document.getElementById('fotos-cabra')?.scrollIntoView({ behavior: 'smooth' })} title="Ver todas las fotos"
-            className="cursor-pointer w-full md:w-36 h-56 md:h-36 bg-gradient-to-br from-green-50 to-emerald-100 rounded-xl overflow-hidden shrink-0 flex items-center justify-center border border-gray-100">
+          <button type="button" onClick={() => document.getElementById('fotos-cabra')?.scrollIntoView({ behavior: 'smooth' })} title="Ver todas las fotos" aria-label="Ver todas las fotos"
+            className="cursor-pointer w-full md:w-36 h-56 md:h-36 bg-linear-to-br from-green-50 to-emerald-100 rounded-xl overflow-hidden shrink-0 flex items-center justify-center border border-gray-100">
             {animal.fotoUrl ? (
               <img src={animal.fotoUrl} alt={animal.nombre} className="w-full h-full object-contain" onError={e => { e.target.style.display = 'none'; }} />
             ) : (
               <User className="w-14 h-14 text-gray-300" />
             )}
-          </div>
+          </button>
 
           {/* Datos principales */}
           <div className="flex-1 min-w-0">
@@ -1025,7 +1025,7 @@ const ExpedienteAnimal = () => {
               <ChevronLeft className="w-4 h-4" /> Volver
             </button>
             <button onClick={() => navigate(`/animales?editar=${id}`, { state: { desdeFicha: true } })}
-              className="flex items-center gap-1.5 px-4 py-2 bg-green-600 text-white text-sm font-medium rounded-xl hover:bg-green-700 transition-colors">
+              className="flex items-center gap-1.5 px-4 py-2 bg-green-700 text-white text-sm font-medium rounded-xl hover:bg-green-800 transition-colors">
               <Edit2 className="w-4 h-4" /> Editar
             </button>
           </div>
