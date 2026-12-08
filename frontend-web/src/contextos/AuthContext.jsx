@@ -141,63 +141,6 @@ export const AuthProvider = ({ children }) => {
   };
 
   /**
-   * Registra un nuevo usuario
-   */
-  const registrarse = async (datosUsuario) => {
-    setError(null);
-    setCargando(true);
-
-    try {
-      // Modo MOCK para desarrollo sin backend
-      if (USE_MOCK_AUTH) {
-        // Simular delay de red
-        await new Promise(resolve => setTimeout(resolve, 800));
-        
-        // Después de "registrarse", iniciar sesión automáticamente
-        setCargando(false);
-        return await iniciarSesion(datosUsuario.email, datosUsuario.password, true);
-      }
-
-      // Código real para backend
-      const response = await fetch(`${API_URL}/auth/register`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(datosUsuario)
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Error al registrar usuario');
-      }
-
-      // Si hay token (registro exitoso con auto-login), guardar sesión
-      if (data.token && data.user) {
-        setToken(data.token);
-        setUsuario(data.user);
-        localStorage.setItem('token', data.token);
-        localStorage.setItem('usuario', JSON.stringify(data.user));
-      }
-
-      // Retornar éxito con datos del usuario
-      return { 
-        success: true, 
-        message: data.message || 'Usuario registrado exitosamente',
-        token: data.token,
-        user: data.user
-      };
-    } catch (error) {
-      console.error('Error al registrarse:', error);
-      setError(error.message);
-      return { success: false, error: error.message };
-    } finally {
-      setCargando(false);
-    }
-  };
-
-  /**
    * Cierra la sesión del usuario
    */
   const cerrarSesion = () => {
@@ -228,7 +171,6 @@ export const AuthProvider = ({ children }) => {
     cargando,
     error,
     iniciarSesion,
-    registrarse,
     cerrarSesion,
     estaAutenticado,
     tieneRol
