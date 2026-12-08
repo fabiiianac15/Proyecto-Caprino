@@ -195,7 +195,7 @@ export default function LinealEditor() {
             Escriba lo que mida con el bastón, la cinta, el compás o el calibrador. Las distancias rectas también se pueden
             <b> medir en una foto</b> con una vara de referencia. Todas son opcionales.
           </p>
-          <div className="tarjeta !bg-info/10 mt-3">
+          <div className="tarjeta bg-info/10! mt-3">
             <p className="t-encabezado flex items-center gap-1.5"><Info className="w-5 h-5 shrink-0" /> ¿Qué es Bajo, Medio y Alto?</p>
             <p className="t-sub mt-1">Cada medida se compara con {macho ? 'un macho adulto típico' : 'una hembra adulta típica'} de la raza <b>{animalB?.nombreRaza || 'del animal'}</b>:</p>
             <ul className="t-sub mt-1.5 space-y-1">
@@ -224,7 +224,7 @@ export default function LinealEditor() {
                   const fuera = num != null && ((m.minNormal != null && num < m.minNormal) || (m.maxNormal != null && num > m.maxNormal));
                   const enFoto = MEDIBLES_EN_FOTO.has(m.codigo);
                   return (
-                    <div key={m.codigo} className={`tarjeta !p-3 ${fuera ? 'ring-2 ring-aviso/60' : ''}`}>
+                    <div key={m.codigo} className={`tarjeta p-3! ${fuera ? 'ring-2 ring-aviso/60' : ''}`}>
                       <div className="flex items-center gap-3">
                         <label htmlFor={`m-${m.codigo}`} className="flex-1 min-w-0">
                           <span className="block t-encabezado leading-tight">{m.nombre}</span>
@@ -232,7 +232,7 @@ export default function LinealEditor() {
                         </label>
                         <input id={`m-${m.codigo}`} inputMode="decimal" placeholder="—" value={fmt(val)}
                           onChange={(e) => ponerMedida(m.codigo, e.target.value)}
-                          className="w-[84px] min-h-[48px] rounded-xl bg-relleno px-3 text-right t-titulo tabular-nums focus:outline-none focus:ring-2 focus:ring-acento" />
+                          className="w-[84px] min-h-[48px] rounded-xl bg-relleno px-3 text-right t-titulo tabular-nums focus:outline-hidden focus:ring-2 focus:ring-acento" />
                         <span className="t-sub text-secundario w-6">{m.unidad}</span>
                       </div>
                       {refs[m.codigo] && (() => {
@@ -285,7 +285,7 @@ export default function LinealEditor() {
         )}
         {Object.keys(autoPorId).length > 0 && (
           <div className="px-4 mt-4">
-            <p className="tarjeta !bg-acento/10 t-sub flex items-center gap-2"><Wand2 className="w-5 h-5 text-acento shrink-0" /> Con estas medidas ya quedaron calificados {Object.keys(autoPorId).length} rasgo(s).</p>
+            <p className="tarjeta bg-acento/10! t-sub flex items-center gap-2"><Wand2 className="w-5 h-5 text-acento shrink-0" /> Con estas medidas ya quedaron calificados {Object.keys(autoPorId).length} rasgo(s).</p>
           </div>
         )}
 
@@ -438,11 +438,11 @@ export default function LinealEditor() {
             return (
               <div key={v.clave} className="bg-tarjeta rounded-lista p-3">
                 {clave ? (
-                  <Miniatura clave={clave} className="w-full aspect-[4/3]" alVer={setVisor} alQuitar={() => quitar(v.clave)} />
+                  <Miniatura clave={clave} className="w-full aspect-4/3" alVer={setVisor} alQuitar={() => quitar(v.clave)} />
                 ) : (
-                  <div className="w-full aspect-[4/3] grid grid-rows-[1fr_auto] gap-1.5">
+                  <div className="w-full aspect-4/3 grid grid-rows-[1fr_auto] gap-1.5">
                     <button type="button" onClick={() => tomar(v.clave)} disabled={!!tomando}
-                      className="rounded-xl bg-acento/[0.12] text-acento flex flex-col items-center justify-center gap-1 active:opacity-60 disabled:opacity-40">
+                      className="rounded-xl bg-acento/12 text-acento flex flex-col items-center justify-center gap-1 active:opacity-60 disabled:opacity-40">
                       <Camera className="w-7 h-7" />
                       <span className="t-nota font-semibold">{tomando === v.clave ? 'Abriendo…' : 'Tomar foto'}</span>
                     </button>

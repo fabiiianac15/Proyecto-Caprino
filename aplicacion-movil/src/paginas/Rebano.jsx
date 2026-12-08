@@ -53,7 +53,7 @@ export default function Rebano() {
     return (
       <div className="fixed inset-0 flex flex-col items-center justify-end pb-16">
         <div className="w-64 h-64 border-4 border-white rounded-3xl absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
-        <p className="text-white t-encabezado drop-shadow">Apunte al código de la chapeta</p>
+        <p className="text-white t-encabezado drop-shadow-sm">Apunte al código de la chapeta</p>
       </div>
     );
   }
@@ -79,7 +79,7 @@ export default function Rebano() {
         <div className="relative">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-5 h-5 text-secundario" aria-hidden="true" />
           <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Buscar por chapeta o nombre" aria-label="Buscar animal"
-            className="w-full min-h-[52px] rounded-xl bg-tarjeta border border-separador pl-11 pr-11 placeholder:text-secundario focus:outline-none focus:border-acento focus:border-2" />
+            className="w-full min-h-[52px] rounded-xl bg-tarjeta border border-separador pl-11 pr-11 placeholder:text-secundario focus:outline-hidden focus:border-acento focus:border-2" />
           {texto && (
             <button onClick={() => setTexto('')} className="absolute right-0 top-0 w-12 h-[52px] flex items-center justify-center text-secundario" aria-label="Borrar búsqueda">
               <X className="w-5 h-5" />
@@ -120,7 +120,7 @@ export default function Rebano() {
 function TarjetaAnimal({ animal, alHacerClic }) {
   const hembra = animal.sexo === 'hembra';
   return (
-    <button onClick={alHacerClic} className="tarjeta !p-2.5 w-full flex items-center gap-3 text-left active:opacity-80">
+    <button onClick={alHacerClic} className="tarjeta p-2.5! w-full flex items-center gap-3 text-left active:opacity-80">
       <FotoAnimal animal={animal} className="w-[76px] h-[76px] rounded-xl" iconoClase="w-9 h-9" />
       <span className="flex-1 min-w-0 py-0.5">
         <span className="flex items-center gap-2 min-w-0">

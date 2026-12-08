@@ -7,7 +7,7 @@ const VARIANTES = {
   secundario: 'bg-tarjeta text-acento border-[1.5px] border-acento',
   tintado: 'bg-acento/10 text-acento',
   gris: 'bg-relleno text-texto',
-  critico: 'bg-critico/[0.12] text-critico',
+  critico: 'bg-critico/12 text-critico',
 };
 
 export function Boton({ variante = 'lleno', Icono, children, className = '', ...props }) {
@@ -29,7 +29,7 @@ export function Segmentado({ opciones, valor, alCambiar, etiqueta }) {
         return (
           <button key={o.valor} type="button" role="radio" aria-checked={activo} onClick={() => alCambiar(o.valor)}
             className={`flex-1 min-h-[40px] rounded-[9px] px-2 t-sub transition-colors
-                        ${activo ? 'bg-tarjeta shadow-sm font-semibold text-acento' : 'text-secundario'}`}>
+                        ${activo ? 'bg-tarjeta shadow-xs font-semibold text-acento' : 'text-secundario'}`}>
             {o.etiqueta}
           </button>
         );
@@ -50,7 +50,7 @@ export function Contador({ valor, alCambiar, minimo = 0, maximo = 9999, etiqueta
       </button>
       <input type="number" inputMode="numeric" value={valor ?? ''} placeholder="0"
         onChange={(e) => alCambiar(e.target.value === '' ? '' : Math.max(minimo, Math.min(maximo, Number(e.target.value))))}
-        className="w-16 h-11 text-center t-titulo bg-transparent focus:outline-none tabular-nums" aria-label={etiqueta} />
+        className="w-16 h-11 text-center t-titulo bg-transparent focus:outline-hidden tabular-nums" aria-label={etiqueta} />
       <button type="button" onClick={() => poner((n ?? 0) + 1)} disabled={n !== null && n >= maximo}
         className="w-11 h-11 rounded-full bg-relleno flex items-center justify-center active:opacity-60 disabled:opacity-35" aria-label="Sumar uno">
         <Plus className="w-5 h-5" />

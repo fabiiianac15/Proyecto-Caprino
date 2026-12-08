@@ -76,12 +76,12 @@ export default function Inicio() {
         </button>
         <div className="grid grid-cols-2 gap-3 -mt-1">
           {[['hembra', 'Hembras', hembras], ['macho', 'Machos', animales.length - hembras]].map(([sexo, etiqueta, n]) => (
-            <button key={sexo} onClick={() => navigate(`/rebano?sexo=${sexo}`)} className="tarjeta !py-3 flex items-center gap-3 text-left active:opacity-80">
+            <button key={sexo} onClick={() => navigate(`/rebano?sexo=${sexo}`)} className="tarjeta py-3! flex items-center gap-3 text-left active:opacity-80">
               <span className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 ${sexo === 'hembra' ? 'bg-salvia/20 text-acento' : 'bg-ocre/25 text-aviso'}`}>
                 <IconoCabra sexo={sexo} className="w-8 h-8" />
               </span>
               <span>
-                <span className="block t-cifra !text-[28px] !leading-[32px]">{n}</span>
+                <span className="block t-cifra text-[28px]! leading-[32px]!">{n}</span>
                 <span className="block t-sub text-secundario">{etiqueta}</span>
               </span>
             </button>
@@ -111,7 +111,7 @@ export default function Inicio() {
           <div className="grid grid-cols-4 gap-2.5">
             {REGISTROS.map((r) => (
               <button key={r.tipo} onClick={() => navigate(`/registrar/${r.tipo}`)}
-                className="tarjeta !p-0 h-[100px] flex flex-col items-center justify-center gap-2 active:opacity-75">
+                className="tarjeta p-0! h-[100px] flex flex-col items-center justify-center gap-2 active:opacity-75">
                 <span className={`w-11 h-11 rounded-full flex items-center justify-center ${TONO_ACCESO[r.tono]}`} aria-hidden="true">
                   <r.Icono className="w-[22px] h-[22px]" strokeWidth={2.1} />
                 </span>

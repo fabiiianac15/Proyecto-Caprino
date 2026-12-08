@@ -122,7 +122,7 @@ export default function Ajustes() {
       <Hoja abierta={hojaServidor} alCerrar={() => setHojaServidor(false)} titulo="Servidor">
         <div className="px-4 space-y-4">
           <input className="campo" inputMode="url" autoCapitalize="none" autoCorrect="off" value={borradorServidor}
-            onChange={(e) => setBorradorServidor(e.target.value)} placeholder="3.95.12.233" aria-label="Dirección del servidor" />
+            onChange={(e) => setBorradorServidor(e.target.value)} placeholder="capriva.duckdns.org" aria-label="Dirección del servidor" />
           <p className="t-nota text-secundario px-1">Escriba la dirección del servidor. La app completa el resto.</p>
           <Boton onClick={probar} disabled={probando}>{probando ? 'Probando…' : 'Guardar y probar'}</Boton>
         </div>

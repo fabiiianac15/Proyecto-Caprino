@@ -18,7 +18,7 @@ export default function Chapeta({ codigo, tamano = 'md', vieja = false, classNam
   const t = TAMANOS[tamano];
   return (
     <span
-      className={`relative inline-flex items-center rounded-[10px] rounded-l-[16px] font-sans font-bold tabular-nums
+      className={`relative inline-flex items-center rounded-[10px] rounded-l-lista font-sans font-bold tabular-nums
                   tracking-tight text-[#343A35] shadow-[inset_0_-2px_0_rgba(0,0,0,0.12)] ${t.caja} ${className}`}
       style={{ background: vieja ? '#E8D3A6' : 'rgb(var(--chapeta))' }}
       aria-label={`Chapeta ${vieja ? 'vieja ' : ''}${codigo}`}

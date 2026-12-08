@@ -73,7 +73,7 @@ export function FilaInterruptor({ titulo, sub, valor, alCambiar }) {
       <input type="checkbox" role="switch" checked={!!valor} onChange={(e) => alCambiar(e.target.checked)} className="sr-only peer" />
       <span className="w-[51px] h-[31px] rounded-full bg-relleno peer-checked:bg-acento relative transition-colors shrink-0
                        after:absolute after:top-[2px] after:left-[2px] after:w-[27px] after:h-[27px] after:rounded-full after:bg-white
-                       after:shadow after:transition-transform peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-acento" />
+                       after:shadow-sm after:transition-transform peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-acento" />
     </label>
   );
 }

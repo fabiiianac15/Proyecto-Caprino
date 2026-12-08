@@ -61,7 +61,7 @@ export default function SelectorAnimal({ valor, alCambiar, soloHembras = false, 
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-terciario" aria-hidden="true" />
             <input autoFocus value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Chapeta o nombre"
-              className="w-full min-h-[44px] rounded-xl bg-relleno pl-10 pr-3 placeholder:text-secundario focus:outline-none" aria-label="Buscar animal" />
+              className="w-full min-h-[44px] rounded-xl bg-relleno pl-10 pr-3 placeholder:text-secundario focus:outline-hidden" aria-label="Buscar animal" />
           </div>
         </div>
         <div className="px-4">

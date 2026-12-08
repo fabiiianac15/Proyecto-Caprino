@@ -111,7 +111,7 @@ export default function Evaluar() {
 
       {borradores.length === 0 ? (
         <div className="px-4">
-          <div className="tarjeta text-center !py-8">
+          <div className="tarjeta text-center py-8!">
             <span className={`w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center ${tipo === 'bienestar' ? 'bg-exito/15 text-exito' : 'bg-salvia/20 text-acento'}`} aria-hidden="true">
               <info.Icono className="w-8 h-8" />
             </span>

@@ -8,13 +8,13 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      '@': path.resolve(__dirname, './src'),
-      '@componentes': path.resolve(__dirname, './src/componentes'),
-      '@paginas': path.resolve(__dirname, './src/paginas'),
-      '@servicios': path.resolve(__dirname, './src/servicios'),
-      '@utilidades': path.resolve(__dirname, './src/utilidades'),
-      '@contextos': path.resolve(__dirname, './src/contextos'),
-      '@hooks': path.resolve(__dirname, './src/hooks'),
+      '@': path.resolve(import.meta.dirname, './src'),
+      '@componentes': path.resolve(import.meta.dirname, './src/componentes'),
+      '@paginas': path.resolve(import.meta.dirname, './src/paginas'),
+      '@servicios': path.resolve(import.meta.dirname, './src/servicios'),
+      '@utilidades': path.resolve(import.meta.dirname, './src/utilidades'),
+      '@contextos': path.resolve(import.meta.dirname, './src/contextos'),
+      '@hooks': path.resolve(import.meta.dirname, './src/hooks'),
     },
   },
   server: {

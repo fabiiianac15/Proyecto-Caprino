@@ -100,7 +100,7 @@ function Lienzo({ url, puntos, color, alCambiar, etiquetaLinea }) {
         )}
       </div>
       {lupa && (
-        <div className="fixed z-[60] rounded-full border-4 border-white shadow-lg overflow-hidden pointer-events-none"
+        <div className="fixed z-60 rounded-full border-4 border-white shadow-lg overflow-hidden pointer-events-none"
           style={{ left: lupa.left, top: Math.max(8, lupa.top), width: lupa.tam, height: lupa.tam, ...lupa.fondo, backgroundRepeat: 'no-repeat' }}>
           <span className="absolute left-1/2 top-1/2 w-5 h-5 -ml-2.5 -mt-2.5 rounded-full border-2" style={{ borderColor: color }} />
         </div>
@@ -179,7 +179,7 @@ export default function MedidorFoto({ medida, fotos = [], calibraciones = {}, al
                   {fotos.map((c) => (
                     <button key={c} onClick={() => usar(c, false)} className="relative shrink-0" aria-label="Usar esta foto">
                       <Miniatura clave={c} className="w-[92px] h-[92px]" />
-                      {calibraciones[c] && <span className="absolute bottom-1 left-1 right-1 rounded bg-black/70 t-mini text-center">vara lista</span>}
+                      {calibraciones[c] && <span className="absolute bottom-1 left-1 right-1 rounded-sm bg-black/70 t-mini text-center">vara lista</span>}
                     </button>
                   ))}
                 </div>
@@ -208,7 +208,7 @@ export default function MedidorFoto({ medida, fotos = [], calibraciones = {}, al
           <label className="flex items-center gap-3">
             <span className="flex-1 t-sub">Largo real de la vara</span>
             <input value={cm} onChange={(e) => setCm(e.target.value.replace(/[^0-9.,]/g, ''))} inputMode="decimal"
-              className="w-24 min-h-[44px] rounded-xl bg-white/10 px-3 text-right text-white focus:outline-none focus:ring-2 focus:ring-[#8CBA92]" aria-label="Largo real de la vara en centímetros" />
+              className="w-24 min-h-[44px] rounded-xl bg-white/10 px-3 text-right text-white focus:outline-hidden focus:ring-2 focus:ring-[#8CBA92]" aria-label="Largo real de la vara en centímetros" />
             <span className="t-sub w-6">cm</span>
           </label>
           {varaCorta && <p className="t-nota text-[#ECB866]">La vara se ve muy pequeña en la foto: acérquese un poco para que la medida sea más precisa.</p>}

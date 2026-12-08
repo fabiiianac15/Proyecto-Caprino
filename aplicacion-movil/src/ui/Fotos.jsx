@@ -36,7 +36,7 @@ export function Miniatura({ clave, alQuitar, alVer, className = 'w-[76px] h-[76p
       </button>
       {alQuitar && (
         <button type="button" onClick={alQuitar} aria-label="Quitar foto"
-          className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-texto text-fondo flex items-center justify-center shadow">
+          className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-texto text-fondo flex items-center justify-center shadow-sm">
           <X className="w-4 h-4" strokeWidth={2.6} />
         </button>
       )}
@@ -83,7 +83,7 @@ export function GaleriaFotos({ claves = [], alCambiar, maximo = 6 }) {
         {claves.length < maximo && (
           <>
             <button type="button" onClick={() => agregar('camara')} disabled={tomando}
-              className="w-[76px] h-[76px] shrink-0 rounded-xl bg-acento/[0.12] text-acento flex flex-col items-center justify-center gap-1 active:opacity-60 disabled:opacity-40">
+              className="w-[76px] h-[76px] shrink-0 rounded-xl bg-acento/12 text-acento flex flex-col items-center justify-center gap-1 active:opacity-60 disabled:opacity-40">
               <Camera className="w-6 h-6" />
               <span className="t-mini font-semibold">{tomando ? 'Abriendo…' : 'Cámara'}</span>
             </button>

@@ -109,7 +109,7 @@ export function SeccionMuestra({ cab, cambiarCab }) {
               <span className="block t-encabezado">{g.titulo}</span>
               <span className="block t-nota text-secundario">{g.ayuda} Revisar: <b className="text-acento">{porGrupo[g.key] || 0}</b></span>
             </span>
-            <input className="campo-fila !w-[72px] text-right" inputMode="numeric" aria-label={`${g.titulo} en la granja`}
+            <input className="campo-fila w-[72px]! text-right" inputMode="numeric" aria-label={`${g.titulo} en la granja`}
               value={inventario[g.key] ?? ''} onChange={(e) => ponerGrupo(g.key, e.target.value)} placeholder="0" />
           </div>
         ))}
@@ -169,7 +169,7 @@ export function HojaDocumento({ sigla, doc, fotos, fechaVisita, alCambiar, alCam
             <ChevronDown className={`w-5 h-5 transition-transform ${verInfo ? 'rotate-180' : ''}`} /> Por qué importa, norma y cómo se obtiene
           </button>
           {verInfo && (
-            <div className="mt-2 tarjeta !bg-relleno space-y-2 t-sub">
+            <div className="mt-2 tarjeta bg-relleno! space-y-2 t-sub">
               <p><b>Por qué importa:</b> {info.porque}</p>
               <p><b>Norma:</b> {info.norma}</p>
               <p><b>Cómo se obtiene:</b> {info.como}</p>

@@ -1,52 +1,246 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss';
 
-/* ── Roles de color: dirección "Nature Tech" (guía de rediseño, nov. 2026) ──
+@theme {
+  --color-fondo: rgb(var(--fondo));
+  --color-tarjeta: rgb(var(--tarjeta));
+  --color-elevado: rgb(var(--elevado));
+  --color-texto: rgb(var(--texto));
+  --color-secundario: rgb(var(--secundario));
+  --color-terciario: rgb(var(--terciario));
+  --color-separador: rgb(var(--separador));
+  --color-relleno: rgb(var(--relleno));
+  --color-acento: rgb(var(--acento));
+  --color-sobre-acento: rgb(var(--sobre-acento));
+  --color-critico: rgb(var(--critico));
+  --color-aviso: rgb(var(--aviso));
+  --color-chapeta: rgb(var(--chapeta));
+  --color-marca: rgb(var(--marca));
+  --color-sobre-marca: rgb(var(--sobre-marca));
+  --color-salvia: rgb(var(--salvia));
+  --color-ocre: rgb(var(--ocre));
+  --color-exito: rgb(var(--exito));
+  --color-info: rgb(var(--info));
+
+  --font-sans: Inter, Roboto, system-ui, sans-serif;
+  --font-titulo: Manrope, Inter, system-ui, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Roboto Mono', Menlo, monospace;
+
+  --radius-lista: 16px;
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+}
+
+@utility t-grande {
+  /* Escala tipográfica: Manrope en títulos, Inter en el resto */
+  @apply font-titulo;
+  font-size: calc(30px * var(--letra));
+  line-height: calc(36px * var(--letra));
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+
+@utility t-cifra {
+  @apply font-titulo tabular-nums;
+  font-size: calc(32px * var(--letra));
+  line-height: calc(38px * var(--letra));
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+@utility t-titulo {
+  @apply font-titulo;
+  font-size: calc(22px * var(--letra));
+  line-height: calc(28px * var(--letra));
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+
+@utility t-seccion {
+  @apply font-titulo;
+  font-size: calc(17px * var(--letra));
+  line-height: calc(22px * var(--letra));
+  font-weight: 600;
+}
+
+@utility t-encabezado {
+  font-size: calc(16px * var(--letra));
+  line-height: calc(22px * var(--letra));
+  font-weight: 600;
+}
+
+@utility t-cuerpo {
+  font-size: calc(16px * var(--letra));
+  line-height: calc(22px * var(--letra));
+}
+
+@utility t-sub {
+  font-size: calc(14px * var(--letra));
+  line-height: calc(20px * var(--letra));
+}
+
+@utility t-nota {
+  font-size: calc(13px * var(--letra));
+  line-height: calc(18px * var(--letra));
+}
+
+@utility t-mini {
+  font-size: calc(12px * var(--letra));
+  line-height: calc(16px * var(--letra));
+}
+
+@utility lista {
+  /* Tarjetas y filas: superficie blanca con esquinas de 16 px y sombra verde suave */
+  @apply bg-tarjeta rounded-2xl overflow-hidden;
+  box-shadow: 0 2px 8px rgb(36 75 58 / 0.08);
+  & > .campo {
+    @apply border-0 rounded-none py-3;
+  }
+}
+
+@utility tarjeta {
+  @apply bg-tarjeta rounded-2xl p-4;
+  box-shadow: 0 2px 8px rgb(36 75 58 / 0.08);
+}
+
+@utility fila {
+  @apply relative flex items-center gap-3 w-full text-left px-4 min-h-[52px] py-3;
+  & + &::before {
+    content: '';
+    @apply absolute top-0 right-0 h-px bg-separador;
+    left: var(--sangria, 16px);
+  }
+  &button:active {
+    @apply bg-relleno;
+  }
+  & a:active {
+    @apply bg-relleno;
+  }
+}
+
+@utility cabecera-seccion {
+  @apply t-seccion text-texto px-1 pb-2 pt-1;
+}
+
+@utility pie-seccion {
+  @apply t-nota text-secundario px-1 pt-2;
+}
+
+@utility campo {
+  @apply w-full min-h-[52px] bg-tarjeta rounded-xl px-4 text-texto placeholder:text-terciario
+           border border-separador focus:outline-hidden focus:border-acento focus:border-2;
+  .lista > & {
+    @apply border-0 rounded-none py-3;
+  }
+}
+
+@utility campo-fila {
+  @apply flex-1 min-w-0 bg-transparent text-right text-texto placeholder:text-terciario focus:outline-hidden min-h-[28px];
+}
+
+@utility vidrio {
+  /* Vidrio: solo en las barras flotantes (barra de pestañas y de navegación) */
+  background: rgb(var(--tarjeta) / 0.78);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  backdrop-filter: saturate(180%) blur(20px);
+  @media (prefers-reduced-transparency: reduce) {
+    background: rgb(var(--tarjeta));
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@utility sin-barra {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@utility seguro-abajo {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+@utility seguro-arriba {
+  padding-top: env(safe-area-inset-top);
+}
+
+@utility animar-entrada {
+  animation: entrada 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility animar-hoja {
+  animation: hoja 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@layer utilities {
+  /* ── Roles de color: dirección "Nature Tech" (guía de rediseño, nov. 2026) ──
    Verde bosque #244B3A como marca, fondo cálido #F6F4ED, marfil, salvia y ocre.
    Contraste medido (WCAG): ver DISENO.md. */
-:root {
-  --fondo: 246 244 237;           /* fondo cálido */
-  --tarjeta: 255 255 255;
-  --elevado: 255 255 255;
-  --texto: 52 58 53;              /* carbón: 10,9:1 sobre el fondo */
-  --secundario: 94 101 94;        /* 5,6:1 sobre el fondo */
-  --terciario: 150 155 145;       /* solo iconos y adornos, nunca texto */
-  --separador: 221 216 202;
-  --relleno: 232 228 216;         /* marfil */
-  --marca: 36 75 58;              /* verde bosque: encabezados y barra activa */
-  --sobre-marca: 255 255 255;     /* 10,0:1 */
-  --acento: 36 75 58;             /* acciones = verde bosque */
-  --sobre-acento: 255 255 255;
-  --salvia: 120 150 107;
-  --ocre: 215 168 92;
-  --critico: 179 38 30;           /* blanco encima 6,3:1 */
-  --aviso: 138 90 16;             /* texto sobre aviso/15: 5,4:1 */
-  --exito: 46 125 79;
-  --info: 29 95 168;
-  --chapeta: 215 168 92;          /* ocre: texto carbón encima 5,4:1 */
-  color-scheme: light dark;
-}
-@media (prefers-color-scheme: dark) {
   :root {
-    --fondo: 20 24 21;
-    --tarjeta: 31 37 33;
-    --elevado: 42 49 44;
-    --texto: 236 233 224;
-    --secundario: 172 178 166;
-    --terciario: 110 116 108;
-    --separador: 58 66 60;
-    --relleno: 44 52 46;
-    --marca: 27 54 42;
-    --sobre-marca: 240 238 230;
-    --acento: 140 186 146;
-    --sobre-acento: 16 32 24;
-    --salvia: 150 180 136;
+    --fondo: 246 244 237; /* fondo cálido */
+    --tarjeta: 255 255 255;
+    --elevado: 255 255 255;
+    --texto: 52 58 53; /* carbón: 10,9:1 sobre el fondo */
+    --secundario: 94 101 94; /* 5,6:1 sobre el fondo */
+    --terciario: 150 155 145; /* solo iconos y adornos, nunca texto */
+    --separador: 221 216 202;
+    --relleno: 232 228 216; /* marfil */
+    --marca: 36 75 58; /* verde bosque: encabezados y barra activa */
+    --sobre-marca: 255 255 255; /* 10,0:1 */
+    --acento: 36 75 58; /* acciones = verde bosque */
+    --sobre-acento: 255 255 255;
+    --salvia: 120 150 107;
     --ocre: 215 168 92;
-    --critico: 255 128 118;
-    --aviso: 236 184 102;
-    --exito: 120 200 140;
-    --info: 130 175 235;
+    --critico: 179 38 30; /* blanco encima 6,3:1 */
+    --aviso: 138 90 16; /* texto sobre aviso/15: 5,4:1 */
+    --exito: 46 125 79;
+    --info: 29 95 168;
+    --chapeta: 215 168 92; /* ocre: texto carbón encima 5,4:1 */
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: 20 24 21;
+      --tarjeta: 31 37 33;
+      --elevado: 42 49 44;
+      --texto: 236 233 224;
+      --secundario: 172 178 166;
+      --terciario: 110 116 108;
+      --separador: 58 66 60;
+      --relleno: 44 52 46;
+      --marca: 27 54 42;
+      --sobre-marca: 240 238 230;
+      --acento: 140 186 146;
+      --sobre-acento: 16 32 24;
+      --salvia: 150 180 136;
+      --ocre: 215 168 92;
+      --critico: 255 128 118;
+      --aviso: 236 184 102;
+      --exito: 120 200 140;
+      --info: 130 175 235;
+    }
   }
 }
 
@@ -67,66 +261,17 @@
   :focus-visible { outline: 2px solid rgb(var(--acento)); outline-offset: 2px; }
 }
 
-/* Con el escáner nativo activo el WebView queda transparente para ver la cámara */
-body.escaner-activo { background: transparent !important; }
-body.escaner-activo #root { visibility: hidden; }
-
-@layer components {
-  /* Escala tipográfica: Manrope en títulos, Inter en el resto */
-  .t-grande { @apply font-titulo; font-size: calc(30px * var(--letra)); line-height: calc(36px * var(--letra)); font-weight: 700; letter-spacing: -0.4px; }
-  .t-cifra { @apply font-titulo tabular-nums; font-size: calc(32px * var(--letra)); line-height: calc(38px * var(--letra)); font-weight: 800; letter-spacing: -0.5px; }
-  .t-titulo { @apply font-titulo; font-size: calc(22px * var(--letra)); line-height: calc(28px * var(--letra)); font-weight: 700; letter-spacing: -0.2px; }
-  .t-seccion { @apply font-titulo; font-size: calc(17px * var(--letra)); line-height: calc(22px * var(--letra)); font-weight: 600; }
-  .t-encabezado { font-size: calc(16px * var(--letra)); line-height: calc(22px * var(--letra)); font-weight: 600; }
-  .t-cuerpo { font-size: calc(16px * var(--letra)); line-height: calc(22px * var(--letra)); }
-  .t-sub { font-size: calc(14px * var(--letra)); line-height: calc(20px * var(--letra)); }
-  .t-nota { font-size: calc(13px * var(--letra)); line-height: calc(18px * var(--letra)); }
-  .t-mini { font-size: calc(12px * var(--letra)); line-height: calc(16px * var(--letra)); }
-
-  /* Tarjetas y filas: superficie blanca con esquinas de 16 px y sombra verde suave */
-  .lista { @apply bg-tarjeta rounded-2xl overflow-hidden; box-shadow: 0 2px 8px rgb(36 75 58 / 0.08); }
-  .tarjeta { @apply bg-tarjeta rounded-2xl p-4; box-shadow: 0 2px 8px rgb(36 75 58 / 0.08); }
-  .fila {
-    @apply relative flex items-center gap-3 w-full text-left px-4 min-h-[52px] py-3;
+@layer utilities {
+  /* Con el escáner nativo activo el WebView queda transparente para ver la cámara */
+  body.escaner-activo {
+    background: transparent !important;
   }
-  .fila + .fila::before {
-    content: '';
-    @apply absolute top-0 right-0 h-px bg-separador;
-    left: var(--sangria, 16px);
-  }
-  button.fila:active, a.fila:active { @apply bg-relleno; }
-
-  .cabecera-seccion { @apply t-seccion text-texto px-1 pb-2 pt-1; }
-  .pie-seccion { @apply t-nota text-secundario px-1 pt-2; }
-
-  .campo {
-    @apply w-full min-h-[52px] bg-tarjeta rounded-xl px-4 text-texto placeholder:text-terciario
-           border border-separador focus:outline-none focus:border-acento focus:border-2;
-  }
-  .lista > .campo { @apply border-0 rounded-none py-3; }
-  .campo-fila { @apply flex-1 min-w-0 bg-transparent text-right text-texto placeholder:text-terciario focus:outline-none min-h-[28px]; }
-
-  /* Vidrio: solo en las barras flotantes (barra de pestañas y de navegación) */
-  .vidrio {
-    background: rgb(var(--tarjeta) / 0.78);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    backdrop-filter: saturate(180%) blur(20px);
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    .vidrio { background: rgb(var(--tarjeta)); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  body.escaner-activo #root {
+    visibility: hidden;
   }
 }
 
 @layer utilities {
-  .sin-barra { scrollbar-width: none; }
-  .sin-barra::-webkit-scrollbar { display: none; }
-  .seguro-abajo { padding-bottom: env(safe-area-inset-bottom); }
-  .seguro-arriba { padding-top: env(safe-area-inset-top); }
-  .animar-entrada { animation: entrada 0.28s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  .animar-hoja { animation: hoja 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
   @keyframes entrada { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   @keyframes hoja { from { transform: translateY(100%); } to { transform: none; } }
-  @media (prefers-reduced-motion: reduce) {
-    .animar-entrada, .animar-hoja { animation: none; }
-  }
 }
