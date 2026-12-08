@@ -8,7 +8,7 @@
 | SSH | `ssh -i caprino-aws.pem ubuntu@3.95.12.233` |
 | Web | `/var/www/frontend-nuevo` (build de `frontend-web`) |
 | API | `/var/www/caprino-nuevo/backend-symfony` (PHP 8.5-FPM + nginx) |
-| Fotos de las cabras | `/var/www/caprino/backend-symfony/public/uploads` (la carpeta de la API nueva enlaza ahí) |
+| Fotos de las cabras | `/var/www/caprino-datos/publico` (`public/uploads` de la API es un enlace a esa carpeta) |
 | Fotos de evidencia | `/var/www/caprino-datos/uploads` (`APP_UPLOADS_DIR`) |
 | Copia de las fotos | Tabla `FOTO_RESPALDO` en Oracle (ver más abajo) |
 | Servicio ML | systemd `caprino-ml`, `127.0.0.1:8001`, código en `/var/www/caprino-nuevo/ml-service` |
@@ -24,7 +24,8 @@ anterior quedó intacta y PHP 8.2-FPM sigue instalado:
 
 - Código anterior: `/var/www/caprino` y `/var/www/frontend`.
 - Volver a ella: `sudo bash /root/capriva-volver.sh` (restaura nginx y el servicio ML; tarda segundos).
-- **No borrar `/var/www/caprino`**: ahí siguen las fotos de las cabras. Primero hay que moverlas a `caprino-datos`.
+- Las fotos ya no dependen de esa carpeta: las dos versiones usan `/var/www/caprino-datos/publico`. La carpeta original quedó como `public/uploads.viejo-20261208` hasta retirar la versión anterior.
+- Retiro previsto de la versión anterior y de PHP 8.2: semana del 15 de diciembre de 2026, si no aparecen problemas.
 
 En la consola del servidor el `php` por defecto sigue siendo 8.2. Para la API nueva se usa `php8.5`:
 

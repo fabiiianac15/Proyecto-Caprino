@@ -427,7 +427,8 @@ La carpeta de subidas (`var/uploads` o `APP_UPLOADS_DIR`) y `public/uploads/anim
 - [x] Firewall (ufw) activo: solo 22, 80 y 443. Ubuntu actualizado y reiniciado el 8 de diciembre de 2026 (volvió en 20 s).
 - [ ] Respaldo completo de la base Oracle fuera de Oracle Cloud (Data Pump semanal a un bucket y copia al servidor y al PC).
 - [ ] Compilar la APK con `https://capriva.duckdns.org/api`. Cuando todos la tengan, cerrar `/api/` y `/uploads/` por la IP y subir HSTS a un año.
-- [ ] Mover las fotos de las cabras a `/var/www/caprino-datos` y retirar la versión anterior (PHP 8.2).
+- [x] Fotos de las cabras en `/var/www/caprino-datos/publico`, fuera del código.
+- [ ] Retirar la versión anterior (PHP 8.2 y `/var/www/caprino`) la semana del 15 de diciembre de 2026, si no aparecen problemas.
 - [ ] Pasar la app móvil a Capacitor 9 (exige JDK 21 y otro plugin para leer el QR).
 - [ ] Llevar a la app móvil la base morfométrica publicada (estudios por edad, estándares, ficha técnica y bibliografía).
 - [ ] Reentrenar el modelo de partos cuando se acumulen servicios nuevos: el botón está en la portada de Genealogía.
