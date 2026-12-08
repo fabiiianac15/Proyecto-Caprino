@@ -2,12 +2,6 @@
 
 namespace App\Entity;
 
-use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\Get;
-use ApiPlatform\Metadata\GetCollection;
-use ApiPlatform\Metadata\Post;
-use ApiPlatform\Metadata\Put;
-use ApiPlatform\Metadata\Delete;
 use App\Repository\AnimalRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -22,19 +16,6 @@ use Symfony\Component\Validator\Constraints as Assert;
  */
 #[ORM\Entity(repositoryClass: AnimalRepository::class)]
 #[ORM\Table(name: 'ANIMAL')]
-#[ApiResource(
-    operations: [
-        new GetCollection(),
-        new Get(),
-        new Post(security: "is_granted('ROLE_ZOOTECNISTA')"),
-        new Put(security: "is_granted('ROLE_ZOOTECNISTA')"),
-        new Delete(security: "is_granted('ROLE_ADMIN')")
-    ],
-    normalizationContext: ['groups' => ['animal:read']],
-    denormalizationContext: ['groups' => ['animal:write']],
-    paginationEnabled: true,
-    paginationItemsPerPage: 30
-)]
 class Animal
 {
     #[ORM\Id]

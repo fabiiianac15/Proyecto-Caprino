@@ -2,11 +2,6 @@
 
 namespace App\Entity;
 
-use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\Get;
-use ApiPlatform\Metadata\GetCollection;
-use ApiPlatform\Metadata\Post;
-use ApiPlatform\Metadata\Put;
 use App\Repository\ReproduccionRepository;
 use App\Validator\ConsanguinidadPermitida;
 use App\Validator\EdadReproductiva;
@@ -20,17 +15,6 @@ use Symfony\Component\Validator\Constraints as Assert;
 #[ORM\Table(name: 'REPRODUCCION')]
 #[ConsanguinidadPermitida]
 #[IntervaloReproductivo]
-#[ApiResource(
-    operations: [
-        new GetCollection(),
-        new Get(),
-        new Post(security: "is_granted('ROLE_ZOOTECNISTA')"),
-        new Put(security: "is_granted('ROLE_ZOOTECNISTA')")
-    ],
-    normalizationContext: ['groups' => ['reproduccion:read']],
-    denormalizationContext: ['groups' => ['reproduccion:write']],
-    order: ['fechaServicio' => 'DESC']
-)]
 class Reproduccion
 {
     #[ORM\Id]

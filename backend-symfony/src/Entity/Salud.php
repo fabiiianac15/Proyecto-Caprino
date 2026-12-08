@@ -2,10 +2,6 @@
 
 namespace App\Entity;
 
-use ApiPlatform\Metadata\ApiResource;
-use ApiPlatform\Metadata\Get;
-use ApiPlatform\Metadata\GetCollection;
-use ApiPlatform\Metadata\Post;
 use App\Repository\SaludRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
@@ -14,16 +10,6 @@ use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: SaludRepository::class)]
 #[ORM\Table(name: 'SALUD')]
-#[ApiResource(
-    operations: [
-        new GetCollection(),
-        new Get(),
-        new Post(security: "is_granted('ROLE_VETERINARIO') or is_granted('ROLE_ZOOTECNISTA')")
-    ],
-    normalizationContext: ['groups' => ['salud:read']],
-    denormalizationContext: ['groups' => ['salud:write']],
-    order: ['fechaAplicacion' => 'DESC']
-)]
 class Salud
 {
     #[ORM\Id]

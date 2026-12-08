@@ -42,3 +42,7 @@ Thumbs.db
 # Backups
 *.bak
 *.backup
+
+###> Symfony 8: referencia de configuración generada automáticamente ###
+/config/reference.php
+/config/schema.json

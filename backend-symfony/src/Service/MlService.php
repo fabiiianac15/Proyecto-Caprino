@@ -41,7 +41,6 @@ class MlService
         $raw  = curl_exec($ch);
         $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $err  = curl_error($ch);
-        curl_close($ch);
         if ($err || $raw === false || $code !== 200) {
             return ['ok' => false, 'data' => null, 'error' => 'Servicio ML no disponible' . ($err ? ": $err" : '')];
         }
@@ -85,7 +84,6 @@ class MlService
         ]);
         $raw  = curl_exec($ch);
         $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
 
         if ($code !== 200) {
             return ['status' => 'unavailable'];
@@ -110,7 +108,6 @@ class MlService
         $raw  = curl_exec($ch);
         $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
         $err  = curl_error($ch);
-        curl_close($ch);
 
         if ($err || $raw === false) {
             return ['ok' => false, 'code' => 503, 'data' => null, 'error' => "No se pudo contactar el servicio ML: $err"];
@@ -149,7 +146,6 @@ class MlService
         ]);
         $ok  = curl_exec($ch);
         $err = curl_error($ch);
-        curl_close($ch);
 
         return $ok !== false && $err === '';
     }
