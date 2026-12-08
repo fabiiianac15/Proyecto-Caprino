@@ -7,7 +7,7 @@ Lo que está entre corchetes son indicaciones para quien presenta; no se lee en 
 
 Buenos días a todos. Hoy les voy a mostrar Capriva, el sistema con el que llevamos los registros del hato caprino de la granja experimental, y les voy a explicar qué necesito que hagan hoy con él. Lo que ustedes registren queda guardado en la base de datos real de la granja, así que les pido cuidado y que escriban lo que de verdad vean.
 
-Empecemos por entrar. En el celular o en el computador abran el navegador y escriban esta dirección: 3.95.12.233. [Escribirla en el tablero.] Si es la primera vez, toquen "Registrarse", pongan su nombre completo y su correo de la universidad, y en el rol escojan **Pasante**. No escojan Administrador. La contraseña debe tener al menos ocho caracteres y es personal: cada registro queda firmado con el nombre de quien lo hizo.
+Empecemos por entrar. En el celular o en el computador abran el navegador y escriban esta dirección: capriva.duckdns.org. [Escribirla en el tablero.] Cada uno entra con su correo de la universidad y la contraseña que le entregó el administrador; nadie se registra por su cuenta. Si alguien todavía no tiene cuenta, el administrador se la crea en ese momento desde "Usuarios". La contraseña es personal y se puede cambiar en el perfil: cada registro queda firmado con el nombre de quien lo hizo.
 
 Quien tenga Android puede instalar la aplicación Capriva. Antes de entrar, toque "Servidor" y escriba la misma dirección. La ventaja de la aplicación es que funciona sin señal: guarda todo en el teléfono y lo envía cuando vuelve el internet. Arriba siempre dice si está conectada o si hay registros por enviar. Mientras diga "por enviar", el dato está solo en su teléfono y todavía no en el sistema.
 

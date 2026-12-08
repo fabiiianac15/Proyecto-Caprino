@@ -3,14 +3,15 @@
 </p>
 
 <p align="center">
-  <img alt="React 18" src="https://img.shields.io/badge/React-18-149ECA?style=flat-square&logo=react&logoColor=white">
-  <img alt="Symfony 6.4 LTS" src="https://img.shields.io/badge/Symfony-6.4%20LTS-1f2937?style=flat-square&logo=symfony&logoColor=white">
-  <img alt="PHP 8.2" src="https://img.shields.io/badge/PHP-8.2-777BB4?style=flat-square&logo=php&logoColor=white">
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react&logoColor=white">
+  <img alt="Symfony 8.2" src="https://img.shields.io/badge/Symfony-8.2-1f2937?style=flat-square&logo=symfony&logoColor=white">
+  <img alt="PHP 8.5" src="https://img.shields.io/badge/PHP-8.5-777BB4?style=flat-square&logo=php&logoColor=white">
   <img alt="Oracle Autonomous DB" src="https://img.shields.io/badge/Oracle-Autonomous%20DB-C74634?style=flat-square">
-  <img alt="FastAPI Python 3.11" src="https://img.shields.io/badge/FastAPI-Python%203.11-009688?style=flat-square&logo=fastapi&logoColor=white">
+  <img alt="FastAPI Python 3.12+" src="https://img.shields.io/badge/FastAPI-Python%203.12+-009688?style=flat-square&logo=fastapi&logoColor=white">
   <img alt="Ollama IA local" src="https://img.shields.io/badge/Ollama-IA%20local-111827?style=flat-square&logo=ollama&logoColor=white">
   <img alt="Capacitor Android" src="https://img.shields.io/badge/Capacitor-Android-119EFF?style=flat-square&logo=capacitor&logoColor=white">
   <img alt="AWS EC2" src="https://img.shields.io/badge/AWS-EC2-FF9900?style=flat-square">
+  <img alt="HTTPS" src="https://img.shields.io/badge/HTTPS-capriva.duckdns.org-15803d?style=flat-square">
 </p>
 
 <p align="center">
@@ -23,7 +24,7 @@
   <a href="documentacion/04-manual-de-usuario.md">Manual de usuario</a>
 </p>
 
-**Capriva** es el sistema de gestión del hato caprino de la Granja Experimental de la Universidad Francisco de Paula Santander Ocaña (UFPSO). Lleva la historia de cada cabra desde que nace: familia, partos, salud, leche, peso y corral. Con esos datos evalúa el bienestar animal con la metodología MEBA del ICA y ayuda a elegir los cruces con genética cuantitativa e inteligencia artificial.
+**Capriva** ([capriva.duckdns.org](https://capriva.duckdns.org)) es el sistema de gestión del hato caprino de la Granja Experimental de la Universidad Francisco de Paula Santander Ocaña (UFPSO). Lleva la historia de cada cabra desde que nace: familia, partos, salud, leche, peso y corral. Con esos datos evalúa el bienestar animal con la metodología MEBA del ICA y ayuda a elegir los cruces con genética cuantitativa e inteligencia artificial.
 
 - **Se usa en el corral.** Funciona en el teléfono, con tres tamaños de letra, y la app Android guarda los registros sin señal.
 - **Se apoya en métodos publicados.** MEBA del ICA, clasificación lineal ADGA, FAMACHA y medidas de referencia de 13 razas con su fuente.
@@ -138,7 +139,7 @@ La web tiene tres tamaños de letra (A, A+ y A++) para leer en el corral o en pa
 flowchart LR
     web["<b>Web</b><br>React + Vite"]
     app["<b>App Android</b><br>Capacitor, sin conexión"]
-    api["<b>API REST</b><br>Symfony 6.4"]
+    api["<b>API REST</b><br>Symfony 8.2"]
     bd[("<b>Oracle</b><br>Autonomous Database")]
     ml["<b>ml-service</b><br>FastAPI: genética y modelo"]
     ia["<b>Ollama</b><br>qwen2.5 local"]
@@ -161,24 +162,25 @@ El backend arma una instantánea de todo el rebaño (pedigrí, producción por l
 
 | Capa | Tecnología |
 |------|-----------|
-| Frontend | React 18, Vite 5, Tailwind CSS 3, Recharts |
-| Backend | Symfony 6.4 LTS con Doctrine DBAL (SQL directo, sin ORM) |
+| Frontend | React 19, Vite 8, Tailwind CSS 4, React Router 7, Recharts 3; cada módulo se descarga al abrirlo |
+| Backend | Symfony 8.2 con Doctrine DBAL 4 (SQL directo, sin ORM), PHP 8.5 |
 | Autenticación | LexikJWT (HS256, token de 24 h) |
 | Base de datos | Oracle Autonomous Database `DBCaprino` en la nube, conexión por wallet TNS |
-| Microservicio ML | FastAPI, scikit-learn, SciPy, SHAP (Python 3.11) |
+| Microservicio ML | FastAPI, scikit-learn 1.9, SciPy, SHAP (Python 3.12 o superior) |
 | IA generativa | Ollama, local y en streaming (`qwen2.5:3b-instruct` en desarrollo, `qwen2.5:1.5b-instruct` en el servidor) |
-| App móvil | Capacitor 5 + React, Android, con trabajo sin conexión |
-| Producción | AWS EC2 (Ubuntu 24.04, nginx, PHP 8.2-FPM) |
+| App móvil | Capacitor 5 + React 19, Android, con trabajo sin conexión |
+| Producción | AWS EC2 (Ubuntu 24.04, nginx con HTTPS de Let's Encrypt, PHP 8.5-FPM) |
+| Respaldo de fotos | Copia en Oracle (tabla `FOTO_RESPALDO`) con los comandos `app:respaldar-fotos` y `app:restaurar-fotos` |
 
 ## Instalación
 
 ### Requisitos
 
-- PHP 8.1 o superior con la extensión `oci8`
+- PHP 8.4 o superior (en producción, 8.5) con la extensión `oci8`
 - Composer 2
-- Node.js 18 o superior
+- Node.js 20.19 o superior (lo pide Vite 8)
 - Oracle Instant Client y el wallet del Autonomous Database (carpeta `~/Caprino-Wallet` en Linux, `C:\Caprino-Wallet` en Windows)
-- Python 3.11 para el microservicio ML
+- Python 3.12 o superior para el microservicio ML
 - Ollama, o Docker para levantar la capa de IA con `docker-compose.ia.yml`
 
 ### Con los scripts
@@ -264,7 +266,7 @@ PHP_CLI_SERVER_WORKERS=4 TNS_ADMIN=~/Caprino-Wallet php -S localhost:8000 -t pub
 La base `DBCaprino` vive en Oracle Autonomous Database. El orden completo de los scripts está en `base-de-datos/INSTALAR-BASE-DATOS.sql`. Los parches de `base-de-datos/esquemas/` se ejecutan como `caprino_user`, en orden, y se pueden correr varias veces sin error:
 
 <details>
-<summary><b>Ver los 24 scripts y su contenido</b></summary>
+<summary><b>Ver los 25 scripts y su contenido</b></summary>
 
 | Script | Contenido |
 |--------|-----------|
@@ -291,6 +293,7 @@ La base `DBCaprino` vive en Oracle Autonomous Database. El orden completo de los
 | `22-datos-opcionales-y-auditoria.sql` | Fecha de ingreso y código de los padres; auditoría sin registros repetidos |
 | `23-condicion-corporal-medios-puntos.sql` | Condición corporal con medios puntos en los pesajes |
 | `24-corrales-sin-etapa.sql` | Los corrales dejan de estar atados a una etapa |
+| `25-respaldo-fotos.sql` | Tabla `FOTO_RESPALDO` con la copia de las fotos (el comando `app:respaldar-fotos` la crea si falta) |
 
 </details>
 
@@ -298,17 +301,17 @@ El parche 20 lo genera `base-de-datos/herramientas/gen20_morfometria.py` a parti
 
 ## Servidor de producción (AWS)
 
-La web, la API, el microservicio ML y Ollama corren en una instancia EC2 de AWS con nginx y PHP 8.2-FPM. La base sigue en Oracle Autonomous. Los scripts de `01-SCRIPTS-LINUX/aws/` se ejecutan desde el equipo de desarrollo:
+La web, la API, el microservicio ML y Ollama corren en una instancia EC2 de AWS con nginx y PHP 8.5-FPM, en `https://capriva.duckdns.org`. Quien escribe la IP en el navegador llega al dominio. La base sigue en Oracle Autonomous. Los scripts de `01-SCRIPTS-LINUX/aws/` se ejecutan desde el equipo de desarrollo:
 
 ```bash
 cd 01-SCRIPTS-LINUX/aws
 ./ejecutar-sql.sh ../../base-de-datos/esquemas/20-morfometria-publicada.sql   # aplica un parche
-./desplegar-backend.sh    # sube backend-symfony/src, limpia la caché y recarga PHP
+./desplegar-backend.sh    # sube src, config y dependencias, limpia la caché y recarga PHP
 ./desplegar-web.sh        # compila frontend-web y lo publica
 ./desplegar-ml.sh         # sube ml-service y lo reinicia
 ```
 
-Antes de cada despliegue los scripts dejan un respaldo en el servidor. La llave SSH no está en el repositorio. Las rutas, la configuración de nginx, PHP y systemd, y los costos están en [`01-SCRIPTS-LINUX/aws/README.md`](01-SCRIPTS-LINUX/aws/README.md).
+Antes de cada despliegue los scripts dejan un respaldo en el servidor. La versión anterior (PHP 8.2) sigue instalada y se vuelve a ella con `sudo bash /root/capriva-volver.sh`. Las fotos se copian a Oracle con `app:respaldar-fotos` y se recuperan con `app:restaurar-fotos`. La llave SSH no está en el repositorio. Las rutas, la configuración de nginx, PHP y systemd, y los costos están en [`01-SCRIPTS-LINUX/aws/README.md`](01-SCRIPTS-LINUX/aws/README.md).
 
 ## App móvil
 
@@ -318,9 +321,10 @@ Antes de cada despliegue los scripts dejan un respaldo en el servidor. La llave 
 
 ```
 Proyecto-Caprino/
-├── backend-symfony/        API REST (Symfony 6.4)
+├── backend-symfony/        API REST (Symfony 8.2)
 │   └── src/
 │       ├── Controller/     un controlador por módulo
+│       ├── Command/        miniaturas y copia de seguridad de las fotos
 │       ├── Service/        lógica compartida (RebanoService, MlService, BienestarService…)
 │       └── Doctrine/       conexión a Oracle por alias TNS
 ├── frontend-web/           SPA en React
@@ -337,12 +341,13 @@ Proyecto-Caprino/
 
 ## API
 
-Todas las rutas, salvo login y registro, piden el encabezado `Authorization: Bearer <token>`.
+Todas las rutas, salvo el login, piden el encabezado `Authorization: Bearer <token>`.
 
 | Prefijo | Rutas principales |
 |---------|-------------------|
-| `/api/auth` | `POST login`, `POST register` |
+| `/api/auth` | `POST login` (no hay registro público: las cuentas las crea el administrador) |
 | `/api/me`, `/api/perfil` | datos del usuario, actualizar perfil y contraseña |
+| `/api/usuarios` | solo administrador: listar, crear, editar (nombre, correo, rol, estado) y cambiar contraseña |
 | `/api/animales` | listar (filtros `sexo`, `estado`), detalle, crear, actualizar, dar de baja, galería de fotos (`{id}/fotos`) |
 | `/api/genealogia` | padres, vincular, `GET arbol/{id}`, `POST compatibilidad`, `POST analisis-ia`, `POST ranking`, `POST ranking/analisis-ia`, `GET modelo`, `POST modelo/entrenar` |
 | `/api/reproduccion` | listar, servicio, `POST {id}/parto`, actualizar (diagnóstico) |
@@ -354,9 +359,11 @@ Todas las rutas, salvo login y registro, piden el encabezado `Authorization: Bea
 | `/api/reportes` | resumen, panel del periodo e informes con estructura común (`/informe/{clave}`) |
 | `/api/notificaciones`, `/api/auditoria`, `/api/razas`, `/api/health` | |
 
-## Roles
+## Roles y cuentas
 
-La tabla `USUARIO` admite cuatro roles: `administrador`, `zootecnista`, `veterinario` y `tecnico`. En el registro la web ofrece "Pasante", que por ahora se guarda como `tecnico`. Solo los tres primeros roles pueden reentrenar el modelo de predicción de partos y cambiar las medidas de referencia por raza. Los permisos del rol pasante se van a revisar (ver Pendiente).
+No hay registro público. El administrador crea las cuentas en **Usuarios** (botón de la barra superior), les asigna el rol y puede desactivarlas; una cuenta desactivada no puede iniciar sesión. Un administrador no puede quitarse su propio rol ni desactivarse.
+
+La tabla `USUARIO` admite cuatro roles: `administrador`, `zootecnista`, `veterinario` y `tecnico` (en pantalla, "Pasante"). Solo los tres primeros pueden reentrenar el modelo de predicción de partos y cambiar las medidas de referencia por raza. Los módulos **Usuarios** y **Auditoría** son solo del administrador. Borrar registros sigue abierto a todos los roles, incluidos los pasantes, a propósito: así corrigen sus propios errores de digitación, y cada borrado queda en la auditoría.
 
 ## Solución de problemas
 
@@ -414,8 +421,13 @@ La carpeta de subidas (`var/uploads` o `APP_UPLOADS_DIR`) y `public/uploads/anim
 
 ## Pendiente
 
-- [ ] Programar respaldos de la base (Data Pump o los respaldos automáticos del Autonomous Database).
-- [ ] Crear el rol pasante en el backend y definir sus permisos (agregar y modificar datos, sin eliminar), y revisar qué roles se pueden elegir al registrarse.
+- [ ] Programar la copia diaria de las fotos en el servidor (`config/cron-capriva-respaldo-fotos`).
+- [ ] Limitar los intentos fallidos de inicio de sesión.
+- [ ] Cambiar la contraseña de la base y `JWT_SECRET`: aparecen en el historial del repositorio.
+- [ ] Activar el firewall (ufw) y aplicar las actualizaciones de Ubuntu en el servidor.
+- [ ] Compilar la APK con `https://capriva.duckdns.org/api`. Cuando todos la tengan, cerrar `/api/` y `/uploads/` por la IP y subir HSTS a un año.
+- [ ] Mover las fotos de las cabras a `/var/www/caprino-datos` y retirar la versión anterior (PHP 8.2).
+- [ ] Pasar la app móvil a Capacitor 9 (exige JDK 21 y otro plugin para leer el QR).
 - [ ] Llevar a la app móvil la base morfométrica publicada (estudios por edad, estándares, ficha técnica y bibliografía).
 - [ ] Reentrenar el modelo de partos cuando se acumulen servicios nuevos: el botón está en la portada de Genealogía.
 
@@ -423,5 +435,5 @@ La carpeta de subidas (`var/uploads` o `APP_UPLOADS_DIR`) y `public/uploads/anim
 
 <p align="center">
   <b>Capriva</b> · Granja Experimental · Universidad Francisco de Paula Santander Ocaña<br>
-  <sub>Versión 3.4 · Diciembre de 2026</sub>
+  <sub>Versión 4.0 · Diciembre de 2026</sub>
 </p>
