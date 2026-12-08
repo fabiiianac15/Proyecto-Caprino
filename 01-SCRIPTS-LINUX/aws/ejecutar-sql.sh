@@ -7,7 +7,7 @@ set -euo pipefail
 source "$(dirname "$0")/_comun.sh"
 [ -f "${1:-}" ] || { echo "Uso: $0 archivo.sql"; exit 1; }
 scp -q "${SSH_OPC[@]}" "$1" "$HOST:/tmp/capriva.sql"
-remoto 'ENV=/var/www/caprino/backend-symfony/.env
+remoto 'ENV=/var/www/caprino-nuevo/backend-symfony/.env
 U=$(grep -E "^DATABASE_USER=" $ENV | cut -d= -f2- | tr -d "\"'"'"'")
 P=$(grep -E "^DATABASE_PASSWORD=" $ENV | cut -d= -f2- | tr -d "\"'"'"'")
 T=$(grep -E "^DATABASE_TNS_NAME=" $ENV | cut -d= -f2- | tr -d "\"'"'"'")

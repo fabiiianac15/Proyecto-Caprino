@@ -1,0 +1,6 @@
+# Capriva: copia diaria de las fotos nuevas o cambiadas en Oracle (tabla FOTO_RESPALDO)
+# Va en /etc/cron.d/capriva-respaldo-fotos (permisos 644, dueño root).
+# 08:00 UTC = 3:00 a. m. en Colombia. El resultado queda en /var/log/capriva-respaldo-fotos.log
+# (crear antes: sudo touch /var/log/capriva-respaldo-fotos.log && sudo chown www-data /var/log/capriva-respaldo-fotos.log)
+SHELL=/bin/bash
+0 8 * * * www-data cd /var/www/caprino-nuevo/backend-symfony && TNS_ADMIN=/Caprino-Wallet php8.5 -d memory_limit=512M bin/console app:respaldar-fotos --env=prod >> /var/log/capriva-respaldo-fotos.log 2>&1
