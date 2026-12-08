@@ -424,7 +424,9 @@ La carpeta de subidas (`var/uploads` o `APP_UPLOADS_DIR`) y `public/uploads/anim
 - [x] Copia diaria de las fotos en Oracle a las 3 a. m. (`config/cron-capriva-respaldo-fotos`).
 - [ ] Limitar los intentos fallidos de inicio de sesión.
 - [ ] Cambiar la contraseña de la base y `JWT_SECRET`: aparecen en el historial del repositorio.
-- [ ] Activar el firewall (ufw) y aplicar las actualizaciones de Ubuntu en el servidor.
+- [x] Firewall (ufw) activo: solo 22, 80 y 443. Actualizaciones de Ubuntu instaladas el 8 de diciembre de 2026.
+- [ ] Reiniciar el servidor en un momento sin usuarios (~1 min fuera de línea) para cargar el kernel nuevo y los servicios que quedaron pendientes (IA, Ollama, SSH).
+- [ ] Respaldo completo de la base Oracle fuera de Oracle Cloud (Data Pump semanal a un bucket y copia al servidor y al PC).
 - [ ] Compilar la APK con `https://capriva.duckdns.org/api`. Cuando todos la tengan, cerrar `/api/` y `/uploads/` por la IP y subir HSTS a un año.
 - [ ] Mover las fotos de las cabras a `/var/www/caprino-datos` y retirar la versión anterior (PHP 8.2).
 - [ ] Pasar la app móvil a Capacitor 9 (exige JDK 21 y otro plugin para leer el QR).

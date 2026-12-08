@@ -14,6 +14,7 @@
 | Servicio ML | systemd `caprino-ml`, `127.0.0.1:8001`, código en `/var/www/caprino-nuevo/ml-service` |
 | IA generativa | systemd `ollama`, `127.0.0.1:11434`, modelo `qwen2.5:1.5b-instruct` |
 | Base de datos | Oracle Autonomous (wallet en `/Caprino-Wallet`) |
+| Firewall | `ufw` activo: entra solo SSH (22), HTTP (80) y HTTPS (443); la IA y Ollama solo escuchan dentro del servidor |
 | Certificado | Let's Encrypt con certbot (webroot `/var/www/certbot`), se renueva solo y recarga nginx |
 
 ## Versión anterior y cómo volver a ella
