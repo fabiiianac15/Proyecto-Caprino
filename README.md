@@ -421,7 +421,7 @@ La carpeta de subidas (`var/uploads` o `APP_UPLOADS_DIR`) y `public/uploads/anim
 
 ## Pendiente
 
-- [ ] Programar la copia diaria de las fotos en el servidor (`config/cron-capriva-respaldo-fotos`).
+- [x] Copia diaria de las fotos en Oracle a las 3 a. m. (`config/cron-capriva-respaldo-fotos`).
 - [ ] Limitar los intentos fallidos de inicio de sesión.
 - [ ] Cambiar la contraseña de la base y `JWT_SECRET`: aparecen en el historial del repositorio.
 - [ ] Activar el firewall (ufw) y aplicar las actualizaciones de Ubuntu en el servidor.

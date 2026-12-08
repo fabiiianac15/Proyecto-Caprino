@@ -65,8 +65,8 @@ Las fotos borradas del disco se quedan en el respaldo; `app:respaldar-fotos --li
 nuevo basta con instalar la API, apuntar `APP_UPLOADS_DIR` y correr `app:restaurar-fotos`.
 
 La primera copia (529 fotos, 112 MB) se hizo el 8 de diciembre de 2026 y se comprobó restaurándola completa en
-carpetas vacías. Para que sea diaria hay que programarla con cron (`config/cron-capriva-respaldo-fotos` →
-`/etc/cron.d/capriva-respaldo-fotos`).
+carpetas vacías. Se repite sola todos los días a las 3 a. m. (hora de Colombia) con cron (`config/cron-capriva-respaldo-fotos` →
+`/etc/cron.d/capriva-respaldo-fotos`); el resultado queda en `/var/log/capriva-respaldo-fotos.log`.
 
 ## Configuración del servidor (`config/`)
 
