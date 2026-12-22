@@ -842,6 +842,8 @@ Al lado aparece qué tan confiable es el resultado (alta, media o baja) y una re
 
 **Alertas.** Avisos en amarillo o rojo, como un ancestro repetido o una hembra muy joven.
 
+**Etapa según sus medidas.** Si el animal tiene clasificación lineal con medidas, el sistema estima si parece de levante, de transición o adulto. Cuando no hay edad registrada, pide confirmarla antes de cruzar. Es un aviso experimental: no cambia el puntaje ni autoriza la monta.
+
 **Árbol genealógico de la futura cría.** Muestra cómo sería el árbol del cabrito. Los ancestros que aparecen por los dos lados (el del padre y el de la madre) se pintan en ámbar: son la causa de la consanguinidad.
 
 **Producción de leche esperada.** Una franja que muestra el rango probable (con 80 % de probabilidad) frente al promedio del rebaño, y el valor genético del macho y de la hembra con su confiabilidad. La confiabilidad sube con más registros de leche del animal, de sus hijas y de sus padres.
@@ -865,6 +867,14 @@ En la portada del módulo hay un panel que explica de dónde aprende el sistema 
 El panel muestra cuántos partos reales se usaron, qué tan bien acierta y si hay partos nuevos que el modelo todavía no conoce. En ese caso, una persona con rol de administrador, zootecnista o veterinario debe hacer clic en **Reentrenar con los datos de la granja**. Conviene hacerlo cada vez que se acumulen varios partos nuevos.
 
 Ningún modelo acierta al 100 %: cada preñez tiene un componente de azar. La consanguinidad y los valores genéticos, en cambio, se calculan de forma exacta con el pedigrí y la producción.
+
+### La etapa de la cabra según sus medidas
+
+Debajo del panel de partos está el del estimador de etapa. Aprende de las medidas de la clasificación lineal. Con **Ver la matriz de confusión** se abre una tabla: cada fila es la etapa real y cada columna, la que dijo el modelo. Los aciertos están en la diagonal.
+
+Un administrador, zootecnista o veterinario puede hacer clic en **Reentrenar con las medidas de la granja** cuando haya evaluaciones nuevas.
+
+La categoría lineal de los animales evaluados con 12 meses o menos no cuenta al comparar cruces, porque las medidas de referencia son de animales adultos.
 
 Si aparece el mensaje "El servicio de inteligencia artificial no está encendido", el árbol funciona igual, pero la evaluación de cruces no. Avise al administrador.
 
@@ -940,6 +950,8 @@ En la parte de abajo hay una barra fija que se actualiza mientras califica. Mues
 | Alto | 75 % o más. |
 | Medio | 50 % o más. |
 | Bajo | Menos de 50 %. |
+
+Mientras falten indicadores, el sistema muestra entre qué valores puede quedar el resultado (por ejemplo, entre 32,9 y 84 %). La clasificación aparece al terminar.
 
 ### Guardar
 

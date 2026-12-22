@@ -378,6 +378,50 @@ class GenealogiaController extends AbstractController
         return $this->json($res['data']);
     }
 
+    // ─────────────────────────────────────────────────────────────────────────
+    // Etapa de desarrollo estimada con las medidas de la clasificación lineal.
+    // Experimental: avisa y pide confirmar; no escribe la fecha de nacimiento.
+    // ─────────────────────────────────────────────────────────────────────────
+    #[Route('/etapa/modelo', name: 'api_genealogia_etapa_modelo', methods: ['GET'])]
+    public function etapaModelo(): JsonResponse
+    {
+        $res = $this->ml->etapaModelo();
+        return $this->json($res['ok'] ? ['disponible' => true] + $res['data'] : ['disponible' => false]);
+    }
+
+    #[Route('/etapa/{id}', name: 'api_genealogia_etapa', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function etapa(int $id, Request $request): JsonResponse
+    {
+        $idEval = $request->query->getInt('evaluacion') ?: null;
+        $res    = $this->ml->etapa($this->rebano->instantanea(), $id, $idEval);
+        return $res['ok'] ? $this->json($res['data']) : $this->errorMl($res);
+    }
+
+    #[Route('/etapa/entrenar', name: 'api_genealogia_etapa_entrenar', methods: ['POST'])]
+    public function entrenarEtapa(): JsonResponse
+    {
+        if (!$this->isGranted('ROLE_ADMIN') && !$this->isGranted('ROLE_ZOOTECNISTA') && !$this->isGranted('ROLE_VETERINARIO')) {
+            return $this->json(['error' => 'Solo administradores, zootecnistas o veterinarios pueden reentrenar el modelo.'],
+                Response::HTTP_FORBIDDEN);
+        }
+        $res = $this->ml->etapaEntrenar($this->rebano->instantanea());
+        if (!$res['ok']) {
+            return $this->errorMl($res);
+        }
+        try {
+            $m = $res['data']['metricas'] ?? [];
+            $this->auditoria->registrar(
+                tabla: 'MODELO_ML',
+                operacion: 'ACTUALIZAR',
+                idRegistro: null,
+                descripcion: 'Reentrenamiento del estimador de etapa: ' . ($m['aciertos'] ?? 0) . ' de ' . ($m['n'] ?? 0) . ' aciertos',
+                datosNuevos: ['matriz' => $m['matriz'] ?? null],
+            );
+        } catch (\Throwable) {}
+
+        return $this->json(['disponible' => true] + $res['data']);
+    }
+
     // ─── Helpers privados ────────────────────────────────────────────────────
 
     /** Lee y valida el par macho/hembra del cuerpo de la petición. */

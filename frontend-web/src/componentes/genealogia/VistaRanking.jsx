@@ -28,6 +28,14 @@ const TooltipPunto = ({ active, payload }) => {
   );
 };
 
+/** Aviso de edad: muy joven según lo registrado, o sin edad y por confirmar. */
+const AvisoEdad = ({ alertas = [], idAnimal }) => {
+  const suyas = alertas.filter((x) => x.animal === idAnimal);
+  const a = suyas.find((x) => x.tipo === 'edad') || suyas.find((x) => x.tipo === 'etapa');
+  if (!a) return null;
+  return <span title={a.texto} className="text-xs text-amber-700 inline-flex items-center gap-1"><AlertTriangle className="w-3 h-3" /> {a.tipo === 'edad' ? 'Muy joven para la monta' : 'Confirmar la edad'}</span>;
+};
+
 const Podio = ({ fila, puesto, onVer }) => {
   const c = fila.candidato;
   const colores = ['from-amber-400 to-amber-500', 'from-gray-300 to-gray-400', 'from-orange-300 to-orange-400'];
@@ -48,6 +56,7 @@ const Podio = ({ fila, puesto, onVer }) => {
         <div><p className="text-[10px] text-gray-400">Leche hija</p><p className="text-sm font-bold text-gray-700">{fila.lecheHija != null ? `${fila.lecheHija} L` : '—'}</p></div>
         <div><p className="text-[10px] text-gray-400">Consang.</p><p className="text-sm font-bold text-gray-700">{pct(fila.coi)}</p></div>
       </div>
+      <div className="mt-2"><AvisoEdad alertas={fila.alertas} idAnimal={c.id} /></div>
       {!fila.disponible && <p className="text-[11px] text-amber-700 mt-3 flex items-center gap-1"><AlertTriangle className="w-3 h-3" /> No disponible ahora</p>}
       <p className="text-xs font-semibold text-teal-700 mt-3 flex items-center gap-1">Ver el cruce completo <ChevronRight className="w-3.5 h-3.5" /></p>
     </button>
@@ -152,6 +161,9 @@ const VistaRanking = ({ animal1, onVolver, onVerCruce }) => {
       {filas.length > 0 && (
         <div className={`space-y-5 transition-opacity ${cargando ? 'opacity-50' : ''}`}>
           <div>
+            {ranking.ranking[0]?.alertas.filter((x) => x.animal === animal1.id).map((x) => (
+              <p key={x.tipo} className="mb-4 flex items-start gap-2.5 rounded-xl border px-4 py-3 text-sm bg-amber-50 border-amber-200 text-amber-800"><AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" /> {x.texto}</p>
+            ))}
             <h3 className="text-sm font-bold text-gray-700 mb-3 flex items-center gap-2"><Trophy className="w-4 h-4 text-amber-500" /> Las mejores opciones ({ranking.total} {ranking.total === 1 ? sexoObjetivo.slice(0, -1) : sexoObjetivo} cumple{ranking.total === 1 ? '' : 'n'} los filtros)</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {filas.slice(0, 3).map((f, i) => <Podio key={f.candidato.id} fila={f} puesto={i} onVer={() => onVerCruce(f.candidato)} />)}
@@ -183,6 +195,7 @@ const VistaRanking = ({ animal1, onVolver, onVerCruce }) => {
                           <p className="text-[11px] text-gray-400 flex items-center gap-1.5">
                             {f.candidato.raza || 'raza ?'}
                             {f.disponible ? <CheckCircle2 className="w-3 h-3 text-emerald-500" /> : <span className="text-amber-600 flex items-center gap-0.5"><AlertTriangle className="w-3 h-3" /> no disponible</span>}
+                            <AvisoEdad alertas={f.alertas} idAnimal={f.candidato.id} />
                           </p>
                         </td>
                         <td className="py-2.5">

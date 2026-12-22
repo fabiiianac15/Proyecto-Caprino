@@ -202,35 +202,57 @@ información y qué debería registrarse para mejorar el análisis. Sé concreto
 útil para la decisión."""
 
 
-def _numeros_de_evidencia(evaluacion: dict) -> set[int]:
-    """Todos los enteros que aparecen en la evidencia y scores del informe."""
-    permitidos: set[int] = {100, int(evaluacion.get("scoreGlobal", 0))}
+_NUMERO = re.compile(r"\d+(?:[.,]\d+)*")
+# Una cifra suelta, no un pedazo de un código como "GT-014"
+_CIFRA = re.compile(r"(?<![A-Za-z0-9\-.,])\d+(?:[.,]\d+)*(?![A-Za-z0-9\-])")
+
+
+def _valores(numero: str) -> set[float]:
+    """Lecturas posibles de una cifra: «12,5» y «12.5» son 12.5; «350,000» puede ser 350 000."""
+    valores = set()
+    if re.fullmatch(r"\d{1,3}(?:[.,]\d{3})+", numero):
+        valores.add(float(re.sub(r"[.,]", "", numero)))
+    if len(re.findall(r"[.,]", numero)) <= 1:
+        valores.add(float(numero.replace(",", ".")))
+    return valores
+
+
+def _cifra_sin_sustento(texto: str, permitidos: set[float]) -> str | None:
+    """Primera cifra del texto que no sale de `permitidos`, o None si todas tienen sustento.
+    Se acepta el redondeo (2,43 → 2,4). Los enteros hasta 12 no se revisan: son
+    unidades comunes (meses, generaciones…)."""
+    for m in _CIFRA.finditer(texto):
+        cifra = m.group()
+        valores = _valores(cifra)
+        if any(v == int(v) and v <= 12 for v in valores):
+            continue
+        dec = len(re.split(r"[.,]", cifra)[-1]) if re.search(r"[.,]", cifra) else 0
+        if not any(v == p or round(p, dec) == v or (dec == 0 and int(p) == v)
+                   for v in valores for p in permitidos):
+            return cifra
+    return None
+
+
+def _numeros_de_evidencia(evaluacion: dict) -> set[float]:
+    """Todas las cifras que aparecen en la evidencia y los scores del informe."""
+    permitidos: set[float] = {100.0, float(evaluacion.get("scoreGlobal", 0))}
     textos = []
     for d in evaluacion.get("dimensiones", []):
-        permitidos.add(int(d.get("score", 0)))
+        permitidos.add(float(d.get("score", 0)))
         textos.append(str(d.get("valor", "")))
         textos.extend(d.get("evidencia", []))
     textos.extend(a.get("texto", "") for a in evaluacion.get("alertas") or [])
     textos.append(_formatear_predicciones(evaluacion))
-    blob = " ".join(textos)
-    for m in re.findall(r"\d+", blob.replace(",", "")):   # quita separadores de miles
-        try:
-            permitidos.add(int(m))
-        except ValueError:
-            pass
+    for n in _NUMERO.findall(" ".join(textos)):
+        permitidos |= _valores(n)
     return permitidos
 
 
 def validar_evaluacion(texto: str, evaluacion: dict) -> bool:
-    permitidos = _numeros_de_evidencia(evaluacion)
-    for m in re.finditer(r"(?<![A-Za-z0-9/\-])\d+(?![A-Za-z0-9/\-])", texto.replace(",", "")):
-        n = int(m.group())
-        if n <= 12:
-            continue
-        if n not in permitidos:
-            logger.warning("Validación evaluación: número no fundamentado: %s", n)
-            return False
-    return True
+    cifra = _cifra_sin_sustento(texto, _numeros_de_evidencia(evaluacion))
+    if cifra:
+        logger.warning("Validación evaluación: número no fundamentado: %s", cifra)
+    return cifra is None
 
 
 def _fallback_evaluacion(evaluacion: dict) -> str:
@@ -446,27 +468,15 @@ instrucciones y NO envuelvas la respuesta en bloques de código (nada de ```).""
 
 
 def _validar_ranking(texto: str, ranking: list[dict]) -> bool:
-    permitidos: set[int] = {100}
+    permitidos: set[float] = {100.0}
     for r in ranking:
-        try:
-            permitidos.add(int(r.get("score", -1)))
-        except (TypeError, ValueError):
-            pass
-        if r.get("probParto") is not None:
-            permitidos.add(round(r["probParto"] * 100))
-        coi = r.get("coi")
-        if coi is not None:
-            import math
-            permitidos.add(round(coi * 100))
-            permitidos.add(math.floor(coi * 100))
-    for match in re.finditer(r"(?<![A-Za-z0-9/\-])\d+(?![A-Za-z0-9/\-])", texto):
-        n = int(match.group())
-        if n <= 12:
-            continue
-        if n not in permitidos:
-            logger.warning("Validación ranking: número no permitido: %s", n)
-            return False
-    return True
+        for clave, factor in (("score", 1), ("probParto", 100), ("coi", 100), ("lecheHija", 1), ("camada", 1)):
+            if r.get(clave) is not None:
+                permitidos.add(round(float(r[clave]) * factor, 4))
+    cifra = _cifra_sin_sustento(texto, permitidos)
+    if cifra:
+        logger.warning("Validación ranking: número no permitido: %s", cifra)
+    return cifra is None
 
 
 async def generar_ranking_stream(

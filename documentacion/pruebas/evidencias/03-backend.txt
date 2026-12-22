@@ -1,0 +1,47 @@
+PHPUnit 13.5.2 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.5.13
+Configuration: /home/whoami/Escritorio/Universidad/Proyecto-Caprino/backend-symfony/phpunit.dist.xml
+
+
+[PS-01] rutas revisadas sin token: 82; abiertas: 0
+.............................                                     29 / 29 (100%)
+
+Time: 00:01.117, Memory: 16.00 MB
+
+Acceso (App\Tests\Seguridad\Acceso)
+ ✔ Ninguna ruta de la api responde sin token
+ ✔ Token falso se rechaza with data set "basura"
+ ✔ Token falso se rechaza with data set "sin firma (alg none)"
+ ✔ Token falso se rechaza with data set "firmado con otra clave"
+ ✔ Token falso se rechaza with data set "vencido"
+ ✔ Usuarios y auditoria solo para el administrador
+ ✔ Cuenta desactivada no entra
+
+Bienestar Service (App\Tests\Unidad\BienestarService)
+ ✔ Pondera los tres grupos
+ ✔ Lo que no aplica no baja el puntaje
+ ✔ Sin indicadores da cero
+ ✔ Clasificacion with data set #0
+ ✔ Clasificacion with data set #1
+ ✔ Clasificacion with data set #2
+ ✔ Clasificacion with data set #3
+ ✔ Clasificacion with data set #4
+ ✔ Clasificacion with data set #5
+ ✔ Clasificacion with data set #6
+
+Clasificacion Lineal Service (App\Tests\Unidad\ClasificacionLinealService)
+ ✔ Todos los rasgos iguales with data set #0
+ ✔ Todos los rasgos iguales with data set #1
+ ✔ Todos los rasgos iguales with data set #2
+ ✔ Puntos propios del rasgo y rasgo desconocido
+ ✔ Categorias with data set #0
+ ✔ Categorias with data set #1
+ ✔ Categorias with data set #2
+ ✔ Categorias with data set #3
+ ✔ Categorias with data set #4
+ ✔ Categorias with data set #5
+ ✔ Categorias with data set #6
+ ✔ Indices zoometricos
+
+OK (29 tests, 40 assertions)

@@ -107,12 +107,26 @@ class RebanoService
               WHERE fecha_evaluacion >= ADD_MONTHS(SYSDATE, -36)"
         ));
 
+        // Medidas en cm de cada clasificación lineal: con ellas se estima la etapa (ml-service/etapa.py)
+        $medidas = [];
+        foreach ($c->fetchAllAssociative(
+            'SELECT m.id_evaluacion, c.codigo, m.valor
+               FROM EVAL_LINEAL_MEDIDA m JOIN CLASIF_MEDIDA_CAT c ON c.id_medida = m.id_medida
+              WHERE m.valor IS NOT NULL ORDER BY m.id_evaluacion, c.codigo'
+        ) as $m) {
+            $medidas[(int) $m['ID_EVALUACION']][$m['CODIGO']] = (float) $m['VALOR'];
+        }
+
         $lineal = array_map(fn ($r) => [
             'id' => (int) $r['ID_ANIMAL'], 'fecha' => $r['F'],
+            'eval'       => (int) $r['ID_EVALUACION'],
+            'edad_meses' => $r['EDAD_MESES'] !== null ? (float) $r['EDAD_MESES'] : null,
+            'medidas'    => (object) ($medidas[(int) $r['ID_EVALUACION']] ?? []),
             'punt_final' => $r['PUNT_FINAL'] !== null ? (float) $r['PUNT_FINAL'] : null,
             'mamario'    => $r['PUNT_MAMARIO'] !== null ? (float) $r['PUNT_MAMARIO'] : null,
         ], $c->fetchAllAssociative(
-            "SELECT id_animal, punt_final, punt_mamario, TO_CHAR(fecha_evaluacion, 'YYYY-MM-DD') AS f
+            "SELECT id_evaluacion, id_animal, edad_meses, punt_final, punt_mamario,
+                    TO_CHAR(fecha_evaluacion, 'YYYY-MM-DD') AS f
                FROM EVALUACION_LINEAL"
         ));
 

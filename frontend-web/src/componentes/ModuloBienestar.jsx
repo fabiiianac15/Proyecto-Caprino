@@ -6,9 +6,10 @@ import {
 } from 'lucide-react';
 import { bienestarAPI } from '../servicios/caprino-api';
 import ControlLetra from './ControlLetra';
+import RangoBienestar from './RangoBienestar';
 import {
   TABLA_MUESTRA, filaTabla, muestraMinima, GRUPOS_EDAD, repartirMuestra, sortearMuestra,
-  ESTADOS_DOC, DOCUMENTOS_ICA, docVacio, avisosDoc, TABLA_CLASIFICACION, clasificar,
+  ESTADOS_DOC, DOCUMENTOS_ICA, docVacio, avisosDoc, TABLA_CLASIFICACION, clasificar, rangoPuntaje,
 } from '../utilidades/meba';
 
 // Campos y textos con letra cómoda de leer en el campo
@@ -155,7 +156,11 @@ const calcular = (catalogo, valores, rspp, asi) => {
     const v = valores[ind.idIndicador];
     return v && v.aplica && v.puntaje != null && v.puntaje < 100;
   });
-  return { prom, total, clasificacion: clasificar(total, rspp, asi), pendientes, sinCalificar };
+  const rango = rangoPuntaje(catalogo.map((ind) => {
+    const v = valores[ind.idIndicador];
+    return { tipoMedida: ind.tipoMedida, puntaje: v?.puntaje ?? null, aplica: !!v?.aplica };
+  }), rspp, asi);
+  return { prom, total, clasificacion: clasificar(total, rspp, asi), pendientes, sinCalificar, rango };
 };
 
 // Imagen protegida: se descarga con el token y se muestra como blob.
@@ -616,7 +621,9 @@ const ModuloBienestar = () => {
                     {e.estado === 'BORRADOR'
                       ? <span className="px-3 py-1 rounded-full text-sm font-semibold border bg-gray-100 text-gray-700 border-gray-300">BORRADOR</span>
                       : <span className={`px-3 py-1 rounded-full text-sm font-semibold border ${COLOR_CLASIF[e.clasificacion] || ''}`}>{e.clasificacion}</span>}
-                    <span className="text-2xl font-bold text-gray-800">{e.puntTotal}%</span>
+                    {e.rango?.sinCalificar > 0
+                      ? <RangoBienestar rango={e.rango} compacto />
+                      : <span className="text-2xl font-bold text-gray-800">{e.puntTotal}%</span>}
                     {e.numFotos > 0 && <span className="text-sm text-gray-500 flex items-center gap-1"><Camera className="w-4 h-4" />{e.numFotos}</span>}
                   </div>
                   <p className="text-base text-gray-600 mt-1">{e.fechaEvaluacion?.slice(0, 10)} · {TIPOS_PRODUCTOR[e.tipoProductor]?.label || e.tipoProductor} · {e.numAnimales || '—'} cabras · muestra {e.tamanoMuestra ?? '—'}</p>
@@ -662,10 +669,12 @@ const ModuloBienestar = () => {
           <div className="flex items-start justify-between gap-4 flex-wrap">
             <div>
               <div className="flex items-center gap-2">
-                <span className={`px-4 py-1.5 rounded-full text-base font-bold border ${COLOR_CLASIF[detalle.clasificacion] || ''}`}>{detalle.clasificacion}</span>
+                {!(detalle.rango?.sinCalificar > 0) && <span className={`px-4 py-1.5 rounded-full text-base font-bold border ${COLOR_CLASIF[detalle.clasificacion] || ''}`}>{detalle.clasificacion}</span>}
                 {detalle.estado === 'BORRADOR' && <span className="px-3 py-1 rounded-full text-sm font-semibold border bg-gray-100 text-gray-700">BORRADOR</span>}
               </div>
-              <p className="text-4xl font-bold text-gray-800 mt-2">{detalle.puntTotal}%</p>
+              {detalle.rango?.sinCalificar > 0
+                ? <div className="mt-2 max-w-md"><RangoBienestar rango={detalle.rango} /></div>
+                : <p className="text-4xl font-bold text-gray-800 mt-2">{detalle.puntTotal}%</p>}
               <p className="text-base text-gray-600">{detalle.fechaEvaluacion?.slice(0, 10)} · {TIPOS_PRODUCTOR[detalle.tipoProductor]?.label || detalle.tipoProductor}</p>
               {detalle.evaluadores && <p className="text-base text-gray-600 mt-1 flex items-center gap-1"><Users className="w-4 h-4" /> {detalle.evaluadores}</p>}
             </div>
@@ -1258,7 +1267,7 @@ const ModuloBienestar = () => {
               <p className="text-lg font-bold text-gray-800 flex items-center gap-2"><Scale className="w-6 h-6 text-emerald-600" /> Cómo afectan a la clasificación</p>
               <div className="mt-3 grid sm:grid-cols-2 gap-3 text-base">
                 <div className="rounded-xl bg-gray-50 p-4">
-                  <p className="text-gray-600">Con lo marcado ahora</p>
+                  <p className="text-gray-600">Con lo calificado hasta ahora{resultado.sinCalificar > 0 && ' (incompleto)'}</p>
                   <p className="mt-1"><span className={`px-3 py-1 rounded-full font-bold border ${COLOR_CLASIF[resultado.clasificacion]}`}>{resultado.clasificacion}</span> <span className="ml-2 text-gray-700">({resultado.total} %)</span></p>
                 </div>
                 <div className="rounded-xl bg-gray-50 p-4">
@@ -1278,8 +1287,12 @@ const ModuloBienestar = () => {
               <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2"><Flag className="w-7 h-7 text-emerald-600" /> Resultado de la visita</h2>
               <div className="mt-4 grid md:grid-cols-2 gap-6 items-start">
                 <div>
-                  <p className="text-6xl font-extrabold text-gray-800">{resultado.total}<span className="text-3xl text-gray-400"> %</span></p>
-                  <span className={`inline-block mt-2 px-4 py-1.5 rounded-full text-lg font-bold border ${COLOR_CLASIF[resultado.clasificacion]}`}>{resultado.clasificacion}</span>
+                  {resultado.sinCalificar > 0 ? <RangoBienestar rango={resultado.rango} /> : (
+                    <>
+                      <p className="text-6xl font-extrabold text-gray-800">{resultado.total}<span className="text-3xl text-gray-400"> %</span></p>
+                      <span className={`inline-block mt-2 px-4 py-1.5 rounded-full text-lg font-bold border ${COLOR_CLASIF[resultado.clasificacion]}`}>{resultado.clasificacion}</span>
+                    </>
+                  )}
                   <div className="mt-4 space-y-2 text-base">
                     {GRUPOS.map((g) => (
                       <div key={g.key}>
@@ -1288,14 +1301,13 @@ const ModuloBienestar = () => {
                       </div>
                     ))}
                   </div>
-                  {resultado.sinCalificar > 0 && <p className="mt-3 text-base text-amber-800 flex items-center gap-1"><AlertTriangle className="w-5 h-5" /> Faltan {resultado.sinCalificar} punto(s) por calificar.</p>}
                   {resultado.total >= 90 && !(rsppVigente && asiVigente) && <p className="mt-2 text-base text-amber-800 flex items-center gap-1"><AlertTriangle className="w-5 h-5" /> Le falta RSPP o ASI vigente para "Excelente".</p>}
                 </div>
                 <table className="w-full text-base rounded-xl overflow-hidden border-2 border-gray-200">
                   <thead className="bg-gray-800 text-white"><tr><th className="text-left px-4 py-2.5">Nivel</th><th className="text-left px-4 py-2.5">Rango (Tabla 3 del ICA)</th></tr></thead>
                   <tbody>
                     {TABLA_CLASIFICACION.map((f) => (
-                      <tr key={f.nivel} className={f.nivel === resultado.clasificacion ? 'bg-emerald-50 font-bold' : 'bg-white'}>
+                      <tr key={f.nivel} className={!resultado.sinCalificar && f.nivel === resultado.clasificacion ? 'bg-emerald-50 font-bold' : 'bg-white'}>
                         <td className="px-4 py-2.5"><span className={`px-2.5 py-0.5 rounded-full border text-sm ${COLOR_CLASIF[f.nivel]}`}>{f.nivel}</span></td>
                         <td className="px-4 py-2.5">{f.rango}</td>
                       </tr>
@@ -1336,8 +1348,12 @@ const ModuloBienestar = () => {
             )}
           </div>
           <div className="flex flex-col sm:flex-row items-center gap-0.5 sm:gap-3">
-            <span className="text-lg sm:text-2xl leading-none font-bold text-gray-800">{resultado.total}%</span>
-            <span className={`px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-xs sm:text-sm font-bold border ${COLOR_CLASIF[resultado.clasificacion]}`}>{resultado.clasificacion}</span>
+            {resultado.sinCalificar > 0 ? <RangoBienestar rango={resultado.rango} compacto /> : (
+              <>
+                <span className="text-lg sm:text-2xl leading-none font-bold text-gray-800">{resultado.total}%</span>
+                <span className={`px-2 sm:px-3 py-0.5 sm:py-1 rounded-full text-xs sm:text-sm font-bold border ${COLOR_CLASIF[resultado.clasificacion]}`}>{resultado.clasificacion}</span>
+              </>
+            )}
             {resultado.sinCalificar > 0 && <span className="text-base text-amber-700 hidden lg:inline">{resultado.sinCalificar} sin calificar</span>}
             {resultado.sinCalificar === 0 && resultado.pendientes.length === 0 && catalogo.length > 0 && <span className="text-base text-emerald-700 hidden md:flex items-center gap-1"><CheckCircle className="w-5 h-5" /> Todo en 100</span>}
           </div>

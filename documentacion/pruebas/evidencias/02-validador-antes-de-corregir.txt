@@ -1,0 +1,44 @@
+..F.F.FFFFFF                                                             [100%]
+=================================== FAILURES ===================================
+E   AssertionError: assert not True
+     +  where True = validar_evaluacion('El cruce obtuvo 83/100.', {'scoreGlobal': 63, 'clasificacion': 'Datos insuficientes', 'confianzaGlobal': 'baja', 'completitudDatos': 0.38, ...})
+ml-service/tests/test_ia_generativa.py:24: AssertionError: assert not True
+E   AssertionError: assert False
+     +  where False = validar_evaluacion('La cría tendría 12,5 % de consanguinidad.', {'scoreGlobal': 63, 'clasificacion': 'Datos insuficientes', 'confianzaGlobal': 'baja', 'completitudDatos': 0.38, ...})
+------------------------------ Captured log call -------------------------------
+WARNING  ia_generativa:ia_generativa.py:231 Validación evaluación: número no fundamentado: 125
+ml-service/tests/test_ia_generativa.py:32: AssertionError: assert False
+E   AssertionError: assert not True
+     +  where True = validar_evaluacion('Una hija daría 7.9 litros al día.', {'scoreGlobal': 63, 'clasificacion': 'Datos insuficientes', 'confianzaGlobal': 'baja', 'completitudDatos': 0.38, ...})
+ml-service/tests/test_ia_generativa.py:41: AssertionError: assert not True
+E   AssertionError: assert False
+     +  where False = validar_evaluacion('Produce unos 2,4 litros.', {'scoreGlobal': 63, 'clasificacion': 'Datos insuficientes', 'confianzaGlobal': 'baja', 'completitudDatos': 0.38, ...})
+------------------------------ Captured log call -------------------------------
+WARNING  ia_generativa:ia_generativa.py:231 Validación evaluación: número no fundamentado: 24
+ml-service/tests/test_ia_generativa.py:46: AssertionError: assert False
+E   AssertionError: assert False is True
+     +  where False = _validar_ranking('Tiene 71/100, 80 % de parto exitoso y 6,25 % de consanguinidad.', [{'score': 71, 'probParto': 0.804, 'coi': 0.0625, 'lecheHija': 2.35, ...}])
+------------------------------ Captured log call -------------------------------
+WARNING  ia_generativa:ia_generativa.py:467 Validación ranking: número no permitido: 25
+ml-service/tests/test_ia_generativa.py:57: AssertionError: assert False is True
+E   AssertionError: assert False is True
+     +  where False = _validar_ranking('Su hija daría 2.35 L/día.', [{'score': 71, 'probParto': 0.804, 'coi': 0.0625, 'lecheHija': 2.35, ...}])
+------------------------------ Captured log call -------------------------------
+WARNING  ia_generativa:ia_generativa.py:467 Validación ranking: número no permitido: 35
+ml-service/tests/test_ia_generativa.py:57: AssertionError: assert False is True
+E   AssertionError: assert True is False
+     +  where True = _validar_ranking('Tiene 83/100.', [{'score': 71, 'probParto': 0.804, 'coi': 0.0625, 'lecheHija': 2.35, ...}])
+ml-service/tests/test_ia_generativa.py:57: AssertionError: assert True is False
+E   AssertionError: assert True is False
+     +  where True = _validar_ranking('La consanguinidad es de 3,1 %.', [{'score': 71, 'probParto': 0.804, 'coi': 0.0625, 'lecheHija': 2.35, ...}])
+ml-service/tests/test_ia_generativa.py:57: AssertionError: assert True is False
+=========================== short test summary info ============================
+FAILED tests/test_ia_generativa.py::test_marca_un_puntaje_inventado - Asserti...
+FAILED tests/test_ia_generativa.py::test_acepta_la_coma_decimal_del_espanol
+FAILED tests/test_ia_generativa.py::test_marca_un_decimal_inventado - Asserti...
+FAILED tests/test_ia_generativa.py::test_acepta_el_redondeo - AssertionError:...
+FAILED tests/test_ia_generativa.py::test_validador_del_ranking[Tiene 71/100, 80 % de parto exitoso y 6,25 % de consanguinidad.-True]
+FAILED tests/test_ia_generativa.py::test_validador_del_ranking[Su hija dar\xeda 2.35 L/d\xeda.-True]
+FAILED tests/test_ia_generativa.py::test_validador_del_ranking[Tiene 83/100.-False]
+FAILED tests/test_ia_generativa.py::test_validador_del_ranking[La consanguinidad es de 3,1 %.-False]
+8 failed, 4 passed in 1.23s

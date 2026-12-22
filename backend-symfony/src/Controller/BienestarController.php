@@ -89,7 +89,27 @@ class BienestarController extends AbstractController
               ORDER BY e.fecha_evaluacion DESC, e.id_evaluacion DESC"
         );
 
-        return $this->json(['data' => array_map($this->mapCabecera(...), $rows), 'total' => count($rows)]);
+        $data      = array_map($this->mapCabecera(...), $rows);
+        $borrador  = array_column(array_filter($data, fn($e) => $e['estado'] === 'BORRADOR'), null, 'id');
+        $detalles  = [];
+        if ($borrador) {
+            foreach ($this->connection->fetchAllAssociative(
+                "SELECT d.id_evaluacion, d.puntaje, d.aplica, c.tipo_medida
+                   FROM EVAL_BIENESTAR_DETALLE d
+                   JOIN BIENESTAR_INDICADOR_CAT c ON d.id_indicador = c.id_indicador
+                   JOIN EVALUACION_BIENESTAR e ON e.id_evaluacion = d.id_evaluacion
+                  WHERE e.estado = 'BORRADOR'"
+            ) as $r) {
+                $detalles[(int) $r['ID_EVALUACION']][] = $this->mapPuntaje($r);
+            }
+        }
+        foreach ($data as &$e) {
+            $e['rango'] = isset($detalles[$e['id']])
+                ? $this->bienestar->rango($detalles[$e['id']], $e['tieneRspp'], $e['tieneAsi']) : null;
+        }
+        unset($e);
+
+        return $this->json(['data' => $data, 'total' => count($rows)]);
     }
 
     // ------------------------------------------------------------------
@@ -128,6 +148,8 @@ class BienestarController extends AbstractController
 
         $data = $this->mapCabecera($cab);
         $data['observaciones'] = $cab['OBSERVACIONES'];
+        $data['rango'] = $data['estado'] === 'BORRADOR'
+            ? $this->bienestar->rango(array_map($this->mapPuntaje(...), $det), $data['tieneRspp'], $data['tieneAsi']) : null;
         $data['detalle'] = array_map(fn($r) => [
             'idDetalle'   => (int) $r['ID_DETALLE'],
             'idIndicador' => (int) $r['ID_INDICADOR'],
@@ -715,6 +737,15 @@ class BienestarController extends AbstractController
             'vence'  => $r[$p . '_VENCE'] ?? null,
             'checks' => !empty($r[$p . '_CHECKS']) ? explode(',', $r[$p . '_CHECKS']) : [],
             'obs'    => $r[$p . '_OBS'] ?? null,
+        ];
+    }
+
+    private function mapPuntaje(array $r): array
+    {
+        return [
+            'tipoMedida' => $r['TIPO_MEDIDA'],
+            'puntaje'    => $r['PUNTAJE'] !== null ? (int) $r['PUNTAJE'] : null,
+            'aplica'     => (bool) $r['APLICA'],
         ];
     }
 

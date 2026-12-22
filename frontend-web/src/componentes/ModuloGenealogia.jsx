@@ -7,6 +7,7 @@ import VistaArbol from './genealogia/VistaArbol';
 import VistaCruce from './genealogia/VistaCruce';
 import VistaRanking from './genealogia/VistaRanking';
 import PanelModelo from './genealogia/PanelModelo';
+import PanelEtapa from './genealogia/PanelEtapa';
 import { edadTexto } from './genealogia/comun';
 
 const edadMeses = (f) => (f ? (Date.now() - new Date(f).getTime()) / (1000 * 60 * 60 * 24 * 30.44) : null);
@@ -73,6 +74,7 @@ const SelectorAnimal = ({ animales, cargando, onSeleccionar }) => {
       </div>
 
       <PanelModelo />
+      <PanelEtapa />
 
       <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex flex-col sm:flex-row gap-3 items-center">
         <div className="relative flex-1 w-full">
