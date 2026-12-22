@@ -192,8 +192,10 @@ class Pedigri:
             n_min = None
             for c1 in cm[anc]:
                 for c2 in ch[anc]:
-                    # Wright: los caminos solo pueden compartir al ancestro común
-                    if set(c1[:-1]) & set(c2[:-1]):
+                    # Wright: los caminos solo pueden compartir al ancestro común. El macho
+                    # y la hembra también son parte de su camino: si uno desciende del
+                    # otro, las vías que pasan por él no se cuentan dos veces.
+                    if ({macho, *c1} & {hembra, *c2}) - {anc}:
                         continue
                     n1 = 0 if c1 == (macho,) else len(c1)
                     n2 = 0 if c2 == (hembra,) else len(c2)

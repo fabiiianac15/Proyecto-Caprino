@@ -17,6 +17,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
+import etapa
 import modelo as ml
 import ia_generativa as ia
 import evaluador as evalmod
@@ -186,6 +187,38 @@ def entrenar(body: EntrenarInput) -> dict[str, Any]:
     _clf = ml.load_or_train()
     _CACHE.clear()
     return {"status": "reentrenado", "metricas": metrics}
+
+
+class EtapaInput(BaseModel):
+    rebano: dict
+    animal: int
+    evaluacion: int | None = None
+
+
+@app.get("/ml/etapa/modelo")
+def etapa_modelo() -> dict[str, Any]:
+    """Matriz de confusión y métricas del estimador de etapa."""
+    return etapa.estado()
+
+
+@app.post("/ml/etapa")
+def etapa_animal(body: EtapaInput) -> dict[str, Any]:
+    """Etapa de desarrollo de un animal según sus medidas (null si le faltan)."""
+    r = Rebano(body.rebano)
+    if not r.info(body.animal):
+        raise HTTPException(status_code=404, detail="Animal no encontrado en el rebaño")
+    return {"etapa": etapa.resumen(r, body.animal, body.evaluacion)}
+
+
+@app.post("/ml/etapa/entrenar")
+def etapa_entrenar(body: EntrenarInput) -> dict[str, Any]:
+    try:
+        m = etapa.entrenar(etapa.filas_rebano(Rebano(body.rebano)), "granja")
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    etapa.guardar(m)
+    _CACHE.clear()
+    return etapa.estado()
 
 
 @app.post("/ml/analisis-ia")

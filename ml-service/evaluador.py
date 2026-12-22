@@ -24,6 +24,7 @@ from typing import Any
 
 import numpy as np
 
+import etapa
 import modelo as ml
 from genetica import prediccion_cria
 from rebano import Rebano, features_cruce, vector
@@ -256,13 +257,13 @@ def _dim_hereditario(c: Contexto, macho: int, hembra: int, f: float) -> dict:
 
 def _dim_aptitud(c: Contexto, macho: int, hembra: int, hh: dict, alertas: list) -> dict:
     r, hoy = c.r, c.r.fecha_ref
-    em, eh = r.edad_meses(macho, hoy), r.edad_meses(hembra, hoy)
+    (em, fm), (eh, fh) = r.edad_conocida(macho, hoy), r.edad_conocida(hembra, hoy)
     cc = r.cc_hasta(hembra, hoy)
     score, ev = 75, []
     if em is not None:
         if em < 8:
             score -= 35; ev.append(f"Macho de {round(em)} meses: aún no tiene la edad mínima para servir (~8 meses).")
-            alertas.append({"tipo": "edad", "nivel": "alto", "texto": f"El macho tiene {round(em)} meses: es muy joven para servir."})
+            alertas.append({"tipo": "edad", "nivel": "alto", "animal": macho, "texto": f"El macho tiene {round(em)} meses: es muy joven para servir."})
         elif em > 96:
             score -= 12; ev.append(f"Macho de {round(em)} meses: edad avanzada.")
         else:
@@ -270,7 +271,7 @@ def _dim_aptitud(c: Contexto, macho: int, hembra: int, hh: dict, alertas: list) 
     if eh is not None:
         if eh < 7:
             score -= 40; ev.append(f"Hembra de {round(eh)} meses: aún no tiene la edad mínima (~7-8 meses y buen peso).")
-            alertas.append({"tipo": "edad", "nivel": "alto", "texto": f"La hembra tiene {round(eh)} meses: es muy joven para preñarla."})
+            alertas.append({"tipo": "edad", "nivel": "alto", "animal": hembra, "texto": f"La hembra tiene {round(eh)} meses: es muy joven para preñarla."})
         elif eh > 96:
             score -= 12; ev.append(f"Hembra de {round(eh)} meses: edad avanzada para la gestación.")
         else:
@@ -292,10 +293,19 @@ def _dim_aptitud(c: Contexto, macho: int, hembra: int, hh: dict, alertas: list) 
         score -= 50
         ev.append(estado["motivo"])
         alertas.append({"tipo": "disponibilidad", "nivel": "alto", "texto": "La hembra no está disponible ahora: " + estado["motivo"]})
+    if "anotada" in (fm, fh):
+        ev.append("Sin fecha de nacimiento: se usó la edad anotada en la clasificación lineal.")
+    # Sin ninguna edad, las medidas dan una pista. Solo avisa: no cambia el puntaje.
+    for quien, a, meses in (("El macho", macho, em), ("La hembra", hembra, eh)):
+        e = etapa.resumen(r, a) if meses is None else None
+        if e:
+            ev.append(f"{quien} no tiene edad registrada. Por sus medidas parece de la etapa {e['etapa']} (estimación experimental).")
+            if e["revisar"]:
+                alertas.append({"tipo": "etapa", "nivel": "medio", "animal": a, "texto": f"{quien} no tiene edad registrada. {e['mensaje']}"})
     if not ev:
         ev.append("Sin fecha de nacimiento ni condición corporal registradas.")
     score = _clamp(score)
-    confianza = "alta" if em is not None and eh is not None else "baja"
+    confianza = "alta" if fm == fh == "nacimiento" else "media" if fm and fh else "baja"
     nivel = "alta" if score >= 70 else "media" if score >= 50 else "baja"
     return {"id": "aptitud_reproductiva", "titulo": "Aptitud reproductiva actual", "valor": nivel.capitalize(),
             "score": score, "nivel": nivel, "confianza": confianza, "evidencia": ev}
@@ -303,7 +313,8 @@ def _dim_aptitud(c: Contexto, macho: int, hembra: int, hh: dict, alertas: list) 
 
 def _dim_conformacion(c: Contexto, macho: int, hembra: int) -> dict:
     r = c.r
-    lh = r.lineal_resumen(hembra)
+    comparable, motivo = r.lineal_comparable(hembra)
+    lh = r.lineal_resumen(hembra) if comparable else None
     lm = r.lineal_hijas(macho)
     vals, ev = [], []
     if lh:
@@ -313,10 +324,12 @@ def _dim_conformacion(c: Contexto, macho: int, hembra: int) -> dict:
     if lm:
         vals.append(lm["promedio"])
         ev.append(f"Hijas del macho evaluadas: {lm['n']}, con clasificación lineal media de {lm['promedio']}/100.")
+    if motivo:
+        ev.append(f"La clasificación lineal de la hembra no se tuvo en cuenta: {motivo} y las referencias son de adultas.")
     if not vals:
         return {"id": "conformacion", "titulo": "Conformación (clasificación lineal)", "valor": "Sin datos",
                 "score": 50, "nivel": "desconocido", "confianza": "sin_datos",
-                "evidencia": ["Ni la hembra ni las hijas del macho tienen clasificación lineal registrada."]}
+                "evidencia": ev or ["Ni la hembra ni las hijas del macho tienen clasificación lineal registrada."]}
     prom = sum(vals) / len(vals)
     confianza = "alta" if lh and lm and lm["n"] >= 3 else "media" if len(vals) == 2 or (lm and lm["n"] >= 3) else "baja"
     nivel = "excelente" if prom >= 90 else "buena" if prom >= 80 else "aceptable" if prom >= 70 else "regular"
@@ -478,6 +491,7 @@ def evaluar(c: Contexto, macho: int, hembra: int, detalle: bool = True,
         out["animales"] = {
             "macho": _resumen_animal(c, macho), "hembra": _resumen_animal(c, hembra),
         }
+        out["etapas"] = {"macho": etapa.resumen(r, macho), "hembra": etapa.resumen(r, hembra)}
     return out
 
 

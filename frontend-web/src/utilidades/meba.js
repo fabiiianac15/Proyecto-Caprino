@@ -171,3 +171,27 @@ export const clasificar = (total, rspp, asi) => {
   if (total >= 50) return 'MEDIO';
   return 'BAJO';
 };
+
+// ---------------------------------------------------------------
+// Evaluación incompleta: entre qué valores puede quedar el total
+// (mismo cálculo que BienestarService::rango del backend)
+// ---------------------------------------------------------------
+const PESOS_GRUPO = { RECURSOS: 0.35, ANIMAL: 0.55, GESTION: 0.10 };
+
+/** detalles: [{ tipoMedida, puntaje, aplica }]. El mínimo supone 0 en lo pendiente; el máximo, 100. */
+export const rangoPuntaje = (detalles, rspp, asi) => {
+  let min = 0, max = 0, peso = 0, sinCalificar = 0;
+  Object.entries(PESOS_GRUPO).forEach(([g, p]) => {
+    const del = detalles.filter((d) => d.aplica && d.tipoMedida === g);
+    if (!del.length) return;
+    const faltan = del.filter((d) => d.puntaje == null).length;
+    const suma = del.reduce((a, d) => a + (d.puntaje ?? 0), 0);
+    min += (p * suma) / del.length;
+    max += (p * (suma + 100 * faltan)) / del.length;
+    peso += p;
+    sinCalificar += faltan;
+  });
+  const r2 = (x) => (peso ? Math.round((x / peso) * 100) / 100 : 0);
+  const [minimo, maximo] = [r2(min), r2(max)];
+  return { sinCalificar, minimo, maximo, clasificacionMin: clasificar(minimo, rspp, asi), clasificacionMax: clasificar(maximo, rspp, asi) };
+};

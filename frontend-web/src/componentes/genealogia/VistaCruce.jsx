@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { apiHelpers } from '../../servicios/api';
 import ArbolHorizontal from './ArbolHorizontal';
+import { TarjetaEtapa } from './EtapaMedidas';
 import {
   pct, signo, edadTexto, hoyISO, cfgClasificacion, colorScore, barraScore, PillConfianza,
   BadgeClasificacion, IconoSexo, AnalisisIA, Tarjeta, FAVOR, CONTRA,
@@ -302,6 +303,14 @@ const Resultado = ({ ev }) => {
               <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" /> <span><b>{a.nivel === 'alto' ? 'Atención:' : 'Aviso:'}</b> {a.texto}</span>
             </div>
           ))}
+        </div>
+      )}
+
+      {/* Etapa de cada uno según las medidas de su clasificación lineal */}
+      {(ev.etapas?.macho || ev.etapas?.hembra) && (
+        <div className="grid md:grid-cols-2 gap-4">
+          <TarjetaEtapa etapa={ev.etapas.macho} quien="Macho" />
+          <TarjetaEtapa etapa={ev.etapas.hembra} quien="Hembra" />
         </div>
       )}
 

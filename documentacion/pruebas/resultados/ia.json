@@ -1,0 +1,290 @@
+{
+  "datos": "SIMULADOS",
+  "modelo": "ml-cruces-v2",
+  "E1_recupera_reglas": {
+    "conjuntos": 30,
+    "casos_por_conjunto": 1000,
+    "tasa_exito": 0.583,
+    "modelos": {
+      "bosque_aleatorio": {
+        "auc": {
+          "media": 0.6566,
+          "de": 0.0217,
+          "p2.5": 0.6174,
+          "p97.5": 0.6934
+        },
+        "brier": {
+          "media": 0.2264,
+          "de": 0.004,
+          "p2.5": 0.2201,
+          "p97.5": 0.2347
+        }
+      },
+      "regresion_logistica": {
+        "auc": {
+          "media": 0.6332,
+          "de": 0.0219,
+          "p2.5": 0.5938,
+          "p97.5": 0.6641
+        },
+        "brier": {
+          "media": 0.2294,
+          "de": 0.0049,
+          "p2.5": 0.2216,
+          "p97.5": 0.24
+        }
+      },
+      "tasa_media": {
+        "auc": {
+          "media": 0.5,
+          "de": 0.0,
+          "p2.5": 0.5,
+          "p97.5": 0.5
+        },
+        "brier": {
+          "media": 0.2432,
+          "de": 0.0026,
+          "p2.5": 0.2389,
+          "p97.5": 0.2479
+        }
+      },
+      "techo_teorico": {
+        "auc": {
+          "media": 0.722,
+          "de": 0.0159,
+          "p2.5": 0.6969,
+          "p97.5": 0.7453
+        },
+        "brier": {
+          "media": 0.2057,
+          "de": 0.0054,
+          "p2.5": 0.1971,
+          "p97.5": 0.2138
+        }
+      }
+    },
+    "calibracion": [
+      {
+        "desde": 0.2,
+        "n": 59,
+        "predicha": 0.282,
+        "observada": 0.153
+      },
+      {
+        "desde": 0.3,
+        "n": 999,
+        "predicha": 0.366,
+        "observada": 0.247
+      },
+      {
+        "desde": 0.4,
+        "n": 4029,
+        "predicha": 0.46,
+        "observada": 0.387
+      },
+      {
+        "desde": 0.5,
+        "n": 9819,
+        "predicha": 0.555,
+        "observada": 0.535
+      },
+      {
+        "desde": 0.6,
+        "n": 11431,
+        "predicha": 0.647,
+        "observada": 0.665
+      },
+      {
+        "desde": 0.7,
+        "n": 3597,
+        "predicha": 0.73,
+        "observada": 0.766
+      },
+      {
+        "desde": 0.8,
+        "n": 66,
+        "predicha": 0.812,
+        "observada": 0.879
+      }
+    ]
+  },
+  "E2_adaptacion": {
+    "repeticiones": 10,
+    "curva": [
+      {
+        "servicios_reales": 0,
+        "auc": {
+          "media": 0.6579,
+          "de": 0.013,
+          "p2.5": 0.6411,
+          "p97.5": 0.6768
+        },
+        "brier": {
+          "media": 0.2876,
+          "de": 0.0028,
+          "p2.5": 0.2848,
+          "p97.5": 0.2929
+        },
+        "brier_tasa_media": {
+          "media": 0.2988,
+          "de": 0.0022,
+          "p2.5": 0.2964,
+          "p97.5": 0.3015
+        }
+      },
+      {
+        "servicios_reales": 30,
+        "auc": {
+          "media": 0.6561,
+          "de": 0.0136,
+          "p2.5": 0.6375,
+          "p97.5": 0.6758
+        },
+        "brier": {
+          "media": 0.2145,
+          "de": 0.0181,
+          "p2.5": 0.1975,
+          "p97.5": 0.2495
+        },
+        "brier_tasa_media": {
+          "media": 0.2077,
+          "de": 0.0062,
+          "p2.5": 0.1984,
+          "p97.5": 0.215
+        }
+      },
+      {
+        "servicios_reales": 60,
+        "auc": {
+          "media": 0.6575,
+          "de": 0.0118,
+          "p2.5": 0.6395,
+          "p97.5": 0.6726
+        },
+        "brier": {
+          "media": 0.2023,
+          "de": 0.0065,
+          "p2.5": 0.1928,
+          "p97.5": 0.2093
+        },
+        "brier_tasa_media": {
+          "media": 0.2054,
+          "de": 0.0068,
+          "p2.5": 0.1973,
+          "p97.5": 0.217
+        }
+      },
+      {
+        "servicios_reales": 100,
+        "auc": {
+          "media": 0.6619,
+          "de": 0.0127,
+          "p2.5": 0.6481,
+          "p97.5": 0.6797
+        },
+        "brier": {
+          "media": 0.1988,
+          "de": 0.0059,
+          "p2.5": 0.1894,
+          "p97.5": 0.2071
+        },
+        "brier_tasa_media": {
+          "media": 0.2034,
+          "de": 0.0052,
+          "p2.5": 0.1964,
+          "p97.5": 0.2094
+        }
+      },
+      {
+        "servicios_reales": 200,
+        "auc": {
+          "media": 0.6646,
+          "de": 0.0161,
+          "p2.5": 0.6392,
+          "p97.5": 0.6869
+        },
+        "brier": {
+          "media": 0.1969,
+          "de": 0.0045,
+          "p2.5": 0.1881,
+          "p97.5": 0.2016
+        },
+        "brier_tasa_media": {
+          "media": 0.2033,
+          "de": 0.0056,
+          "p2.5": 0.1964,
+          "p97.5": 0.2096
+        }
+      },
+      {
+        "servicios_reales": 300,
+        "auc": {
+          "media": 0.6229,
+          "de": 0.0162,
+          "p2.5": 0.5978,
+          "p97.5": 0.6419
+        },
+        "brier": {
+          "media": 0.1972,
+          "de": 0.006,
+          "p2.5": 0.1884,
+          "p97.5": 0.2047
+        },
+        "brier_tasa_media": {
+          "media": 0.2026,
+          "de": 0.0054,
+          "p2.5": 0.1957,
+          "p97.5": 0.2089
+        }
+      },
+      {
+        "servicios_reales": 600,
+        "auc": {
+          "media": 0.6442,
+          "de": 0.0111,
+          "p2.5": 0.6261,
+          "p97.5": 0.6577
+        },
+        "brier": {
+          "media": 0.1931,
+          "de": 0.0045,
+          "p2.5": 0.1864,
+          "p97.5": 0.1982
+        },
+        "brier_tasa_media": {
+          "media": 0.2023,
+          "de": 0.0055,
+          "p2.5": 0.1955,
+          "p97.5": 0.2087
+        }
+      }
+    ]
+  },
+  "E3_blup": {
+    "rebanos": 30,
+    "animales": 190,
+    "h2": 0.3,
+    "t": 0.5,
+    "correlacion_con_valor_verdadero": {
+      "blup_hembras_con_datos": {
+        "media": 0.7145,
+        "de": 0.0641,
+        "p2.5": 0.6201,
+        "p97.5": 0.8347
+      },
+      "promedio_propio_hembras": {
+        "media": 0.6202,
+        "de": 0.0689,
+        "p2.5": 0.4893,
+        "p97.5": 0.7392
+      },
+      "blup_machos_sin_datos": {
+        "media": 0.4823,
+        "de": 0.1614,
+        "p2.5": 0.0925,
+        "p97.5": 0.7128
+      }
+    },
+    "rebanos_donde_blup_supera_al_promedio": 30
+  }
+}

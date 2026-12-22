@@ -110,3 +110,12 @@ Desktop.ini
 venv/
 .venv/
 __pycache__/
+
+# Pruebas
+.coverage
+__pycache__/
+/backend-symfony/.phpunit.cache/
+
+# Medidas reales de la granja: no publicarlas sin su autorización
+/ml-service/datos/
+/ml-service/modelo_etapa.json

@@ -1,0 +1,138 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0 -- ml-service/venv/bin/python
+rootdir: ml-service
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.16.0, platformdirs-4.14.9, cov-7.1.0
+collecting ... collected 104 items
+
+tests/test_api.py::test_salud PASSED                                     [  0%]
+tests/test_api.py::test_cruce PASSED                                     [  1%]
+tests/test_api.py::test_cruce_invalido[sexos al rev\xe9s] PASSED         [  2%]
+tests/test_api.py::test_cruce_invalido[no existe] PASSED                 [  3%]
+tests/test_api.py::test_cruce_invalido[mismo animal] PASSED              [  4%]
+tests/test_api.py::test_cuerpo_incompleto PASSED                         [  5%]
+tests/test_api.py::test_ranking PASSED                                   [  6%]
+tests/test_api.py::test_ranking_de_animal_inexistente PASSED             [  7%]
+tests/test_api.py::test_analisis_ia_sin_ollama_devuelve_el_informe PASSED [  8%]
+tests/test_api.py::test_entrenar_con_el_historial PASSED                 [  9%]
+tests/test_evaluador.py::test_los_pesos_suman_uno PASSED                 [ 10%]
+tests/test_evaluador.py::test_f_25_siempre_no_recomendado[hermanos] PASSED [ 11%]
+tests/test_evaluador.py::test_f_25_siempre_no_recomendado[padre-hija] PASSED [ 12%]
+tests/test_evaluador.py::test_f_25_siempre_no_recomendado[madre-hijo] PASSED [ 13%]
+tests/test_evaluador.py::test_medios_hermanos_nunca_recomendado PASSED   [ 14%]
+tests/test_evaluador.py::test_cruce_sin_parentesco_completo PASSED       [ 15%]
+tests/test_evaluador.py::test_animal_muy_joven_genera_alerta[hembra-2026-07-01-La hembra] PASSED [ 16%]
+tests/test_evaluador.py::test_animal_muy_joven_genera_alerta[macho-2026-06-01-El macho] PASSED [ 17%]
+tests/test_evaluador.py::test_prenada_no_esta_disponible PASSED          [ 18%]
+tests/test_evaluador.py::test_sin_datos_no_se_recomienda PASSED          [ 19%]
+tests/test_evaluador.py::test_ranking_ordenado_y_solo_activos_del_sexo_opuesto PASSED [ 20%]
+tests/test_evaluador.py::test_ranking_respeta_consanguinidad_maxima PASSED [ 21%]
+tests/test_evaluador.py::test_ranking_y_evaluacion_individual_coinciden PASSED [ 22%]
+tests/test_genetica.py::test_consanguinidad_valores_teoricos[sin parentesco] PASSED [ 23%]
+tests/test_genetica.py::test_consanguinidad_valores_teoricos[padre e hija] PASSED [ 24%]
+tests/test_genetica.py::test_consanguinidad_valores_teoricos[madre e hijo] PASSED [ 25%]
+tests/test_genetica.py::test_consanguinidad_valores_teoricos[hermanos completos] PASSED [ 25%]
+tests/test_genetica.py::test_consanguinidad_valores_teoricos[medios hermanos] PASSED [ 26%]
+tests/test_genetica.py::test_consanguinidad_valores_teoricos[abuelo y nieta] PASSED [ 27%]
+tests/test_genetica.py::test_consanguinidad_valores_teoricos[t\xedo y sobrina] PASSED [ 28%]
+tests/test_genetica.py::test_consanguinidad_valores_teoricos[primos hermanos] PASSED [ 29%]
+tests/test_genetica.py::test_consanguinidad_igual_a_matriz_de_henderson[0] PASSED [ 30%]
+tests/test_genetica.py::test_consanguinidad_igual_a_matriz_de_henderson[1] PASSED [ 31%]
+tests/test_genetica.py::test_consanguinidad_igual_a_matriz_de_henderson[2] PASSED [ 32%]
+tests/test_genetica.py::test_consanguinidad_igual_a_matriz_de_henderson[3] PASSED [ 33%]
+tests/test_genetica.py::test_consanguinidad_igual_a_matriz_de_henderson[4] PASSED [ 34%]
+tests/test_genetica.py::test_consanguinidad_igual_a_matriz_de_henderson[5] PASSED [ 35%]
+tests/test_genetica.py::test_consanguinidad_igual_a_matriz_de_henderson[6] PASSED [ 36%]
+tests/test_genetica.py::test_consanguinidad_igual_a_matriz_de_henderson[7] PASSED [ 37%]
+tests/test_genetica.py::test_consanguinidad_igual_a_matriz_de_henderson[8] PASSED [ 38%]
+tests/test_genetica.py::test_consanguinidad_igual_a_matriz_de_henderson[9] PASSED [ 39%]
+tests/test_genetica.py::test_consanguinidad_igual_a_matriz_de_henderson[10] PASSED [ 40%]
+tests/test_genetica.py::test_consanguinidad_igual_a_matriz_de_henderson[11] PASSED [ 41%]
+tests/test_genetica.py::test_consanguinidad_igual_a_matriz_de_henderson[12] PASSED [ 42%]
+tests/test_genetica.py::test_consanguinidad_igual_a_matriz_de_henderson[13] PASSED [ 43%]
+tests/test_genetica.py::test_consanguinidad_igual_a_matriz_de_henderson[14] PASSED [ 44%]
+tests/test_genetica.py::test_consanguinidad_igual_a_matriz_de_henderson[15] PASSED [ 45%]
+tests/test_genetica.py::test_consanguinidad_igual_a_matriz_de_henderson[16] PASSED [ 46%]
+tests/test_genetica.py::test_consanguinidad_igual_a_matriz_de_henderson[17] PASSED [ 47%]
+tests/test_genetica.py::test_consanguinidad_igual_a_matriz_de_henderson[18] PASSED [ 48%]
+tests/test_genetica.py::test_consanguinidad_igual_a_matriz_de_henderson[19] PASSED [ 49%]
+tests/test_genetica.py::test_aportes_de_ancestros_suman_la_consanguinidad[sin parentesco] PASSED [ 50%]
+tests/test_genetica.py::test_aportes_de_ancestros_suman_la_consanguinidad[padre e hija] PASSED [ 50%]
+tests/test_genetica.py::test_aportes_de_ancestros_suman_la_consanguinidad[madre e hijo] PASSED [ 51%]
+tests/test_genetica.py::test_aportes_de_ancestros_suman_la_consanguinidad[hermanos completos] PASSED [ 52%]
+tests/test_genetica.py::test_aportes_de_ancestros_suman_la_consanguinidad[medios hermanos] PASSED [ 53%]
+tests/test_genetica.py::test_aportes_de_ancestros_suman_la_consanguinidad[abuelo y nieta] PASSED [ 54%]
+tests/test_genetica.py::test_aportes_de_ancestros_suman_la_consanguinidad[t\xedo y sobrina] PASSED [ 55%]
+tests/test_genetica.py::test_aportes_de_ancestros_suman_la_consanguinidad[primos hermanos] PASSED [ 56%]
+tests/test_genetica.py::test_aportes_cuando_el_padre_tiene_padres_conocidos PASSED [ 57%]
+tests/test_genetica.py::test_aportes_suman_f_en_pedigries_aleatorios[0] PASSED [ 58%]
+tests/test_genetica.py::test_aportes_suman_f_en_pedigries_aleatorios[1] PASSED [ 59%]
+tests/test_genetica.py::test_aportes_suman_f_en_pedigries_aleatorios[2] PASSED [ 60%]
+tests/test_genetica.py::test_aportes_suman_f_en_pedigries_aleatorios[3] PASSED [ 61%]
+tests/test_genetica.py::test_aportes_suman_f_en_pedigries_aleatorios[4] PASSED [ 62%]
+tests/test_genetica.py::test_aportes_suman_f_en_pedigries_aleatorios[5] PASSED [ 63%]
+tests/test_genetica.py::test_aportes_suman_f_en_pedigries_aleatorios[6] PASSED [ 64%]
+tests/test_genetica.py::test_aportes_suman_f_en_pedigries_aleatorios[7] PASSED [ 65%]
+tests/test_genetica.py::test_aportes_suman_f_en_pedigries_aleatorios[8] PASSED [ 66%]
+tests/test_genetica.py::test_aportes_suman_f_en_pedigries_aleatorios[9] PASSED [ 67%]
+tests/test_genetica.py::test_ciclo_en_el_pedigri_no_bloquea PASSED       [ 68%]
+tests/test_genetica.py::test_padre_que_no_esta_en_el_rebano_se_toma_como_fundador PASSED [ 69%]
+tests/test_genetica.py::test_completitud_del_pedigri PASSED              [ 70%]
+tests/test_genetica.py::test_blup_contra_solucion_directa_gls PASSED     [ 71%]
+tests/test_genetica.py::test_blup_sin_registros_da_cero PASSED           [ 72%]
+tests/test_genetica.py::test_la_consanguinidad_resta_leche_esperada PASSED [ 73%]
+tests/test_ia_generativa.py::test_acepta_cifras_del_informe PASSED       [ 74%]
+tests/test_ia_generativa.py::test_marca_una_cifra_inventada PASSED       [ 75%]
+tests/test_ia_generativa.py::test_marca_un_puntaje_inventado PASSED      [ 75%]
+tests/test_ia_generativa.py::test_no_confunde_el_codigo_de_la_chapeta PASSED [ 76%]
+tests/test_ia_generativa.py::test_acepta_la_coma_decimal_del_espanol PASSED [ 77%]
+tests/test_ia_generativa.py::test_acepta_separador_de_miles PASSED       [ 78%]
+tests/test_ia_generativa.py::test_marca_un_decimal_inventado PASSED      [ 79%]
+tests/test_ia_generativa.py::test_acepta_el_redondeo PASSED              [ 80%]
+tests/test_ia_generativa.py::test_validador_del_ranking[Tiene 71/100, 80 % de parto exitoso y 6,25 % de consanguinidad.-True] PASSED [ 81%]
+tests/test_ia_generativa.py::test_validador_del_ranking[Su hija dar\xeda 2.35 L/d\xeda.-True] PASSED [ 82%]
+tests/test_ia_generativa.py::test_validador_del_ranking[Tiene 83/100.-False] PASSED [ 83%]
+tests/test_ia_generativa.py::test_validador_del_ranking[La consanguinidad es de 3,1 %.-False] PASSED [ 84%]
+tests/test_rebano_y_modelo.py::test_resultado_final_distingue_prenada_de_parida PASSED [ 85%]
+tests/test_rebano_y_modelo.py::test_historial_solo_usa_lo_que_se_sabia_ese_dia PASSED [ 86%]
+tests/test_rebano_y_modelo.py::test_dato_faltante_se_marca_como_desconocido PASSED [ 87%]
+tests/test_rebano_y_modelo.py::test_tasa_suavizada PASSED                [ 88%]
+tests/test_rebano_y_modelo.py::test_estado_reproductivo[exitoso-2026-10-01-False] PASSED [ 89%]
+tests/test_rebano_y_modelo.py::test_estado_reproductivo[pendiente-2026-11-10-False] PASSED [ 90%]
+tests/test_rebano_y_modelo.py::test_estado_reproductivo[pendiente-2026-06-01-True] PASSED [ 91%]
+tests/test_rebano_y_modelo.py::test_estado_reproductivo[aborto-2026-11-10-True] PASSED [ 92%]
+tests/test_rebano_y_modelo.py::test_dataset_real_omite_servicios_sin_cerrar_o_sin_macho PASSED [ 93%]
+tests/test_rebano_y_modelo.py::test_entrenamiento_reproducible PASSED    [ 94%]
+tests/test_rebano_y_modelo.py::test_sin_servicios_reales_se_declara_que_no_hay_validacion PASSED [ 95%]
+tests/test_rebano_y_modelo.py::test_probabilidades_validas_y_caso_bueno_mejor_que_malo PASSED [ 96%]
+tests/test_rebano_y_modelo.py::test_prob_exito_baja_con_la_consanguinidad PASSED [ 97%]
+tests/test_rebano_y_modelo.py::test_peso_de_lo_sintetico_baja_con_servicios_reales PASSED [ 98%]
+tests/test_rebano_y_modelo.py::test_si_los_reales_son_ruido_el_modelo_no_presume PASSED [ 99%]
+tests/test_rebano_y_modelo.py::test_explicacion_omite_lo_que_no_se_sabe PASSED [100%]
+
+=============================== warnings summary ===============================
+venv/lib/python3.14/site-packages/fastapi/testclient.py:1
+  ml-service/venv/lib/python3.14/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+tests/test_api.py::test_salud
+  ml-service/main.py:109: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+    "timestamp": datetime.datetime.utcnow().isoformat() + "Z",
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.10-final-0 _______________
+
+Name                Stmts   Miss  Cover
+---------------------------------------
+data_generator.py      54      0   100%
+evaluador.py          321     35    89%
+genetica.py           281     15    95%
+ia_generativa.py      319    198    38%
+main.py               114     13    89%
+modelo.py             168     13    92%
+rebano.py             249     14    94%
+---------------------------------------
+TOTAL                1506    288    81%
+======================= 104 passed, 2 warnings in 11.34s =======================

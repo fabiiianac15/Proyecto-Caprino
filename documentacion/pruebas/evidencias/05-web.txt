@@ -1,0 +1,112 @@
+npm notice run proyecto-caprino-frontend@1.0.0 npx
+npm notice run 'vitest' run --reporter=verbose --coverage
+
+ RUN  v5.1.2 frontend-web
+      Coverage enabled with v8
+
+ ✓ pruebas/morfometria.test.js > calificación 1-2-3 > 65.9 cm → 1 3ms
+ ✓ pruebas/morfometria.test.js > calificación 1-2-3 > 66 cm → 2 0ms
+ ✓ pruebas/morfometria.test.js > calificación 1-2-3 > 70 cm → 2 0ms
+ ✓ pruebas/morfometria.test.js > calificación 1-2-3 > 74 cm → 2 0ms
+ ✓ pruebas/morfometria.test.js > calificación 1-2-3 > 74.1 cm → 3 0ms
+ ✓ pruebas/morfometria.test.js > calificación 1-2-3 > invierte cuando menos es mejor 0ms
+ ✓ pruebas/morfometria.test.js > calificación 1-2-3 > no califica sin medida o sin referencia 1ms
+ ✓ pruebas/morfometria.test.js > calificación 1-2-3 > prefiere la referencia de la raza sobre la general 0ms
+ ✓ pruebas/morfometria.test.js > acepta coma decimal 0ms
+ ✓ pruebas/morfometria.test.js > ángulo de la grupa: arcoseno de la diferencia de alturas 0ms
+ ✓ pruebas/morfometria.test.js > desviación a partir del error estándar: EE × √n 0ms
+ ✓ pruebas/morfometria.test.js > 0 meses → NACIMIENTO 0ms
+ ✓ pruebas/morfometria.test.js > 1 meses → CRIA 0ms
+ ✓ pruebas/morfometria.test.js > 6 meses → CABRETON 0ms
+ ✓ pruebas/morfometria.test.js > 12 meses → JOVEN 0ms
+ ✓ pruebas/morfometria.test.js > 24 meses → ADULTO 0ms
+ ✓ pruebas/morfometria.test.js > 90 meses → ADULTO 0ms
+ ✓ pruebas/meba.test.js > tamaño de muestra (Tabla 1) > 0 animales → 0 3ms
+ ✓ pruebas/meba.test.js > tamaño de muestra (Tabla 1) > 1 animales → 1 0ms
+ ✓ pruebas/meba.test.js > tamaño de muestra (Tabla 1) > 10 animales → 10 0ms
+ ✓ pruebas/meba.test.js > tamaño de muestra (Tabla 1) > 11 animales → 10 0ms
+ ✓ pruebas/meba.test.js > tamaño de muestra (Tabla 1) > 50 animales → 10 0ms
+ ✓ pruebas/meba.test.js > tamaño de muestra (Tabla 1) > 51 animales → 20 0ms
+ ✓ pruebas/meba.test.js > tamaño de muestra (Tabla 1) > 100 animales → 20 0ms
+ ✓ pruebas/meba.test.js > tamaño de muestra (Tabla 1) > 101 animales → 35 0ms
+ ✓ pruebas/meba.test.js > tamaño de muestra (Tabla 1) > 500 animales → 35 0ms
+ ✓ pruebas/meba.test.js > tamaño de muestra (Tabla 1) > 501 animales → 45 0ms
+ ✓ pruebas/meba.test.js > tamaño de muestra (Tabla 1) > 1000 animales → 45 0ms
+ ✓ pruebas/meba.test.js > tamaño de muestra (Tabla 1) > 1001 animales → 41 0ms
+ ✓ pruebas/meba.test.js > tamaño de muestra (Tabla 1) > 2000 animales → 80 0ms
+ ✓ pruebas/meba.test.js > reparto por grupo de edad > es proporcional y suma la muestra 1ms
+ ✓ pruebas/meba.test.js > reparto por grupo de edad > ningún grupo con animales queda sin revisar y nunca pide más de los que hay 486ms
+ ✓ pruebas/meba.test.js > reparto por grupo de edad > el sorteo no repite animales y respeta el grupo 1ms
+ ✓ pruebas/meba.test.js > clasificación del predio (Tabla 3) > 90 con RSPP true y ASI true → EXCELENTE 0ms
+ ✓ pruebas/meba.test.js > clasificación del predio (Tabla 3) > 95 con RSPP true y ASI false → ALTO 0ms
+ ✓ pruebas/meba.test.js > clasificación del predio (Tabla 3) > 95 con RSPP false y ASI true → ALTO 0ms
+ ✓ pruebas/meba.test.js > clasificación del predio (Tabla 3) > 89.99 con RSPP true y ASI true → ALTO 0ms
+ ✓ pruebas/meba.test.js > clasificación del predio (Tabla 3) > 75 con RSPP false y ASI false → ALTO 0ms
+ ✓ pruebas/meba.test.js > clasificación del predio (Tabla 3) > 74.99 con RSPP true y ASI true → MEDIO 0ms
+ ✓ pruebas/meba.test.js > clasificación del predio (Tabla 3) > 50 con RSPP true y ASI true → MEDIO 0ms
+ ✓ pruebas/meba.test.js > clasificación del predio (Tabla 3) > 49.99 con RSPP true y ASI true → BAJO 0ms
+ ✓ pruebas/meba.test.js > clasificación del predio (Tabla 3) > avisa cuando un documento vigente ya venció 0ms
+ ✓ pruebas/rebano.test.js > Mis Cabras > buscar "66u" 13ms
+ ✓ pruebas/rebano.test.js > Mis Cabras > buscar "66-U" 0ms
+ ✓ pruebas/rebano.test.js > Mis Cabras > buscar "1" 0ms
+ ✓ pruebas/rebano.test.js > Mis Cabras > buscar "nata" 0ms
+ ✓ pruebas/rebano.test.js > Mis Cabras > buscar "ñata" 0ms
+ ✓ pruebas/rebano.test.js > Mis Cabras > buscar "alpina" 0ms
+ ✓ pruebas/rebano.test.js > Mis Cabras > buscar "zzz" 0ms
+ ✓ pruebas/rebano.test.js > Mis Cabras > dentro de un grupo suma y entre grupos exige todos 1ms
+ ✓ pruebas/rebano.test.js > Mis Cabras > por defecto solo muestra activas, y con estado vacío muestra todas 1ms
+ ✓ pruebas/rebano.test.js > Mis Cabras > el número de cada opción es el que sale al tocarla 4ms
+ ✓ pruebas/rebano.test.js > Mis Cabras > edad en meses cumplidos 1ms
+ ✓ pruebas/rebano.test.js > parentesco > ancestros y descendientes 1ms
+ ✓ pruebas/rebano.test.js > parentesco > hermanos completos y medios 0ms
+ ✓ pruebas/rebano.test.js > parentesco > padre 4 × madre 3 0ms
+ ✓ pruebas/rebano.test.js > parentesco > padre 4 × madre 5 0ms
+ ✓ pruebas/rebano.test.js > parentesco > padre 1 × madre 3 0ms
+ ✓ pruebas/rebano.test.js > parentesco > padre 4 × madre 2 0ms
+ ✓ pruebas/rebano.test.js > parentesco > padre 1 × madre 6 0ms
+ ✓ pruebas/rebano.test.js > parentesco > sin parentesco no avisa 0ms
+ ✓ pruebas/rebano.test.js > alertas de la semana: de hoy a 7 días 1ms
+ ✓ pruebas/rebano.test.js > formatos > cabras sin nombre 0ms
+ ✓ pruebas/rebano.test.js > formatos > separa los datos guardados en observaciones 0ms
+ ✓ pruebas/rebano.test.js > a las 8 p. m. en Colombia (ya es mañana en UTC) > hoy() da la fecha local 3ms
+ ✓ pruebas/rebano.test.js > a las 8 p. m. en Colombia (ya es mañana en UTC) > acepta la fecha de hoy y rechaza la de mañana 1ms
+ ✓ pruebas/rebano.test.js > validaciones > peso  → false 0ms
+ ✓ pruebas/rebano.test.js > validaciones > peso abc → false 0ms
+ ✓ pruebas/rebano.test.js > validaciones > peso 0 → false 0ms
+ ✓ pruebas/rebano.test.js > validaciones > peso 0.5 → true 0ms
+ ✓ pruebas/rebano.test.js > validaciones > peso 200 → true 0ms
+ ✓ pruebas/rebano.test.js > validaciones > peso 200.1 → false 0ms
+ ✓ pruebas/rebano.test.js > validaciones > leche -1 → false 0ms
+ ✓ pruebas/rebano.test.js > validaciones > leche 0.1 → true 0ms
+ ✓ pruebas/rebano.test.js > validaciones > leche 15 → true 0ms
+ ✓ pruebas/rebano.test.js > validaciones > leche 15.1 → false 0ms
+
+ Test Files  3 passed (3)
+      Tests  76 passed (76)
+   Start at  21:06:03
+   Duration  3.11s (transform 58%, import 19%, tests 16%, worker 7%)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   64.42 |    48.63 |   67.05 |   63.46 |                   
+ ...tes/genealogia |   96.36 |    74.46 |   94.73 |     100 |                   
+  parentesco.js    |   96.36 |    74.46 |   94.73 |     100 | 17-31,46,50,56    
+ utilidades        |    61.4 |    46.23 |   63.63 |   60.49 |                   
+  alertas.js       |   61.53 |    35.29 |   44.44 |      80 | 8,12,18-19        
+  ...ros-cabras.js |   92.24 |    72.81 |    87.5 |   91.04 | 40,73-78          
+  formateo.js      |      41 |    23.23 |   30.43 |   46.42 | ...18-219,229-230 
+  imagenes.js      |       0 |        0 |       0 |       0 | 5-35              
+  meba.js          |   87.61 |    77.02 |    91.3 |    89.7 | ...,86-87,146,153 
+  morfometria.js   |   61.11 |    38.59 |      56 |    64.7 | ...45-148,153-158 
+  tamanoLetra.js   |       0 |        0 |       0 |       0 | 3-15              
+  validaciones.js  |    40.9 |    37.33 |      30 |    40.9 | ...99-213,224-235 
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 64.42% ( 411/638 )
+Branches     : 48.63% ( 268/551 )
+Functions    : 67.05% ( 116/173 )
+Lines        : 63.46% ( 304/479 )
+================================================================================

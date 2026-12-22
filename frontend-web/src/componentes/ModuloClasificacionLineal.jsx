@@ -8,6 +8,7 @@ import { clasificacionLinealAPI, animalesAPI, reproduccionAPI, razasAPI } from '
 import SelectAnimal from './SelectAnimal';
 import CarruselFotos from './CarruselFotos';
 import ControlLetra from './ControlLetra';
+import EtapaMedidas from './genealogia/EtapaMedidas';
 import {
   NIVELES, aNumero, fmt, indexarReferencias, calcularRasgos, limitesRegla, explicarRangos, compararMedida, anguloGrupa,
   etapaPorEdad, origenReferencia, deDeValor, textoFuentePerfil, perfilParaEdad,
@@ -685,6 +686,11 @@ const ModuloClasificacionLineal = () => {
           </div>
         </div>
         {detalle.observaciones && <p className="mb-4 text-base text-gray-700 bg-white border border-gray-200 rounded-2xl p-4 whitespace-pre-line">{detalle.observaciones}</p>}
+
+        <EtapaMedidas idAnimal={detalle.idAnimal} idEvaluacion={detalle.id} className="mb-4" />
+        {detalle.edadMeses != null && detalle.edadMeses <= 12 && (
+          <p className="mb-4 text-base text-amber-800 bg-amber-50 border border-amber-200 rounded-2xl p-4">Se evaluó a los {detalle.edadMeses} meses. Las medidas de referencia son de adultas, así que el puntaje sale más bajo de lo que le corresponde. Por eso no se usa al comparar cruces en Genealogía.</p>
+        )}
 
         {/* Fotos en carrusel */}
         <div className={`${tarjeta} mb-4`}>

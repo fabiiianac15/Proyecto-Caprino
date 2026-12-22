@@ -20,6 +20,7 @@ import math
 from collections import defaultdict
 from functools import cached_property
 
+import etapa
 from genetica import Pedigri, blup_rasgo, ResultadoBLUP
 
 # Prior bayesiano para tasas de éxito (equivale a "k servicios a la tasa del rebaño")
@@ -99,14 +100,22 @@ class Rebano:
             if f and e.get("puntuacion") is not None:
                 self.famacha[int(e["id"])].append((f, int(e["puntuacion"])))
         self.lineal: dict[int, list[tuple[dt.date, float, float | None]]] = defaultdict(list)
+        # Cada evaluación con sus medidas y la edad anotada (ver etapa.py)
+        self.lineal_detalle: dict[int, list[dict]] = defaultdict(list)
         for e in snap.get("lineal", []):
             f = _fecha(e.get("fecha"))
+            if f:
+                self.lineal_detalle[int(e["id"])].append({
+                    "eval": e.get("eval"), "fecha": f, "punt_final": e.get("punt_final"), "mamario": e.get("mamario"),
+                    "edad_anotada": e.get("edad_meses"), "medidas": e.get("medidas") or {}})
             if f and e.get("punt_final") is not None:
                 self.lineal[int(e["id"])].append((f, float(e["punt_final"]),
                                                   float(e["mamario"]) if e.get("mamario") is not None else None))
         for d in (self.cc, self.famacha, self.lineal):
             for v in d.values():
                 v.sort()
+        for v in self.lineal_detalle.values():
+            v.sort(key=lambda e: (e["fecha"], e["eval"] or 0))
 
         self.produccion: dict[int, list[dict]] = defaultdict(list)
         for p in snap.get("produccion", []):
@@ -213,6 +222,37 @@ class Rebano:
     def edad_meses(self, a: int, fecha: dt.date) -> float | None:
         return meses_entre(self.info(a).get("fecha_nac"), fecha)
 
+    def edad_conocida(self, a: int, fecha: dt.date) -> tuple[float | None, str | None]:
+        """Edad en meses y de dónde sale: 'nacimiento' (fecha registrada) o 'anotada'
+        (la que se escribió en la última clasificación lineal, más el tiempo pasado)."""
+        m = self.edad_meses(a, fecha)
+        if m is not None:
+            return m, "nacimiento"
+        for e in reversed(self.lineal_detalle.get(a, [])):
+            if e["edad_anotada"] is not None:
+                return float(e["edad_anotada"]) + max(0, (fecha - e["fecha"]).days) / 30.44, "anotada"
+        return None, None
+
+    def meses_en_evaluacion(self, a: int, e: dict) -> float | None:
+        m = self.edad_meses(a, e["fecha"])
+        return m if m is not None else e["edad_anotada"]
+
+    def lineal_comparable(self, a: int) -> tuple[dict | None, str | None]:
+        """Última clasificación lineal si se puede comparar con adultas; si no, el motivo.
+        Las referencias por raza son de animales adultos: a uno joven le bajan el puntaje
+        por no haber terminado de crecer."""
+        serie = [e for e in self.lineal_detalle.get(a, []) if e["punt_final"] is not None]
+        if not serie:
+            return None, None
+        e = serie[-1]
+        meses = self.meses_en_evaluacion(a, e)
+        if meses is not None:
+            return (e, None) if meses > etapa.MESES_JOVEN else (None, f"se evaluó a los {round(meses)} meses")
+        p = etapa.predecir(e["medidas"], e["eval"])
+        if p and p["etapa"] != "Adulta":
+            return None, f"no tiene edad registrada y sus medidas parecen de {p['etapa'].lower()}"
+        return e, None
+
     def historial_hembra(self, a: int, hasta: dt.date) -> dict:
         servs = [s for s in self.serv_hembra.get(a, []) if s["fecha"] < hasta]
         res = [self.resultado_final(s, hasta) for s in servs]
@@ -316,7 +356,7 @@ class Rebano:
                 if info.get("sexo") == "hembra" and a in (info.get("padre"), info.get("madre"))]
 
     def lineal_hijas(self, a: int) -> dict | None:
-        vals = [self.lineal[h][-1][1] for h in self.hijas(a) if self.lineal.get(h)]
+        vals = [float(e["punt_final"]) for h in self.hijas(a) if (e := self.lineal_comparable(h)[0])]
         if not vals:
             return None
         return {"promedio": round(sum(vals) / len(vals), 1), "n": len(vals)}

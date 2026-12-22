@@ -1,0 +1,91 @@
+....................................FFFFFFFFFFF......                    [100%]
+=================================== FAILURES ===================================
+E   assert 0.375 == 0.25 ± 2.5e-07
+      
+      comparison failed
+      Obtained: 0.375
+      Expected: 0.25 ± 2.5e-07
+ml-service/tests/test_genetica.py:79: assert 0.375 == 0.25 ± 2.5e-07
+E   AssertionError: macho 9, hembra 26
+    assert 0.375 == 0.25 ± 2.5e-07
+      
+      comparison failed
+      Obtained: 0.375
+      Expected: 0.25 ± 2.5e-07
+ml-service/tests/test_genetica.py:90: AssertionError: macho 9, hembra 26
+E   AssertionError: macho 11, hembra 18
+    assert 0.5 == 0.375 ± 3.8e-07
+      
+      comparison failed
+      Obtained: 0.5
+      Expected: 0.375 ± 3.8e-07
+ml-service/tests/test_genetica.py:90: AssertionError: macho 11, hembra 18
+E   AssertionError: macho 11, hembra 16
+    assert 0.375 == 0.25 ± 2.5e-07
+      
+      comparison failed
+      Obtained: 0.375
+      Expected: 0.25 ± 2.5e-07
+ml-service/tests/test_genetica.py:90: AssertionError: macho 11, hembra 16
+E   AssertionError: macho 9, hembra 12
+    assert 0.375 == 0.25 ± 2.5e-07
+      
+      comparison failed
+      Obtained: 0.375
+      Expected: 0.25 ± 2.5e-07
+ml-service/tests/test_genetica.py:90: AssertionError: macho 9, hembra 12
+E   AssertionError: macho 9, hembra 18
+    assert 0.4375 == 0.3125 ± 3.1e-07
+      
+      comparison failed
+      Obtained: 0.4375
+      Expected: 0.3125 ± 3.1e-07
+ml-service/tests/test_genetica.py:90: AssertionError: macho 9, hembra 18
+E   AssertionError: macho 9, hembra 12
+    assert 0.375 == 0.25 ± 2.5e-07
+      
+      comparison failed
+      Obtained: 0.375
+      Expected: 0.25 ± 2.5e-07
+ml-service/tests/test_genetica.py:90: AssertionError: macho 9, hembra 12
+E   AssertionError: macho 11, hembra 18
+    assert 0.15625 == 0.125 ± 1.2e-07
+      
+      comparison failed
+      Obtained: 0.15625
+      Expected: 0.125 ± 1.2e-07
+ml-service/tests/test_genetica.py:90: AssertionError: macho 11, hembra 18
+E   AssertionError: macho 9, hembra 10
+    assert 0.5 == 0.375 ± 3.8e-07
+      
+      comparison failed
+      Obtained: 0.5
+      Expected: 0.375 ± 3.8e-07
+ml-service/tests/test_genetica.py:90: AssertionError: macho 9, hembra 10
+E   AssertionError: macho 9, hembra 12
+    assert 0.375 == 0.25 ± 2.5e-07
+      
+      comparison failed
+      Obtained: 0.375
+      Expected: 0.25 ± 2.5e-07
+ml-service/tests/test_genetica.py:90: AssertionError: macho 9, hembra 12
+E   AssertionError: macho 9, hembra 16
+    assert 0.5 == 0.375 ± 3.8e-07
+      
+      comparison failed
+      Obtained: 0.5
+      Expected: 0.375 ± 3.8e-07
+ml-service/tests/test_genetica.py:90: AssertionError: macho 9, hembra 16
+=========================== short test summary info ============================
+FAILED tests/test_genetica.py::test_aportes_cuando_el_padre_tiene_padres_conocidos
+FAILED tests/test_genetica.py::test_aportes_suman_f_en_pedigries_aleatorios[0]
+FAILED tests/test_genetica.py::test_aportes_suman_f_en_pedigries_aleatorios[1]
+FAILED tests/test_genetica.py::test_aportes_suman_f_en_pedigries_aleatorios[2]
+FAILED tests/test_genetica.py::test_aportes_suman_f_en_pedigries_aleatorios[3]
+FAILED tests/test_genetica.py::test_aportes_suman_f_en_pedigries_aleatorios[4]
+FAILED tests/test_genetica.py::test_aportes_suman_f_en_pedigries_aleatorios[5]
+FAILED tests/test_genetica.py::test_aportes_suman_f_en_pedigries_aleatorios[6]
+FAILED tests/test_genetica.py::test_aportes_suman_f_en_pedigries_aleatorios[7]
+FAILED tests/test_genetica.py::test_aportes_suman_f_en_pedigries_aleatorios[8]
+FAILED tests/test_genetica.py::test_aportes_suman_f_en_pedigries_aleatorios[9]
+11 failed, 42 passed in 0.23s

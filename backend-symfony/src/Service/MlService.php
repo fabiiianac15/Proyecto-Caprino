@@ -32,10 +32,33 @@ class MlService
         ], 120);
     }
 
+    /** POST /ml/etapa — etapa de desarrollo estimada con las medidas de la clasificación lineal. */
+    public function etapa(array $rebano, int $idAnimal, ?int $idEvaluacion = null): array
+    {
+        return $this->postJson('/ml/etapa', ['rebano' => $rebano, 'animal' => $idAnimal, 'evaluacion' => $idEvaluacion], 30);
+    }
+
+    /** GET /ml/etapa/modelo — matriz de confusión y métricas del estimador de etapa. */
+    public function etapaModelo(): array
+    {
+        return $this->getJson('/ml/etapa/modelo');
+    }
+
+    /** POST /ml/etapa/entrenar — reentrena el estimador con las clasificaciones de la granja. */
+    public function etapaEntrenar(array $rebano): array
+    {
+        return $this->postJson('/ml/etapa/entrenar', ['rebano' => $rebano], 120);
+    }
+
     /** GET /ml/modelo — estado y métricas del modelo predictivo. */
     public function modelo(): array
     {
-        $url = rtrim($this->mlServiceUrl, '/') . '/ml/modelo';
+        return $this->getJson('/ml/modelo');
+    }
+
+    private function getJson(string $path): array
+    {
+        $url = rtrim($this->mlServiceUrl, '/') . $path;
         $ch  = curl_init($url);
         curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 5]);
         $raw  = curl_exec($ch);
